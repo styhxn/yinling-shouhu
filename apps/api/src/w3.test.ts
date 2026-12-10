@@ -198,7 +198,9 @@ describe("family summary", () => {
     });
     expect(report.statusCode).toBe(200);
     const reportBody = report.json() as any;
-    expect(reportBody.report.sections.length).toBe(4);
+    expect(reportBody.report.sections.length).toBe(6);
+    expect(reportBody.report.sections.map((section: any) => section.title)).toContain("健康趋势");
+    expect(reportBody.report.sections.map((section: any) => section.title)).toContain("反诈演练");
     expect(reportBody.report.suggestions.length).toBeGreaterThan(0);
     expect(reportBody.report.summary.length).toBeGreaterThan(0);
   });

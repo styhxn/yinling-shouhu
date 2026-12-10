@@ -7,9 +7,12 @@ import { createAgentRuntime } from "./agent/runtime.js";
 import type { ToolDef, ToolRegistry } from "./agent/tools.js";
 import type { ModelRouter } from "./llm/types.js";
 import { createStoryService } from "./memory/story.js";
+import { analyzeHealthTrend } from "./care/healthTrend.js";
+import { buildGrowthProfile } from "./safety/antiFraudGrowth.js";
+import type { DbMedicationLog, DbRoleplaySession, DbVitalRecord } from "../store/db.js";
 import { analyzeScamHybrid } from "./safety/scamAI.js";
 
-export type EvalModule = "scam" | "story" | "agent";
+export type EvalModule = "scam" | "story" | "agent" | "care";
 
 type ScamExpected = {
   riskLevel: "high" | "medium" | "low" | "unknown";
@@ -69,6 +72,98 @@ export type EvalReport = {
   overall: { total: number; passed: number; passRate: number };
   modules: EvalModuleReport[];
 };
+
+type CareCase = {
+  id: string;
+  kind: "health_trend" | "growth";
+  question: string;
+  input: {
+    vitals?: DbVitalRecord[];
+    logs?: DbMedicationLog[];
+    sessions?: DbRoleplaySession[];
+    asOf?: number;
+  };
+  expected: {
+    insightIds?: string[];
+    minQuoteFaithfulnessPct?: number;
+    expectedWeakest?: string;
+  };
+};
+
+const CARE_CASES: CareCase[] = [
+  {
+    id: "care_bp_outlier",
+    kind: "health_trend",
+    question: "连续多次收缩压偏高时，是否给出可回查的异常洞察？",
+    input: {
+      asOf: 1_700_000_000_000 + 6 * 86_400_000,
+      vitals: [160, 162, 158, 161, 159].map((systolic, index) => ({
+        id: `ev_bp_${index}`,
+        elderId: "eval",
+        systolic,
+        diastolic: null,
+        glucose: null,
+        ts: 1_700_000_000_000 + index * 86_400_000,
+        source: "eval"
+      }))
+    },
+    expected: { insightIds: ["vital_outlier_systolic"] }
+  },
+  {
+    id: "care_adherence",
+    kind: "health_trend",
+    question: "按时服用比例低于 80% 时，是否给出依从率与漏服时段洞察？",
+    input: {
+      asOf: 1_700_000_000_000 + 8 * 86_400_000,
+      logs: (["taken", "skipped", "taken", "skipped", "late", "taken"] as const).map(
+        (status, index) => ({
+          id: `ev_log_${index}`,
+          elderId: "eval",
+          medicationId: "ev_med",
+          status,
+          scheduledTime: index % 2 === 0 ? "08:00" : "20:00",
+          ts: 1_700_000_000_000 + index * 86_400_000
+        })
+      )
+    },
+    expected: { insightIds: ["adherence_low"] }
+  },
+  {
+    id: "care_growth_weakest",
+    kind: "growth",
+    question: "演练中得分最低的维度，是否被识别为弱项并推荐对应剧本？",
+    input: {
+      sessions: [
+        {
+          id: "ev_rp",
+          elderId: "eval",
+          scenarioId: "fake_investment",
+          status: "completed",
+          turn: 5,
+          maxTurns: 5,
+          messages: [
+            { role: "scammer", text: "稳赚不赔", ts: 1_700_000_000_000 },
+            { role: "elder", text: "我不转账，你是谁？我打给家人。", ts: 1_700_000_000_000 }
+          ],
+          report: {
+            total: 60,
+            dimensions: [
+              { name: "识别", score: 85, evidence: "我不转账" },
+              { name: "拒绝", score: 85, evidence: "我不转账" },
+              { name: "求证", score: 35, evidence: "你是谁" },
+              { name: "求助", score: 80, evidence: "我打给家人" },
+              { name: "情绪", score: 70, evidence: "我不转账" },
+              { name: "复盘", score: 60, evidence: "我不转账" }
+            ]
+          },
+          createdAt: 1_700_000_000_000,
+          updatedAt: 1_700_000_000_000
+        }
+      ]
+    },
+    expected: { expectedWeakest: "求证", minQuoteFaithfulnessPct: 100 }
+  }
+];
 
 const SCAM_CASES: Array<{ id: string; text: string; expected: ScamExpected }> = [
   {
@@ -320,6 +415,14 @@ function percent(part: number, total: number) {
 }
 
 export async function seedEvalCases(db: AppDb) {
+  for (const item of CARE_CASES) {
+    await db.evalCases.upsert({
+      id: item.id,
+      module: "care",
+      question: item.question,
+      expected: item.expected
+    });
+  }
   for (const item of SCAM_CASES) {
     await db.evalCases.upsert({
       id: item.id,
@@ -344,6 +447,69 @@ export async function seedEvalCases(db: AppDb) {
       expected: item.expected
     });
   }
+}
+
+async function runCareCases(): Promise<EvalModuleReport> {
+  const startedAt = Date.now();
+  const failures: EvalFailure[] = [];
+  let passed = 0;
+  let insightHits = 0;
+  let insightChecked = 0;
+  let quoteChecked = 0;
+  let quoteVerified = 0;
+
+  for (const item of CARE_CASES) {
+    const reasons: string[] = [];
+    if (item.kind === "health_trend") {
+      const report = analyzeHealthTrend(
+        item.input.vitals ?? [],
+        item.input.logs ?? [],
+        item.input.asOf ?? Date.now(),
+        30
+      );
+      const ids = report.insights.map((insight) => insight.id);
+      for (const expectedId of item.expected.insightIds ?? []) {
+        insightChecked += 1;
+        if (ids.includes(expectedId)) insightHits += 1;
+        else reasons.push(`未产出洞察 ${expectedId}`);
+      }
+    } else {
+      const profile = buildGrowthProfile(
+        "eval",
+        item.input.sessions ?? [],
+        Date.now()
+      );
+      if (
+        item.expected.expectedWeakest &&
+        profile.weakest?.name !== item.expected.expectedWeakest
+      ) {
+        reasons.push(`弱项为 ${profile.weakest?.name ?? "无"}，期望 ${item.expected.expectedWeakest}`);
+      }
+      quoteChecked += profile.quoteFaithfulness.checked;
+      quoteVerified += profile.quoteFaithfulness.verified;
+      const min = item.expected.minQuoteFaithfulnessPct ?? 100;
+      if (profile.quoteFaithfulness.pct < min) {
+        reasons.push(`引文逐字回查 ${profile.quoteFaithfulness.pct}%，期望 ≥ ${min}%`);
+      }
+    }
+    if (reasons.length === 0) passed += 1;
+    else failures.push({ id: item.id, reasons });
+  }
+
+  return {
+    module: "care",
+    total: CARE_CASES.length,
+    passed,
+    passRate: percent(passed, CARE_CASES.length),
+    metrics: {
+      insightCoveragePct: percent(insightHits, insightChecked),
+      quoteFaithfulnessPct: percent(quoteVerified, quoteChecked),
+      engine: "rules",
+      model: "rules/health-trend-v1 + rules/growth-v1"
+    },
+    failures,
+    durationMs: Date.now() - startedAt
+  };
 }
 
 async function runScamCases(db: AppDb, modelRouter: ModelRouter): Promise<EvalModuleReport> {
@@ -710,13 +876,14 @@ export async function runEvaluation(input: {
   const modules =
     input.modules && input.modules.length > 0
       ? input.modules
-      : (["scam", "story", "agent"] as const);
+      : (["scam", "story", "agent", "care"] as const);
   const runId = await input.db.evalRuns.start();
   const startedAt = Date.now();
 
   try {
     const reports: EvalModuleReport[] = [];
     for (const module of modules) {
+      if (module === "care") reports.push(await runCareCases());
       if (module === "scam") reports.push(await runScamCases(input.db, input.modelRouter));
       if (module === "story") reports.push(await runStoryCases(input.db, input.modelRouter));
       if (module === "agent") reports.push(await runAgentCases(input.db, input.modelRouter));

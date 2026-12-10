@@ -21,9 +21,13 @@ describe("evaluation harness", () => {
     });
 
     expect(report.mode).toBe("mock");
-    expect(report.overall.total).toBe(15);
-    expect(report.overall.passed).toBe(15);
+    expect(report.overall.total).toBe(18);
+    expect(report.overall.passed).toBe(18);
     expect(report.overall.passRate).toBe(100);
+
+    const care = report.modules.find((item) => item.module === "care");
+    expect(care?.metrics.insightCoveragePct).toBe(100);
+    expect(care?.metrics.quoteFaithfulnessPct).toBe(100);
 
     const scam = report.modules.find((item) => item.module === "scam");
     expect(scam?.metrics.quoteFaithfulnessPct).toBe(100);

@@ -39,8 +39,8 @@ const modules = moduleArg
       .split(",")
       .map((item) => item.trim())
       .filter(
-        (item): item is "scam" | "story" | "agent" =>
-          item === "scam" || item === "story" || item === "agent"
+        (item): item is "scam" | "story" | "agent" | "care" =>
+          item === "scam" || item === "story" || item === "agent" || item === "care"
       )
   : undefined;
 
