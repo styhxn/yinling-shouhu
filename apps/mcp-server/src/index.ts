@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { createServer } from "node:http";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? "http://127.0.0.1:3100").replace(/\/+$/, "");
@@ -94,8 +97,9 @@ const RISK_LABEL: Record<string, string> = {
   unknown: "暂未识别"
 };
 
-const server = new McpServer(
-  { name: "yinling-shouhu", version: "0.1.0" },
+function createMcpServer(): McpServer {
+  const server = new McpServer(
+    { name: "yinling-shouhu", version: "0.1.0" },
   {
     instructions:
       "银龄守护 MCP 服务：面向长辈陪伴与安全守护。只读工具可直接调用；写入工具（set_geofence）执行前请先向用户确认。所有结果仅供参考，不替代医生诊断或警方判断。"
@@ -273,6 +277,75 @@ server.registerTool(
     })
 );
 
-const transport = new StdioServerTransport();
-await server.connect(transport);
-log(`MCP 服务已启动（API: ${API_BASE_URL}）`);
+  return server;
+}
+
+const useHttp = process.argv.includes("--http") || (process.env.MCP_TRANSPORT ?? "stdio").toLowerCase() === "http";
+
+if (!useHttp) {
+  const transport = new StdioServerTransport();
+  await (await createMcpServerPromise()).connect(transport);
+  log(`MCP 服务已启动（stdio，API: ${API_BASE_URL}）`);
+} else {
+  const host = process.env.MCP_HOST ?? "127.0.0.1";
+  const port = Number(process.env.MCP_PORT ?? 3300) || 3300;
+  const sessions = new Map<string, StreamableHTTPServerTransport>();
+
+  const replyError = (res: import("node:http").ServerResponse, err: unknown) => {
+    log(`HTTP 请求处理失败：${err instanceof Error ? err.message : String(err)}`);
+    if (!res.headersSent) res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+    res.end("Internal Server Error");
+  };
+
+  const httpServer = createServer((req, res) => {
+    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+    if (url.pathname === "/healthz") {
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ ok: true, transport: "streamable-http", apiBaseUrl: API_BASE_URL, sessions: sessions.size }));
+      return;
+    }
+    if (url.pathname !== "/mcp") {
+      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+      res.end("Not found. MCP endpoint: /mcp");
+      return;
+    }
+
+    const rawSession = req.headers["mcp-session-id"];
+    const sessionId = Array.isArray(rawSession) ? rawSession[0] : rawSession;
+    const existing = sessionId ? sessions.get(sessionId) : undefined;
+    if (sessionId && !existing) {
+      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+      res.end("Unknown MCP session");
+      return;
+    }
+    if (existing) {
+      void existing.handleRequest(req, res).catch((err) => replyError(res, err));
+      return;
+    }
+
+    let createdSessionId = "";
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => {
+        createdSessionId = randomUUID();
+        return createdSessionId;
+      }
+    });
+    transport.onclose = () => {
+      if (createdSessionId) sessions.delete(createdSessionId);
+    };
+    void (async () => {
+      const mcp = await createMcpServerPromise();
+      await mcp.connect(transport);
+      await transport.handleRequest(req, res);
+      if (createdSessionId) sessions.set(createdSessionId, transport);
+    })().catch((err) => replyError(res, err));
+  });
+
+  httpServer.listen(port, host, () => {
+    log(`MCP 服务已启动（Streamable HTTP: http://${host}:${port}/mcp，API: ${API_BASE_URL}）`);
+  });
+}
+
+async function createMcpServerPromise() {
+  return createMcpServer();
+}

@@ -21,11 +21,15 @@
 # 1. 启动后端（演示模式，无需真实模型密钥）
 DEMO_MODE=1 LLM_MOCK=1 npm run dev -w apps/api
 
-# 2. 启动 MCP Server（stdio）
+# 2a. 启动 MCP Server（stdio，本地工具接入）
 npm run dev -w apps/mcp-server
+
+# 2b. 或启动 MCP Server（Streamable HTTP，支持 SSE 流式响应）
+npm run dev:http -w apps/mcp-server
+# 默认端点：http://127.0.0.1:3300/mcp；健康检查：http://127.0.0.1:3300/healthz
 ```
 
-MCP Server 通过 `POST /api/auth/demo-login` 以演示账号登录，并复用返回的会话 Cookie。
+HTTP 模式是无状态接入，适合 Web 端与外部助手调用；stdio 模式保留给 Claude Desktop 等本地客户端。MCP Server 通过 `POST /api/auth/demo-login` 以演示账号登录，并复用返回的会话 Cookie。
 
 ## 环境变量
 
@@ -35,6 +39,9 @@ MCP Server 通过 `POST /api/auth/demo-login` 以演示账号登录，并复用�
 | `MCP_DEMO_ROLE` | `elder` | 演示登录角色：`elder` / `family` / `institution` / `admin` |
 | `MCP_SESSION_COOKIE` | 空 | 已有会话 Cookie；设置后不再自动演示登录 |
 | `MCP_TIMEOUT_MS` | `15000` | 单次接口超时 |
+| `MCP_TRANSPORT` | `stdio` | `stdio` 或 `http`；命令行传 `--http` 等同 |
+| `MCP_HOST` | `127.0.0.1` | HTTP 模式监听地址；公网接入可设 `0.0.0.0` |
+| `MCP_PORT` | `3300` | HTTP 模式监听端口 |
 
 ## 客户端配置示例
 
@@ -53,6 +60,19 @@ MCP Server 通过 `POST /api/auth/demo-login` 以演示账号登录，并复用�
 }
 ```
 
+Streamable HTTP 客户端示例：
+
+```json
+{
+  "mcpServers": {
+    "yinling-shouhu-http": {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:3300/mcp"
+    }
+  }
+}
+```
+
 ## 冒烟测试
 
 需先启动后端：
@@ -61,4 +81,8 @@ MCP Server 通过 `POST /api/auth/demo-login` 以演示账号登录，并复用�
 npm run smoke -w apps/mcp-server
 ```
 
-脚本会依次调用只读工具并打印结果，不会创建电子围栏。
+stdio 脚本会依次调用只读工具并打印结果，不会创建电子围栏。HTTP 模式先启动 `npm run dev:http -w apps/mcp-server`，再执行：
+
+```bash
+npm run smoke:http -w apps/mcp-server
+```
