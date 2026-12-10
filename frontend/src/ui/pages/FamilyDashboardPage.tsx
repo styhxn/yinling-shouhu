@@ -477,287 +477,292 @@ export function FamilyDashboardPage() {
             </div>
           </section>
 
-          {brief && (
-            <section className="ys-panel ys-familyBrief">
-              <div className="ys-sectionTitle">
-                <Icon name="sparkles" size="sm" />
-                今日简报
-                <span className="ys-aiPriority ys-aiPriority--today" style={{ marginLeft: "auto" }}>
-                  {brief.engine === "rules+llm" ? "智能整理" : "常规整理"}
-                </span>
-              </div>
-              <h2>{brief.summary}</h2>
-              <p className="ys-mutedText">
-                {brief.greeting}。{brief.encouragement}
-              </p>
-              {brief.items.length > 0 && (
-                <div className="ys-familyBriefItems">
-                  {brief.items.map((item) => (
-                    <div key={item.title} className="ys-familyBriefItem">
-                      <span>{item.priority === "now" ? "现在" : item.priority === "today" ? "今天" : "有空时"}</span>
-                      <strong>{item.title}</strong>
-                      <p>{item.detail}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {brief.traceId && (
-                <Link to={`/family/trace/${brief.traceId}`} className="yl-traceLink">
+          <div className="ys-familyCols">
+            <div className="ys-familyColMain">
+            {brief && (
+              <section className="ys-panel ys-familyBrief">
+                <div className="ys-sectionTitle">
                   <Icon name="sparkles" size="sm" />
-                  查看它为什么这么判
-                </Link>
-              )}
-            </section>
-          )}
+                  今日简报
+                  <span className="ys-aiPriority ys-aiPriority--today" style={{ marginLeft: "auto" }}>
+                    {brief.engine === "rules+llm" ? "智能整理" : "常规整理"}
+                  </span>
+                </div>
+                <h2>{brief.summary}</h2>
+                <p className="ys-mutedText">
+                  {brief.greeting}。{brief.encouragement}
+                </p>
+                {brief.items.length > 0 && (
+                  <div className="ys-familyBriefItems">
+                    {brief.items.map((item) => (
+                      <div key={item.title} className="ys-familyBriefItem">
+                        <span>{item.priority === "now" ? "现在" : item.priority === "today" ? "今天" : "有空时"}</span>
+                        <strong>{item.title}</strong>
+                        <p>{item.detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {brief.traceId && (
+                  <Link to={`/family/trace/${brief.traceId}`} className="yl-traceLink">
+                    <Icon name="sparkles" size="sm" />
+                    查看它为什么这么判
+                  </Link>
+                )}
+              </section>
+            )}
 
-          {pendingSection}
+            {pendingSection}
 
-          <section className="ys-panel ys-posterPanel">
-            <div className="ys-sectionTitle">
-              <Icon name="fileText" size="sm" />
-              一键寻人
-              <button
-                type="button"
-                className="btn btn--sm"
-                style={{ marginLeft: "auto" }}
-                onClick={() => setPosterOpen((v) => !v)}
-                aria-expanded={posterOpen}
-              >
-                {posterOpen ? "收起" : "生成寻人海报"}
-              </button>
-            </div>
-            <p className="ys-mutedText">
-              长辈走失时，在这里填写最后位置与衣着，生成可转发的寻人海报。信息脱敏，链接 24 小时内有效。
-            </p>
-            {posterOpen ? (
-              <div className="ys-posterForm">
-                <label>
-                  <span>最后位置</span>
-                  <input
-                    className="input"
-                    value={posterLastSeen}
-                    maxLength={120}
-                    placeholder="如：鼓楼区某小区北门（自动带出定位）"
-                    onChange={(e) => setPosterLastSeen(e.target.value)}
-                  />
-                </label>
-                <label>
-                  <span>衣着特征</span>
-                  <input
-                    className="input"
-                    value={posterClothing}
-                    maxLength={120}
-                    placeholder="如：蓝色外套、深色裤子"
-                    onChange={(e) => setPosterClothing(e.target.value)}
-                  />
-                </label>
-                <label>
-                  <span>联系人</span>
-                  <input
-                    className="input"
-                    value={posterContact}
-                    maxLength={40}
-                    placeholder="家人手机号"
-                    onChange={(e) => setPosterContact(e.target.value)}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="btn btnPrimary"
-                  disabled={posterBusy}
-                  onClick={() => void createMissingPoster()}
-                >
-                  <Icon name="fileText" size="sm" />
-                  {posterBusy ? "生成中…" : "生成寻人海报"}
-                </button>
-                {posterUrl ? (
-                  <div className="ys-shareResult">
-                    <span>海报已生成</span>
-                    <div className="ys-inlineActions">
-                      <a className="btn" href={posterUrl} target="_blank" rel="noreferrer">打开海报</a>
+            {summary && summary.alerts.items.length > 0 ? (
+              <section className="ys-panel">
+                <div className="ys-sectionTitle">
+                  <Icon name="alertTriangle" size="sm" />
+                  安全提醒
+                </div>
+                <div className="ys-alertList">
+                  {summary.alerts.items.map((alert) => (
+                    <div key={alert.id} className="ys-alertItem">
+                      <span className="ys-alertDot" />
+                      <div className="ys-alertBody">
+                        <strong>{alertLabel(alert.type)}</strong>
+                        <small>{formatTime(alert.createdAt)}</small>
+                        {alertDetail(alert) ? <p>{alertDetail(alert)}</p> : null}
+                        {alert.payload.assessment ? (
+                          <div className="ys-alertAssessment">
+                            <span className="ys-aiPriority ys-aiPriority--today">
+                              守护助手 · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已核对"}
+                            </span>
+                            <p>{alert.payload.assessment.summary}</p>
+                            <Link
+                              to={`/family/trace/${alert.payload.assessment.traceId}`}
+                              className="yl-traceLink"
+                            >
+                              <Icon name="sparkles" size="sm" />
+                              查看它为什么这么判
+                            </Link>
+                          </div>
+                        ) : null}
+                      </div>
                       <button
                         type="button"
-                        className="btn"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(`${window.location.origin}${posterUrl}`);
-                            toast.push({ kind: "ok", title: "链接已复制" });
-                          } catch {
-                            toast.push({ kind: "normal", title: "复制失败", detail: "请长按链接复制。" });
-                          }
-                        }}
+                        className="btn btn--sm"
+                        disabled={alertBusyId === alert.id}
+                        onClick={() => void resolveAlert(alert)}
                       >
-                        复制链接
+                        {alertBusyId === alert.id ? "处理中…" : "已处理"}
                       </button>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </section>
-
-          <section className="ys-panel">
-            <div className="ys-sectionTitle">
-              <Icon name="message" size="sm" />
-              与长辈的消息
-            </div>
-            {messages.length === 0 ? (
-              <div className="ys-emptyBlock ys-emptyBlock--inline">
-                <Icon name="message" size="lg" />
-                <strong>还没有消息</strong>
-                <p>给长辈发条消息，对方登录就能看到。</p>
-              </div>
-            ) : (
-              <div className="ys-messageList">
-                {messages.map((m) => (
-                  <article
-                    key={m.id}
-                    className={`ys-messageCard ${m.fromRole === "family" ? "ys-messageCard--mine" : ""} ${
-                      !m.read && m.fromRole === "elder" ? "ys-messageCard--unread" : ""
-                    }`}
-                  >
-                    <div className="ys-messageTop">
-                      <span className="ys-messageFrom">
-                        {m.fromRole === "elder" ? m.elderName : "我"}
-                      </span>
-                      {!m.read && m.fromRole === "elder" && (
-                        <span className="ys-messageBadge">新</span>
-                      )}
-                      <span className="ys-messageTime">{formatTime(m.createdAt)}</span>
-                    </div>
-                    <p className="ys-messageContent">{m.content}</p>
-                  </article>
-                ))}
-              </div>
-            )}
-            <div className="ys-replyBox">
-              <div className="ys-quickReplies" aria-label="快捷回复">
-                {QUICK_REPLIES.map((text) => (
-                  <button key={text} type="button" onClick={() => setReplyText(text)}>
-                    {text}
-                  </button>
-                ))}
-              </div>
-              <textarea
-                className="input ys-msgInput"
-                value={replyText}
-                maxLength={500}
-                rows={2}
-                placeholder="给长辈回句话…"
-                onChange={(e) => setReplyText(e.target.value)}
-                aria-label="给长辈发消息"
-              />
-              <button
-                type="button"
-                className="btn ys-featureAction"
-                disabled={!replyText.trim() || sending}
-                onClick={() => void sendToElder()}
-              >
-                {sending ? "发送中…" : "发送"}
-              </button>
-            </div>
-          </section>
-
-          {summary && summary.alerts.items.length > 0 ? (
-            <section className="ys-panel">
-              <div className="ys-sectionTitle">
-                <Icon name="alertTriangle" size="sm" />
-                安全提醒
-              </div>
-              <div className="ys-alertList">
-                {summary.alerts.items.map((alert) => (
-                  <div key={alert.id} className="ys-alertItem">
-                    <span className="ys-alertDot" />
-                    <div className="ys-alertBody">
-                      <strong>{alertLabel(alert.type)}</strong>
-                      <small>{formatTime(alert.createdAt)}</small>
-                      {alertDetail(alert) ? <p>{alertDetail(alert)}</p> : null}
-                      {alert.payload.assessment ? (
-                        <div className="ys-alertAssessment">
-                          <span className="ys-aiPriority ys-aiPriority--today">
-                            守护助手 · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已核对"}
-                          </span>
-                          <p>{alert.payload.assessment.summary}</p>
-                          <Link
-                            to={`/family/trace/${alert.payload.assessment.traceId}`}
-                            className="yl-traceLink"
-                          >
-                            <Icon name="sparkles" size="sm" />
-                            查看它为什么这么判
-                          </Link>
-                        </div>
-                      ) : null}
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn--sm"
-                      disabled={alertBusyId === alert.id}
-                      onClick={() => void resolveAlert(alert)}
-                    >
-                      {alertBusyId === alert.id ? "处理中…" : "已处理"}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          <section className="ys-report">
-            <div className="ys-reportHead">
-              <div>
-                <span className="ys-kicker">本周照护简报</span>
-                <h2>{report?.summary ?? "本周简报生成中"}</h2>
-              </div>
-              <span className="ys-reportPeriod">
-                {report ? `${formatTime(report.period.from)} - ${formatTime(report.period.to)}` : ""}
-              </span>
-            </div>
-            {report && (
-              <>
-                <div className={`ys-reportMeter ys-reportMeter--${reportTone}`}>
-                  <div className="ys-reportMeterHead">
-                    <span>本周按时吃药</span>
-                    <strong>
-                      {typeof reportAdherence === "number" ? `${reportAdherence}%` : "暂无记录"}
-                    </strong>
-                  </div>
-                  {typeof reportAdherence === "number" ? (
-                    <div
-                      className="ys-reportMeterTrack"
-                      role="meter"
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={reportAdherence}
-                    >
-                      <span style={{ width: `${Math.max(0, Math.min(100, reportAdherence))}%` }} />
-                    </div>
-                  ) : null}
-                  <small>
-                    {typeof reportAdherence === "number" && reportAdherence >= 80
-                      ? "整体规律，继续保持；今天到点的药也别忘了提醒。"
-                      : "可以设一个固定提醒，或在饭后给长辈打个电话。"}
-                  </small>
-                </div>
-                <div className="ys-reportGrid">
-                  {report.sections.map((section) => (
-                    <div key={section.title} className="ys-reportSection">
-                      <strong>{section.title}</strong>
-                      <p>{section.content}</p>
                     </div>
                   ))}
                 </div>
-                <div className="ys-reportSuggestions">
-                  <strong>建议</strong>
-                  <ul>
-                    {report.suggestions.map((suggestion) => (
-                      <li key={suggestion}>{suggestion}</li>
-                    ))}
-                  </ul>
+              </section>
+            ) : null}
+            </div>
+            <aside className="ys-familyColSide">
+            <section className="ys-panel ys-posterPanel">
+              <div className="ys-sectionTitle">
+                <Icon name="fileText" size="sm" />
+                一键寻人
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  style={{ marginLeft: "auto" }}
+                  onClick={() => setPosterOpen((v) => !v)}
+                  aria-expanded={posterOpen}
+                >
+                  {posterOpen ? "收起" : "生成寻人海报"}
+                </button>
+              </div>
+              <p className="ys-mutedText">
+                长辈走失时，在这里填写最后位置与衣着，生成可转发的寻人海报。信息脱敏，链接 24 小时内有效。
+              </p>
+              {posterOpen ? (
+                <div className="ys-posterForm">
+                  <label>
+                    <span>最后位置</span>
+                    <input
+                      className="input"
+                      value={posterLastSeen}
+                      maxLength={120}
+                      placeholder="如：鼓楼区某小区北门（自动带出定位）"
+                      onChange={(e) => setPosterLastSeen(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <span>衣着特征</span>
+                    <input
+                      className="input"
+                      value={posterClothing}
+                      maxLength={120}
+                      placeholder="如：蓝色外套、深色裤子"
+                      onChange={(e) => setPosterClothing(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <span>联系人</span>
+                    <input
+                      className="input"
+                      value={posterContact}
+                      maxLength={40}
+                      placeholder="家人手机号"
+                      onChange={(e) => setPosterContact(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btnPrimary"
+                    disabled={posterBusy}
+                    onClick={() => void createMissingPoster()}
+                  >
+                    <Icon name="fileText" size="sm" />
+                    {posterBusy ? "生成中…" : "生成寻人海报"}
+                  </button>
+                  {posterUrl ? (
+                    <div className="ys-shareResult">
+                      <span>海报已生成</span>
+                      <div className="ys-inlineActions">
+                        <a className="btn" href={posterUrl} target="_blank" rel="noreferrer">打开海报</a>
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(`${window.location.origin}${posterUrl}`);
+                              toast.push({ kind: "ok", title: "链接已复制" });
+                            } catch {
+                              toast.push({ kind: "normal", title: "复制失败", detail: "请长按链接复制。" });
+                            }
+                          }}
+                        >
+                          复制链接
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
-                <p className="ys-finePrint">{report.disclaimer}</p>
-              </>
-            )}
-          </section>
+              ) : null}
+            </section>
+
+            <section className="ys-panel">
+              <div className="ys-sectionTitle">
+                <Icon name="message" size="sm" />
+                与长辈的消息
+              </div>
+              {messages.length === 0 ? (
+                <div className="ys-emptyBlock ys-emptyBlock--inline">
+                  <Icon name="message" size="lg" />
+                  <strong>还没有消息</strong>
+                  <p>给长辈发条消息，对方登录就能看到。</p>
+                </div>
+              ) : (
+                <div className="ys-messageList">
+                  {messages.map((m) => (
+                    <article
+                      key={m.id}
+                      className={`ys-messageCard ${m.fromRole === "family" ? "ys-messageCard--mine" : ""} ${
+                        !m.read && m.fromRole === "elder" ? "ys-messageCard--unread" : ""
+                      }`}
+                    >
+                      <div className="ys-messageTop">
+                        <span className="ys-messageFrom">
+                          {m.fromRole === "elder" ? m.elderName : "我"}
+                        </span>
+                        {!m.read && m.fromRole === "elder" && (
+                          <span className="ys-messageBadge">新</span>
+                        )}
+                        <span className="ys-messageTime">{formatTime(m.createdAt)}</span>
+                      </div>
+                      <p className="ys-messageContent">{m.content}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+              <div className="ys-replyBox">
+                <div className="ys-quickReplies" aria-label="快捷回复">
+                  {QUICK_REPLIES.map((text) => (
+                    <button key={text} type="button" onClick={() => setReplyText(text)}>
+                      {text}
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  className="input ys-msgInput"
+                  value={replyText}
+                  maxLength={500}
+                  rows={2}
+                  placeholder="给长辈回句话…"
+                  onChange={(e) => setReplyText(e.target.value)}
+                  aria-label="给长辈发消息"
+                />
+                <button
+                  type="button"
+                  className="btn ys-featureAction"
+                  disabled={!replyText.trim() || sending}
+                  onClick={() => void sendToElder()}
+                >
+                  {sending ? "发送中…" : "发送"}
+                </button>
+              </div>
+            </section>
+
+            <section className="ys-report">
+              <div className="ys-reportHead">
+                <div>
+                  <span className="ys-kicker">本周照护简报</span>
+                  <h2>{report?.summary ?? "本周简报生成中"}</h2>
+                </div>
+                <span className="ys-reportPeriod">
+                  {report ? `${formatTime(report.period.from)} - ${formatTime(report.period.to)}` : ""}
+                </span>
+              </div>
+              {report && (
+                <>
+                  <div className={`ys-reportMeter ys-reportMeter--${reportTone}`}>
+                    <div className="ys-reportMeterHead">
+                      <span>本周按时吃药</span>
+                      <strong>
+                        {typeof reportAdherence === "number" ? `${reportAdherence}%` : "暂无记录"}
+                      </strong>
+                    </div>
+                    {typeof reportAdherence === "number" ? (
+                      <div
+                        className="ys-reportMeterTrack"
+                        role="meter"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={reportAdherence}
+                      >
+                        <span style={{ width: `${Math.max(0, Math.min(100, reportAdherence))}%` }} />
+                      </div>
+                    ) : null}
+                    <small>
+                      {typeof reportAdherence === "number" && reportAdherence >= 80
+                        ? "整体规律，继续保持；今天到点的药也别忘了提醒。"
+                        : "可以设一个固定提醒，或在饭后给长辈打个电话。"}
+                    </small>
+                  </div>
+                  <div className="ys-reportGrid">
+                    {report.sections.map((section) => (
+                      <div key={section.title} className="ys-reportSection">
+                        <strong>{section.title}</strong>
+                        <p>{section.content}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="ys-reportSuggestions">
+                    <strong>建议</strong>
+                    <ul>
+                      {report.suggestions.map((suggestion) => (
+                        <li key={suggestion}>{suggestion}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p className="ys-finePrint">{report.disclaimer}</p>
+                </>
+              )}
+            </section>
+            </aside>
+          </div>
         </>
       )}
     </div>

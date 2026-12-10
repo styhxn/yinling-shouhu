@@ -179,6 +179,9 @@ export function MedicationsPage() {
                     key={`${warning.id}_${warning.drugs.join("_")}`}
                     className={`ys-medSafetyItem ys-medSafetyItem--${warning.level}`}
                   >
+                    <span className={`ys-medSafetyTag ys-medSafetyTag--${warning.level}`}>
+                      {warning.level === "avoid" ? "不能同吃" : warning.level === "info" ? "了解一下" : "要注意"}
+                    </span>
                     <strong>{warning.title}</strong>
                     <p>{warning.detail}</p>
                     <small>依据：{warning.source.title}</small>

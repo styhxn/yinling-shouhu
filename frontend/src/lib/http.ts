@@ -4,6 +4,15 @@ let lastUnauthorizedAt = 0;
 
 function notifyUnauthorized(path: string) {
   if (path.startsWith("/auth/")) return;
+  // 游客在公开页（首页、登录入口）浏览时，后台探测登录态的 401 属于正常情况，
+  // 不该弹「登录已过期」——那会让第一次来的人以为系统坏了。
+  const route = window.location.pathname;
+  const isPublicRoute =
+    route === "/" ||
+    route.startsWith("/login") ||
+    route.startsWith("/join") ||
+    route.startsWith("/invite");
+  if (isPublicRoute) return;
   const now = Date.now();
   if (now - lastUnauthorizedAt < 3000) return;
   lastUnauthorizedAt = now;

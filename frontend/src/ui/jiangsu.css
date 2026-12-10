@@ -3701,3 +3701,275 @@ body {
   font-size: 12.5px;
   letter-spacing: 0.06em;
 }
+
+/* =============================================================================
+ * 家人端照护台：单列堆叠 → 两列工作台（2026-12-10）
+ * -----------------------------------------------------------------------------
+ * 左列放「要看的和要动手的」：今日简报、待确认、安全提醒；
+ * 右列放「要回的」：寻人、给长辈的消息、本周简报。
+ * 原来一条长龙往下排，1440 屏上右侧空一大片，也看不出主次。
+ * ========================================================================== */
+
+.ys-familyCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.ys-familyColMain,
+.ys-familyColSide {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* 右列偏窄，报表与消息块收紧内边距，避免文字被挤成窄条 */
+.ys-familyColSide .ys-report,
+.ys-familyColSide .ys-panel {
+  padding: 20px 18px;
+}
+
+.ys-familyColSide .ys-report h2 {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1080px) {
+  .ys-familyCols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =============================================================================
+ * 家人端照护台：单列堆叠 → 两列工作台（2026-12-10）
+ * -----------------------------------------------------------------------------
+ * 左列放「要看的和要动手的」：今日简报、待确认、安全提醒；
+ * 右列放「要回的」：寻人、给长辈的消息、本周简报。
+ * 原来一条长龙往下排，1440 屏上右侧空一大片，也看不出主次。
+ * ========================================================================== */
+
+.ys-familyCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.ys-familyColMain,
+.ys-familyColSide {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* 右列偏窄，报表与消息块收紧内边距，避免文字被挤成窄条 */
+.ys-familyColSide .ys-report,
+.ys-familyColSide .ys-panel {
+  padding: 20px 18px;
+}
+
+.ys-familyColSide .ys-report h2 {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1080px) {
+  .ys-familyCols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * 家人端两列的细部（2026-12-10）
+ * 1) 左列只有 560px 宽，简报三条挤成三张窄卡读不动 → 改横条清单
+ * 2) 待确认是最要紧的，排到左列第一位；寻人低频，挪到右列最后
+ * 3) 消息列表限高内滚，别把整页拉成一长条
+ * -------------------------------------------------------------------------- */
+.ys-familyColMain > .ys-pendingPanel {
+  order: 1;
+}
+
+.ys-familyColMain > .ys-familyBrief {
+  order: 2;
+}
+
+.ys-familyColMain .ys-familyBriefItems {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.ys-familyColMain .ys-familyBriefItem {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-left: 2px solid rgba(94, 127, 113, 0.35);
+  border-radius: 2px;
+  background: rgba(94, 127, 113, 0.05);
+}
+
+.ys-familyColMain .ys-familyBriefItem > span {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  padding-top: 2px;
+  font-size: 12px;
+}
+
+.ys-familyColMain .ys-familyBriefItem > strong {
+  grid-column: 2;
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.ys-familyColMain .ys-familyBriefItem > p {
+  grid-column: 2;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.ys-familyColSide > .ys-panel:not(.ys-posterPanel) {
+  order: 1;
+}
+
+.ys-familyColSide > .ys-report {
+  order: 2;
+}
+
+.ys-familyColSide > .ys-posterPanel {
+  order: 3;
+}
+
+.ys-familyColSide .ys-messageList {
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* -----------------------------------------------------------------------------
+ * 家人端两列的细部（2026-12-10）
+ * 1) 左列只有 560px 宽，简报三条挤成三张窄卡读不动 → 改横条清单
+ * 2) 待确认是最要紧的，排到左列第一位；寻人低频，挪到右列最后
+ * 3) 消息列表限高内滚，别把整页拉成一长条
+ * -------------------------------------------------------------------------- */
+.ys-familyColMain > .ys-pendingPanel {
+  order: 1;
+}
+
+.ys-familyColMain > .ys-familyBrief {
+  order: 2;
+}
+
+.ys-familyColMain .ys-familyBriefItems {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.ys-familyColMain .ys-familyBriefItem {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-left: 2px solid rgba(94, 127, 113, 0.35);
+  border-radius: 2px;
+  background: rgba(94, 127, 113, 0.05);
+}
+
+.ys-familyColMain .ys-familyBriefItem > span {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  padding-top: 2px;
+  font-size: 12px;
+}
+
+.ys-familyColMain .ys-familyBriefItem > strong {
+  grid-column: 2;
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.ys-familyColMain .ys-familyBriefItem > p {
+  grid-column: 2;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.ys-familyColSide > .ys-panel:not(.ys-posterPanel) {
+  order: 1;
+}
+
+.ys-familyColSide > .ys-report {
+  order: 2;
+}
+
+.ys-familyColSide > .ys-posterPanel {
+  order: 3;
+}
+
+.ys-familyColSide .ys-messageList {
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* 左列顺序定稿：要动手的（待确认）→ 今天的简报 → 历史安全提醒。
+   安全提醒默认 order:0 会抢到最上面，一屏多都是已处理的历史记录。 */
+.ys-familyColMain > .ys-panel:not(.ys-pendingPanel):not(.ys-familyBrief) {
+  order: 3;
+}
+
+.ys-familyColMain .ys-alertList {
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* 右列偏窄：输入框占满一行，发送按钮单独靠右，别挤成竖条 */
+.ys-familyColSide .ys-replyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ys-familyColSide .ys-msgInput {
+  width: 100%;
+}
+
+.ys-familyColSide .ys-featureAction {
+  align-self: flex-end;
+}
+
+/* 左列顺序定稿：要动手的（待确认）→ 今天的简报 → 历史安全提醒。
+   安全提醒默认 order:0 会抢到最上面，一屏多都是已处理的历史记录。 */
+.ys-familyColMain > .ys-panel:not(.ys-pendingPanel):not(.ys-familyBrief) {
+  order: 3;
+}
+
+.ys-familyColMain .ys-alertList {
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* 右列偏窄：输入框占满一行，发送按钮单独靠右，别挤成竖条 */
+.ys-familyColSide .ys-replyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ys-familyColSide .ys-msgInput {
+  width: 100%;
+}
+
+.ys-familyColSide .ys-featureAction {
+  align-self: flex-end;
+}

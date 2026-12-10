@@ -1092,8 +1092,9 @@ body.kiosk-mode .yl-a11y--collapsed {
   border-radius: 2px;
 }
 
-/* 宽屏 + 足够高度：纵向铺满，中段语音按钮吃掉多余空间，四张卡贴底 */
-@media (min-width: 981px) and (min-height: 941px) {
+/* 宽屏：纵向铺满，中段语音按钮吃掉多余空间，四张卡贴底。
+   不限高度——900 高的笔记本才是最常见的一屏，原规则漏掉了它。 */
+@media (min-width: 981px) {
   .ys-kioskMain {
     display: flex;
     flex-direction: column;
@@ -1111,6 +1112,13 @@ body.kiosk-mode .yl-a11y--collapsed {
     font-weight: 700;
   }
 
+  .ys-kioskFooter {
+    margin-top: 4px;
+  }
+}
+
+/* 高度充裕时再把卡片撑开，矮屏沿用原有的紧凑尺寸 */
+@media (min-width: 981px) and (min-height: 941px) {
   .ys-kioskTile {
     min-height: 172px;
     padding: 24px 22px 22px;
@@ -1135,10 +1143,6 @@ body.kiosk-mode .yl-a11y--collapsed {
   .ys-kioskTile small {
     font-size: 15px;
     line-height: 1.6;
-  }
-
-  .ys-kioskFooter {
-    margin-top: 4px;
   }
 }
 
@@ -1182,5 +1186,39 @@ body.kiosk-mode .yl-a11y--collapsed {
     height: 40px;
     padding: 0;
     justify-content: center;
+  }
+}
+
+/* 铺满后的节奏修正：不要让语音按钮独自占掉全部空白，
+   改成三段均分（问候在上、语音居中、四卡贴底），空白才会像呼吸而不是缺口 */
+@media (min-width: 981px) {
+  .ys-kioskMain {
+    justify-content: space-between;
+  }
+
+  .ys-kioskTalk {
+    flex: 0 0 auto;
+  }
+
+  .ys-kioskTalkBtn {
+    width: clamp(230px, 20vw, 290px);
+    height: clamp(230px, 20vw, 290px);
+  }
+}
+
+/* 铺满后的节奏修正：不要让语音按钮独自占掉全部空白，
+   改成三段均分（问候在上、语音居中、四卡贴底），空白才会像呼吸而不是缺口 */
+@media (min-width: 981px) {
+  .ys-kioskMain {
+    justify-content: space-between;
+  }
+
+  .ys-kioskTalk {
+    flex: 0 0 auto;
+  }
+
+  .ys-kioskTalkBtn {
+    width: clamp(230px, 20vw, 290px);
+    height: clamp(230px, 20vw, 290px);
   }
 }

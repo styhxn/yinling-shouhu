@@ -412,7 +412,7 @@ export function RoleSelectPage() {
           <img
             className="lp-heroImage"
             src={heroUrl}
-            alt="江南水乡清晨，石桥、河道、白墙与一条木船"
+            alt="江南古镇傍晚，河道两岸的白墙黛瓦与落日余晖"
             loading="eager"
             decoding="async"
           />

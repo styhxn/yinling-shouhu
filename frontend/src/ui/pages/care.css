@@ -1202,3 +1202,91 @@
     flex: 1;
   }
 }
+
+/* -----------------------------------------------------------------------------
+ * 用药忌口卡（2026-12-10）
+ * 原来三档色只当装饰，没有任何文字说明，色弱或长辈分不清轻重。
+ * 这里补上等级标签：颜色 + 文字双通道，并把 14px 圆角收回纸感的 2px。
+ * -------------------------------------------------------------------------- */
+.ys-medSafetyItem {
+  border-radius: 2px;
+  padding: 14px 16px;
+}
+
+.ys-medSafetyItem strong {
+  font-size: 16.5px;
+}
+
+.ys-medSafetyItem p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.ys-medSafetyItem small {
+  font-size: 12.5px;
+}
+
+.ys-medSafetyTag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  background: rgba(176, 122, 44, 0.16);
+  color: #7a5320;
+}
+
+.ys-medSafetyTag--avoid {
+  background: #8c3b2e;
+  color: #fffdf6;
+}
+
+.ys-medSafetyTag--info {
+  background: rgba(91, 125, 146, 0.14);
+  color: #40596b;
+}
+
+/* -----------------------------------------------------------------------------
+ * 用药忌口卡（2026-12-10）
+ * 原来三档色只当装饰，没有任何文字说明，色弱或长辈分不清轻重。
+ * 这里补上等级标签：颜色 + 文字双通道，并把 14px 圆角收回纸感的 2px。
+ * -------------------------------------------------------------------------- */
+.ys-medSafetyItem {
+  border-radius: 2px;
+  padding: 14px 16px;
+}
+
+.ys-medSafetyItem strong {
+  font-size: 16.5px;
+}
+
+.ys-medSafetyItem p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.ys-medSafetyItem small {
+  font-size: 12.5px;
+}
+
+.ys-medSafetyTag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  background: rgba(176, 122, 44, 0.16);
+  color: #7a5320;
+}
+
+.ys-medSafetyTag--avoid {
+  background: #8c3b2e;
+  color: #fffdf6;
+}
+
+.ys-medSafetyTag--info {
+  background: rgba(91, 125, 146, 0.14);
+  color: #40596b;
+}
