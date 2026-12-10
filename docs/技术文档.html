@@ -56,8 +56,8 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
   <li>项目概述</li>
   <li>需求分析</li>
   <li>系统架构设计</li>
-  <li>AI 技术方案（选型理由、集成方式、优化策略）</li>
-  <li>核心功能实现</li>
+  <li>AI 技术方案（选型理由、集成方式、多模态、优化策略）</li>
+  <li>核心功能实现（含大字模式与无障碍）</li>
   <li>测试与部署</li>
   <li>总结与展望</li>
   <li>附录：技术创新点与应用创新点</li>
@@ -86,7 +86,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <tr><td>前端</td><td>React 18 + Vite 6 + TypeScript strict + react-router-dom，自研「水韵江苏」设计系统（方角、低饱和、大字号、黑色导航）</td></tr>
 <tr><td>后端</td><td>Fastify 5 + TypeScript + zod，82 个注册端点，31 个异步仓储</td></tr>
 <tr><td>实时</td><td>SSE 用于 Agent 逐 token 流式输出；WebSocket 用于位置、告警、家人确认推送，带鉴权与按长辈过滤</td></tr>
-<tr><td>AI</td><td>统一 <code>ModelRouter</code>：确定性 Mock 与 OpenAI 兼容网关（演示用 Qwen <code>qwen/qwen3.5-plus</code>）；无 Key 或全部失败自动回退</td></tr>
+<tr><td>AI</td><td>统一 <code>ModelRouter</code>：确定性 Mock 与 OpenAI 兼容网关（演示用 Qwen <code>qwen/qwen3.5-plus</code>），同时经 <code>visionJSON</code> 接入视觉、经 <code>embed</code> 接入向量；无 Key 或全部失败自动回退</td></tr>
 <tr><td>数据</td><td>SQLite 零配置本地 / MySQL 8 生产答辩，共用一份迁移与业务代码；敏感字段 AES-256-GCM 加密</td></tr>
 <tr><td>测试</td><td>Vitest 单元 / 集成 / 接口测试，独立评测 CLI（反诈 + 故事 + Agent 轨迹，15 用例）</td></tr>
 <tr><td>部署</td><td>单进程托管前端静态产物 + systemd + MySQL 8；可选 Docker Compose / Nginx；MCP Server 对外开放工具</td></tr>
@@ -121,7 +121,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 
 <h2>3.1 总体架构</h2>
 <figure>
-<img src="file:///D:/传智杯AI web/work/docs/作品介绍素材/08-architecture.png" alt="系统架构图">
+<img src="作品介绍素材/08-architecture.png" alt="系统架构图">
 <figcaption>图 1　两端产品、统一 API、Agent Runtime、规则与模型双保险、双轨数据层</figcaption>
 </figure>
 <p>前端为 React 单页应用，后端 Fastify 同时承担 API、SSE、WebSocket 与生产环境下的静态托管。业务代码不直接依赖任何模型厂商，统一经 <code>ModelRouter</code> 调用；AI 主路径统一经 <code>Agent Runtime</code>，由它完成规划、工具执行、结构化决策与轨迹落库。</p>
@@ -140,7 +140,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <p>SSE 负责 Agent 逐 token 上屏与工具事件（<code>tool_call</code> / <code>tool_result</code> / <code>done</code>）；WebSocket 负责位置共享、越界告警与家人确认，带独立 cookie 鉴权、4401 会话过期广播与指数退避重连。生产环境用 systemd 托管单进程，MySQL 8 存业务数据，Nginx 可选反代；本地默认 SQLite 零配置启动。</p>
 
 <figure>
-<img src="file:///D:/传智杯AI web/work/docs/作品介绍素材/10-family-dashboard.png" alt="家人照护台">
+<img src="作品介绍素材/10-family-dashboard.png" alt="家人照护台">
 <figcaption>图 2　家人照护台：简报、待确认事项、周报依从率与快捷回复</figcaption>
 </figure>
 
@@ -179,6 +179,16 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <li><strong>外部数据源</strong>：天气按「高德 → Open-Meteo 免密钥真实数据 → 演示数据」三级降级并缓存 10 分钟；非演示模式的家人登录使用可插拔短信 webhook（HMAC 签名），未配置时明确返回 503 而非静默失败。</li>
 </ul>
 
+<h2>4.5 多模态能力的工程落地</h2>
+<p>多模态不是外挂演示，而是同一套 <code>ModelRouter</code> 上的三类能力：视觉、语音与向量。所有入口都有明确降级路径，模型不可用时返回提示，绝不编造结论。</p>
+<table>
+<tr><th>能力</th><th>代码入口</th><th>业务用法</th><th>降级策略</th></tr>
+<tr><td>图像理解</td><td><code>medication/scan.ts</code>、<code>safety/scamImage.ts</code> → <code>modelRouter.visionJSON</code></td><td>拍摄药盒识别名称、规格与用法，再叠加 14 条药食 + 4 条药药规则；上传可疑聊天截图做逐句反诈取证</td><td>视觉模型未订阅时返回「请重拍 / 让家人药师确认」，规则结论仍可用</td></tr>
+<tr><td>语音输入 / 输出</td><td><code>voice/useTtsState.ts</code>、<code>frontend/src/ui/voice</code></td><td>浏览器 Web Speech API：长辈说话先回填确认再发送，回答分句朗读、中文音色可选、语速可调</td><td>HTTP 公网提示需 HTTPS 或 localhost；识别不稳时可直接打字</td></tr>
+<tr><td>文本向量 / 重排</td><td><code>modelRouter.embed</code> + 反诈知识库 24 条与口语别名</td><td>把「他让我把钱转到一个安全账户」等口语表达召回对应诈骗手法，与关键词融合后给出引用</td><td>embedding 失败后切 bigram 相似度并记住失败，不再重复请求</td></tr>
+</table>
+<div class="note">当前线上环境的真实模型 Key 待续，视觉与向量链路代码已就绪，但 trace 会标记 model:"mock"；拿到新 Key 后只需补齐 <code>LLM_VISION_MODEL</code> 与 <code>LLM_EMBED_MODEL</code> 即可切换为真实多模态推理，无需改动业务代码。</div>
+
 <h1>5. 核心功能实现</h1>
 
 <h2>5.1 功能矩阵</h2>
@@ -194,17 +204,18 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 </table>
 
 <figure>
-<img src="file:///D:/传智杯AI web/work/docs/作品介绍素材/02-kiosk.png" alt="长辈陪伴屏">
+<img src="作品介绍素材/02-kiosk.png" alt="长辈陪伴屏">
 <figcaption>图 3　长辈陪伴屏：大字号、大按钮、语音优先</figcaption>
 </figure>
 
 <figure>
-<img src="file:///D:/传智杯AI web/work/docs/作品介绍素材/05-chat.png" alt="小助手">
+<img src="作品介绍素材/05-chat.png" alt="小助手">
 <figcaption>图 4　小助手首页：用药、位置安全、最近回忆与家人留言汇成同一份上下文</figcaption>
 </figure>
 
 <h2>5.2 适老化与无障碍</h2>
 <p>字号与语速可调、中文音色可选并即时试听、长文本分句播报与 Chrome 15 秒中断保护、识别多候选 + 领域词打分、识别后先回填输入框提示确认、弹窗焦点收敛（Tab 循环 + Esc 关闭）、Toast 可手动关闭、离开页面自动释放麦克风与播报、HTTP 环境直接提示「语音输入需 HTTPS 或 localhost」。</p>
+<p><strong>大字模式</strong>是全局可切换的显示档位：长辈端与家人端共用同一份设置，字号在「标准 / 大 / 超大」三档间切换，按钮、正文、决策轨迹与弹窗同步放大；入口常驻页面右上角的无障碍工具条，切换后即时写入 localStorage，刷新后保持。与高对比度模式叠加时仍保持清晰的文字层级，触控目标不小于 44px。</p>
 <p>W13 补充：新增全局高对比度模式与两端共用的真实设置页（账号信息、字号档位、语音开关、语速、音色、退出登录，偏好落在本机 localStorage）；紧急呼救改为 3 秒可取消倒计时，避免误触直接拨出；故事页支持打印 / 另存 PDF；全站按页懒加载，首屏只下载角色页所需代码。</p>
 
 <h1>6. 测试与部署</h1>
@@ -247,7 +258,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <h2>7.2 已知限制（如实说明）</h2>
 <table>
 <tr><th>限制</th><th>当前表现</th><th>后续计划</th></tr>
-<tr><td>视觉 / 向量模型未订阅</td><td>药盒拍照、图片反诈返回「请重拍 / 让家人药师确认」；语义检索退化为 24 条知识库的关键词融合（含口语别名与查询扩展）</td><td>订阅后启用视觉证据链与向量召回，并补充真实药盒与截图样本</td></tr>
+<tr><td>真实模型 Key 待续</td><td>当前所有 provider 返回 401，线上 trace 标记 model:"mock"；药盒拍照、图片反诈返回「请重拍 / 让家人药师确认」，语义检索退化为 24 条知识库的关键词融合（含口语别名与查询扩展）</td><td>拿到新 Key 后补齐 vision / embedding 配置，启用视觉证据链与向量召回，并补充真实药盒与截图样本</td></tr>
 <tr><td>方言与嘈杂环境</td><td>浏览器语音识别在方言、噪声下不稳定</td><td>补方言语音样本，评估服务端 ASR</td></tr>
 <tr><td>服务端语音与数字人</td><td>朗读依赖浏览器 TTS；数字人静态资源已接入但尚无语音驱动</td><td>补服务端 TTS 与口型驱动</td></tr>
 <tr><td>真实短信网关凭证</td><td>已实现可插拔 webhook 通道（HMAC 签名），尚未对接具体服务商；未配置时家人登录返回 503</td><td>接入短信服务商并配置 SMS_WEBHOOK_URL / TOKEN</td></tr>
@@ -267,6 +278,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <li><strong>双轨存储与全链路降级</strong>：一份迁移、一套异步仓储同时支持 SQLite 与 MySQL；模型失败自动回退规则 / Mock，视觉与向量不可用时不编造结论。</li>
 <li><strong>按天缓存的主动简报与告警异步研判</strong>：结合用药、天气、位置、记忆画像生成带优先级的行动建议；安全告警自动回写原因、风险与下一步。</li>
 <li><strong>MCP 工具开放</strong>：把天气、用药、反诈、定位、围栏能力以 MCP Server 形式开放给外部 AI 助手。</li>
+<li><strong>多模态统一路由</strong>：视觉、语音、向量共用 <code>ModelRouter</code> 与同一套降级契约，识药、反诈图与口语召回在同一份代码里落地；模型缺失时规则结论仍可用，不编造。</li>
 </ol>
 
 <h2>B. 应用创新点</h2>
@@ -276,6 +288,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <li><strong>高风险动作的家庭确认机制</strong>：把「先停一停，再确认」做成产品流程，而不是一句安全提示。</li>
 <li><strong>把口述变成可留存、可核验的家庭记忆</strong>：访谈、故事、纪念册导出与口述依据保留率。</li>
 <li><strong>适老化落到细节</strong>：语音先回填确认再发送、长句分句播报、中文音色可选、焦点收敛与离开页面释放麦克风。</li>
+<li><strong>全局大字模式</strong>：三档字号与高对比度可叠加，刷新后保持，长辈端与家人端共用设置，把适老化做成系统能力而非单页样式。</li>
 </ol>
 
 <div class="footer-note">本文档由仓库内《项目概述》《开发设计文档》《前端 / 后端开发文档》《接口契约》《评测报告》《部署文档》《作品介绍文档》整理而成，与代码版本 v1.0（2026-11）对应。第三方数字人资源来自 DH_live（MIT），示例头像仅用于比赛演示。</div>
