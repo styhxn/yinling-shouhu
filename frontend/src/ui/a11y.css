@@ -99,7 +99,8 @@ html[data-contrast="high"] :where(.yl-navLink, .yl-navLink--active, .yl-a11y, .y
 
 .yl-a11y {
   position: fixed;
-  left: 16px;
+  /* 右下角：首屏主行动按钮在左下，放左边会遮挡；同时避开长辈端底部操作条 */
+  right: 16px;
   bottom: 16px;
   z-index: 1300;
   display: flex;
@@ -427,10 +428,11 @@ html[data-contrast="high"] :where(.yl-navLink, .yl-navLink--active, .yl-a11y, .y
 /* ---------- 窄屏：贴边显示，按钮不挤压 ---------- */
 @media (max-width: 640px) {
   .yl-a11y {
-    left: 8px;
+    left: auto;
     right: 8px;
     bottom: 8px;
     width: auto;
+    max-width: calc(100vw - 16px);
   }
 
   /* 收起态改为右下角圆形小按钮，避免压住左侧正文与底部主操作 */

@@ -245,7 +245,7 @@ html.lp-scroll {
   font-size: 11px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  animation: lpHeroUp 900ms 120ms var(--lp-ease) both;
+  animation: lpHeroUp 520ms 20ms var(--lp-ease) both;
 }
 
 .lp-seal {
@@ -269,7 +269,7 @@ html.lp-scroll {
   line-height: 1.01;
   letter-spacing: 0.015em;
   text-shadow: 0 16px 48px rgba(0, 0, 0, 0.24);
-  animation: lpHeroUp 1000ms 220ms var(--lp-ease) both;
+  animation: lpHeroUp 620ms 60ms var(--lp-ease) both;
 }
 
 .lp-heroTitle em {
@@ -284,7 +284,7 @@ html.lp-scroll {
   color: rgba(247, 243, 232, 0.8);
   font-size: clamp(16px, 1.35vw, 19px);
   line-height: 1.9;
-  animation: lpHeroUp 900ms 380ms var(--lp-ease) both;
+  animation: lpHeroUp 520ms 140ms var(--lp-ease) both;
 }
 
 .lp-heroTags {
@@ -292,7 +292,7 @@ html.lp-scroll {
   color: rgba(247, 243, 232, 0.55);
   font-size: 10px;
   letter-spacing: 0.2em;
-  animation: lpHeroUp 900ms 460ms var(--lp-ease) both;
+  animation: lpHeroUp 480ms 190ms var(--lp-ease) both;
 }
 
 .lp-heroActions {
@@ -300,7 +300,7 @@ html.lp-scroll {
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 34px;
-  animation: lpHeroUp 900ms 540ms var(--lp-ease) both;
+  animation: lpHeroUp 480ms 240ms var(--lp-ease) both;
 }
 
 .lp-btn {
@@ -1376,8 +1376,9 @@ html.lp-scroll {
 
 .lp-page.is-enhanced .lp-reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 900ms var(--lp-ease), transform 900ms var(--lp-ease);
+  transform: translateY(22px);
+  /* 420ms：滚到即现，避免快速滚动时出现整屏空白 */
+  transition: opacity 420ms var(--lp-ease), transform 420ms var(--lp-ease);
   transition-delay: var(--lp-delay, 0ms);
 }
 

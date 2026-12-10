@@ -1012,3 +1012,132 @@ body.kiosk-mode .yl-a11y--collapsed {
     min-height: 96px;
   }
 }
+
+/* =============================================================================
+ * 陪伴屏视觉重构（2026-12-10）
+ * -----------------------------------------------------------------------------
+ * 问题：原版是「白底 + 22px 大圆角 + 统一样式卡片」，与落地页的纸感体系割裂，
+ *      四块入口没有主次，首屏内容整体偏上、下方留一大片空白。
+ * 方向：延续「水韵江苏」—— 直角纸片、发丝线、类别色带、印章式圆图标、纵向铺满。
+ * 边界：只改视觉与节奏，不动 DOM 结构与交互逻辑。
+ * ========================================================================== */
+
+.ys-kiosk {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ys-kioskTop,
+.ys-kioskMain {
+  position: relative;
+  z-index: 1;
+}
+
+.ys-kioskMain {
+  flex: 1;
+}
+
+/* 纸张压在桌面上的实体感：顶部高光 + 近距接触阴影 + 远距环境阴影 */
+.ys-kioskTile {
+  position: relative;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid rgba(55, 82, 70, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 3px rgba(43, 58, 48, 0.07),
+    0 14px 30px -18px rgba(43, 58, 48, 0.5);
+}
+
+/* 顶部类别色带：四件事一眼分清，不需要读文字 */
+.ys-kioskTile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--tile-accent, #5e7f71);
+}
+
+.ys-kioskTile--med  { --tile-accent: #5e7f71; }
+.ys-kioskTile--scam { --tile-accent: #8c3b2e; }
+.ys-kioskTile--diet { --tile-accent: #a8762f; }
+.ys-kioskTile--home { --tile-accent: #3d5d7a; }
+
+.ys-kioskTile:hover {
+  transform: translateY(-3px);
+  border-color: rgba(55, 82, 70, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 3px 5px rgba(43, 58, 48, 0.09),
+    0 22px 40px -20px rgba(43, 58, 48, 0.55);
+}
+
+/* 图标改成印章式圆环：比圆角方块更像"盖了个章"，小屏也认得出 */
+.ys-kioskTileIcon {
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.ys-kioskTileKicker {
+  letter-spacing: 0.18em;
+}
+
+/* 简报与留言条统一成纸片直角，和卡片同一套语言 */
+.ys-kioskBrief,
+.ys-kioskMessage {
+  border-radius: 2px;
+}
+
+/* 宽屏 + 足够高度：纵向铺满，中段语音按钮吃掉多余空间，四张卡贴底 */
+@media (min-width: 981px) and (min-height: 941px) {
+  .ys-kioskMain {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.2vh, 28px);
+  }
+
+  .ys-kioskTalk {
+    flex: 1;
+    align-content: center;
+    margin: clamp(4px, 1vh, 12px) 0 clamp(4px, 1vh, 14px);
+  }
+
+  .ys-kioskHello h1 {
+    font-size: clamp(38px, 4.6vw, 60px);
+    font-weight: 700;
+  }
+
+  .ys-kioskTile {
+    min-height: 172px;
+    padding: 24px 22px 22px;
+    gap: 8px;
+  }
+
+  .ys-kioskTileIcon {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 10px;
+  }
+
+  .ys-kioskTileKicker {
+    font-size: 15px;
+  }
+
+  .ys-kioskTile strong {
+    font-size: clamp(22px, 1.9vw, 27px);
+    line-height: 1.35;
+  }
+
+  .ys-kioskTile small {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .ys-kioskFooter {
+    margin-top: 4px;
+  }
+}

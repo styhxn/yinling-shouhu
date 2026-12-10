@@ -3381,3 +3381,79 @@ body {
     height: 14px;
   }
 }
+
+/* =============================================================================
+ * 内页层级与可读性统一（2026-12-10）
+ * -----------------------------------------------------------------------------
+ * 家人端与长辈端共用同一套内页样式。原版辅助文字普遍 11px、区块标题几乎没有
+ * 字重差，远看一片同质化的框线。这里统一：正文 15px、最小 12px、层级靠字重
+ * 与字距建立，数字用等宽衬线当主角。
+ * ========================================================================== */
+
+.yl-page {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* 区块标题：字距 + 字重，承担层级；不再额外加框架线 */
+.ys-sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ys-ink);
+}
+
+.ys-sectionCount {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--ys-seal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.ys-mutedText {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.ys-finePrint {
+  font-size: 12px;
+}
+
+.ys-kicker {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+
+/* 四格数据：数字当主角，标签退后 */
+.ys-summaryItem span {
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+}
+
+.ys-summaryItem strong {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ys-summaryItem small {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* 待确认：家人真正要动手的地方，给它一条印章红边与暖纸底 */
+.ys-pendingPanel {
+  border-left: 3px solid var(--ys-seal);
+  background: #fdf8f6;
+}
