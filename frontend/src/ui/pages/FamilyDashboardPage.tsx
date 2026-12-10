@@ -354,39 +354,76 @@ export function FamilyDashboardPage() {
           <p>长辈发起转账时，确认请求会出现在这里。</p>
         </div>
       ) : (
-        <div className="ys-confirmList">
-          {items.map((item) => (
-            <article key={item.id} className="ys-confirmCard">
-              <div className="ys-confirmTop">
-                <span className="ys-confirmType">{TYPE_LABEL[item.type] ?? "待处理事项"}</span>
-                <span className="ys-confirmTime">{formatTime(item.createdAt)}</span>
+        <>
+          {/* 只展开最近两条，更早的收进折叠区：整屏红块反而看不出哪条最急 */}
+          <div className="ys-confirmList">
+            {items.slice(0, 2).map((item) => (
+              <article key={item.id} className="ys-confirmCard">
+                <div className="ys-confirmTop">
+                  <span className="ys-confirmType">{TYPE_LABEL[item.type] ?? "待处理事项"}</span>
+                  <span className="ys-confirmTime">{formatTime(item.createdAt)}</span>
+                </div>
+                <p className="ys-confirmDesc">{describePayload(item.payload)}</p>
+                <div className="ys-inlineActions">
+                  <button
+                    type="button"
+                    className="btn btnDanger"
+                    disabled={busyId === item.id}
+                    onClick={() => void respond(item, "denied")}
+                  >
+                    拒绝/阻止
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busyId === item.id}
+                    onClick={() => void respond(item, "approved")}
+                  >
+                    确认
+                  </button>
+                  <a className="btn" href="tel:96110">
+                    <Icon name="phone" size="sm" />
+                    96110
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+          {items.length > 2 ? (
+            <details className="ys-confirmHistory">
+              <summary>还有 {items.length - 2} 条更早的确认</summary>
+              <div className="ys-confirmList">
+                {items.slice(2).map((item) => (
+                  <article key={item.id} className="ys-confirmCard ys-confirmCard--old">
+                    <div className="ys-confirmTop">
+                      <span className="ys-confirmType">{TYPE_LABEL[item.type] ?? "待处理事项"}</span>
+                      <span className="ys-confirmTime">{formatTime(item.createdAt)}</span>
+                    </div>
+                    <p className="ys-confirmDesc">{describePayload(item.payload)}</p>
+                    <div className="ys-inlineActions">
+                      <button
+                        type="button"
+                        className="btn btnDanger"
+                        disabled={busyId === item.id}
+                        onClick={() => void respond(item, "denied")}
+                      >
+                        拒绝/阻止
+                      </button>
+                      <button
+                        type="button"
+                        className="btn"
+                        disabled={busyId === item.id}
+                        onClick={() => void respond(item, "approved")}
+                      >
+                        确认
+                      </button>
+                    </div>
+                  </article>
+                ))}
               </div>
-              <p className="ys-confirmDesc">{describePayload(item.payload)}</p>
-              <div className="ys-inlineActions">
-                <button
-                  type="button"
-                  className="btn btnDanger"
-                  disabled={busyId === item.id}
-                  onClick={() => void respond(item, "denied")}
-                >
-                  拒绝/阻止
-                </button>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={busyId === item.id}
-                  onClick={() => void respond(item, "approved")}
-                >
-                  确认
-                </button>
-                <a className="btn" href="tel:96110">
-                  <Icon name="phone" size="sm" />
-                  96110
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
+            </details>
+          ) : null}
+        </>
       )}
     </section>
   );

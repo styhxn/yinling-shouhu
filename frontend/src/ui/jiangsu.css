@@ -4117,3 +4117,87 @@ body {
   position: sticky;
   top: 18px;
 }
+
+/* 待确认：第一张卡用印章红强调，更早的收进折叠区后降低存在感 */
+.ys-confirmCard {
+  border-radius: 2px;
+  background: #fffdf8;
+}
+
+.ys-confirmList > .ys-confirmCard:first-child {
+  border-left: 3px solid var(--ys-seal, #8c3b2e);
+}
+
+.ys-confirmCard--old {
+  opacity: 0.86;
+}
+
+.ys-confirmHistory {
+  margin-top: 12px;
+}
+
+.ys-confirmHistory > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ys-muted, #65736d);
+  padding: 8px 0;
+}
+
+.ys-confirmHistory > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ys-confirmHistory > summary::before {
+  content: "▸ ";
+}
+
+.ys-confirmHistory[open] > summary::before {
+  content: "▾ ";
+}
+
+.ys-confirmHistory .ys-confirmList {
+  margin-top: 8px;
+}
+
+/* 待确认：第一张卡用印章红强调，更早的收进折叠区后降低存在感 */
+.ys-confirmCard {
+  border-radius: 2px;
+  background: #fffdf8;
+}
+
+.ys-confirmList > .ys-confirmCard:first-child {
+  border-left: 3px solid var(--ys-seal, #8c3b2e);
+}
+
+.ys-confirmCard--old {
+  opacity: 0.86;
+}
+
+.ys-confirmHistory {
+  margin-top: 12px;
+}
+
+.ys-confirmHistory > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ys-muted, #65736d);
+  padding: 8px 0;
+}
+
+.ys-confirmHistory > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ys-confirmHistory > summary::before {
+  content: "▸ ";
+}
+
+.ys-confirmHistory[open] > summary::before {
+  content: "▾ ";
+}
+
+.ys-confirmHistory .ys-confirmList {
+  margin-top: 8px;
+}
