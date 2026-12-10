@@ -875,3 +875,330 @@
   flex-wrap: wrap;
   padding-top: 6px;
 }
+
+/* 家人端健康指标 */
+.ys-vitalsCard {
+  margin-bottom: 22px;
+}
+
+.ys-vitalsForm {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.ys-vitalsForm label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: #5d6f64;
+}
+
+.ys-vitalsForm .btn {
+  min-height: 46px;
+  white-space: nowrap;
+}
+
+.ys-vitalsList {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px solid rgba(55, 82, 70, 0.12);
+}
+
+.ys-vitalsList li {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 1fr 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid rgba(55, 82, 70, 0.1);
+  font-size: 16px;
+  color: #34463c;
+}
+
+.ys-vitalsTime {
+  color: #7b8982;
+  font-size: 14px;
+}
+
+.ys-vitalsList strong {
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ys-vitalsList .ys-tag {
+  justify-self: start;
+}
+
+@media (max-width: 720px) {
+  .ys-vitalsForm {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ys-vitalsForm .btn {
+    grid-column: 1 / -1;
+  }
+  .ys-vitalsList li {
+    grid-template-columns: 1.2fr 0.8fr 1fr;
+  }
+  .ys-vitalsList li .ys-tag {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+
+/* 家人端照护设置 */
+.ys-carePage {
+  max-width: 1080px;
+}
+
+.ys-careSection {
+  margin-top: 22px;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fffdf8;
+  border: 1px solid rgba(55, 82, 70, 0.12);
+  box-shadow: 0 12px 32px rgba(43, 58, 48, 0.06);
+}
+
+.ys-careSectionHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ys-careSectionHead h2 {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+  color: #2f4137;
+  display: grid;
+  gap: 4px;
+}
+
+.ys-careSectionHead h2 small {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6d7d73;
+}
+
+.ys-careForm {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #f6f8f3;
+  border: 1px solid rgba(55, 82, 70, 0.14);
+  display: grid;
+  gap: 16px;
+}
+
+.ys-careFormGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ys-careFormGrid label,
+.ys-careNotes {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: #5d6f64;
+}
+
+.ys-careForm .input,
+.ys-careNotes .input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(55, 82, 70, 0.2);
+  background: #fff;
+  color: #2d3c33;
+  font-size: 16px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.ys-careTimes {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  color: #5d6f64;
+}
+
+.ys-careTimes .btn {
+  justify-self: start;
+}
+
+.ys-careTimeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.ys-careTimeRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ys-careTimeRow .input {
+  min-width: 130px;
+}
+
+.ys-careIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(55, 82, 70, 0.2);
+  background: #fff;
+  color: #8a3b3b;
+  cursor: pointer;
+}
+
+.ys-careChecks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  font-size: 15px;
+  color: #46564d;
+}
+
+.ys-careChecks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.ys-careChecks input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #3f6a53;
+}
+
+.ys-careList {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.ys-careItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(55, 82, 70, 0.14);
+}
+
+.ys-careItem--off {
+  background: #f7f7f4;
+  color: #6d7d73;
+}
+
+.ys-careItemMain {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ys-careItemMain strong {
+  font-size: 18px;
+  color: #2f4137;
+}
+
+.ys-careItemMain small {
+  color: #7b8982;
+  font-size: 14px;
+}
+
+.ys-careNote {
+  margin: 0;
+  font-size: 15px;
+  color: #55665c;
+  line-height: 1.6;
+}
+
+.ys-careTag {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef1ea;
+  color: #6b7a70;
+  font-size: 13px;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.ys-careSlots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ys-careSlot {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f1f4ee;
+  border: 1px solid rgba(55, 82, 70, 0.14);
+  font-size: 14px;
+  color: #52635a;
+}
+
+.ys-careSlot--taken {
+  background: #e5f1e6;
+  border-color: rgba(52, 138, 86, 0.3);
+  color: #2e6b45;
+}
+
+.ys-careSlot--skipped,
+.ys-careSlot--late {
+  background: #fdf0e3;
+  border-color: rgba(190, 132, 55, 0.3);
+  color: #93611f;
+}
+
+.ys-careItemActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .ys-careFormGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ys-careItem {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ys-careItemActions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .ys-careSection {
+    padding: 18px;
+  }
+  .ys-careFormGrid {
+    grid-template-columns: 1fr;
+  }
+  .ys-careTimeRow .input {
+    min-width: 0;
+    flex: 1;
+  }
+}

@@ -11,7 +11,7 @@ import { Icon } from "../components/Icon.js";
 import { api } from "../../lib/api.js";
 import { homeForRole, useAuth } from "../state/auth.js";
 import { useToast } from "../state/toast.js";
-import type { Role } from "../../lib/types.js";
+import type { AgentBrief, Role } from "../../lib/types.js";
 import "./landing.css";
 
 const NAV = [
@@ -185,6 +185,24 @@ export function RoleSelectPage() {
   const [active, setActive] = React.useState<string>("top");
   const [navSolid, setNavSolid] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
+  const [heroBrief, setHeroBrief] = React.useState<AgentBrief | null>(null);
+
+  React.useEffect(() => {
+    if (!me) {
+      setHeroBrief(null);
+      return;
+    }
+    let alive = true;
+    api.agent
+      .brief()
+      .then((res) => {
+        if (alive) setHeroBrief(res.brief ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [me]);
 
   React.useEffect(() => {
     let alive = true;
@@ -439,13 +457,18 @@ export function RoleSelectPage() {
           <aside className="lp-heroCard">
             <div className="lp-heroCardHead">
               <span className="lp-liveDot" aria-hidden="true" />
-              AI 今日简报
+              {heroBrief ? "AI 今日简报" : "示例简报 · 李奶奶"}
             </div>
-            <p>早上 8 点的药记得打卡。南京今天多云 18 度，您在鼓楼区附近很安全。</p>
+            <p>
+              {heroBrief?.summary ??
+                "早上 8 点的氨氯地平已经打卡，18:00 还有一次二甲双胍。李奶奶此刻在家附近的安全区域内。"}
+            </p>
             <div className="lp-heroCardFoot">
-              <span>用药 · 2 次</span>
-              <span>安全 · 2 条提醒</span>
-              <span>回忆 · 3 段</span>
+              {heroBrief
+                ? heroBrief.items.slice(0, 3).map((item) => <span key={item.title}>{item.title}</span>)
+                : ["用药 · 今日 3 次", "安全 · 1 个区域", "回忆 · 3 段"].map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
             </div>
           </aside>
 
@@ -598,6 +621,17 @@ export function RoleSelectPage() {
                 </button>
               </div>
             ) : null}
+
+            <button type="button" className="lp-companion lp-reveal" onClick={() => nav("/smart-companion")}>
+              <span className="lp-companionSeal" aria-hidden="true">伴</span>
+              <span className="lp-companionBody">
+                <strong>想找人陪着说说话？</strong>
+                <small>见一见数字人，它会看着您、把话接下去</small>
+              </span>
+              <span className="lp-companionGo" aria-hidden="true">
+                去看看 <Icon name="arrowRight" size="sm" />
+              </span>
+            </button>
 
             <footer className="lp-footer">
               <span>银龄守护 · 水韵江苏</span>

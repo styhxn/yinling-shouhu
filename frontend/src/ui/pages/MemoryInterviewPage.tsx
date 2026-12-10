@@ -6,6 +6,7 @@ import type { MemoryInsight, MemoryItem } from "../../lib/types.js";
 import { asrErrorZh, AsrError, startRecognizeZhBuffered, type AsrStatus } from "../voice/asr.js";
 import { useToast } from "../state/toast.js";
 import { useA11y } from "../state/a11y.js";
+import { stopSpeaking } from "../voice/tts.js";
 
 const TOPICS = ["童年", "家乡", "工作", "家庭", "江苏记忆"];
 
@@ -33,6 +34,14 @@ export function MemoryInterviewPage() {
   React.useEffect(() => {
     if (question) announce(question);
   }, [question, announce]);
+
+  React.useEffect(() => {
+    return () => {
+      stopAsrRef.current?.();
+      stopAsrRef.current = null;
+      stopSpeaking();
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!photoFile) {

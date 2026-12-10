@@ -112,6 +112,58 @@
   background: rgba(255, 255, 255, 0.55);
 }
 
+/* ---------- 一键大字模式（陪伴屏顶栏，演示最显眼位置） ---------- */
+.ys-kioskBigFont {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #3e5a4e;
+  background: #3e5a4e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.ys-kioskBigFont:hover {
+  background: #345043;
+}
+
+.ys-kioskBigFont:focus-visible {
+  outline: 3px solid #2f4639;
+  outline-offset: 2px;
+}
+
+.ys-kioskBigFontGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 2px;
+  background: #fff;
+  color: #3e5a4e;
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ys-kioskBigFont.is-on {
+  background: #fbf8f0;
+  color: #2f4639;
+  border-color: #3e5a4e;
+}
+
+.ys-kioskBigFont.is-on .ys-kioskBigFontGlyph {
+  background: #3e5a4e;
+  color: #fff;
+}
+
 .ys-kioskMain {
   padding-top: clamp(18px, 3vh, 34px);
 }
@@ -279,7 +331,8 @@
   display: grid;
   justify-items: center;
   gap: 14px;
-  margin: clamp(10px, 1.8vh, 20px) 0;
+  /* 底部多留一截：按钮光环向外扩 14px，若只给常规间距会视觉上贴住四宫格。 */
+  margin: clamp(10px, 1.8vh, 20px) 0 clamp(24px, 3.4vh, 38px);
 }
 
 .ys-kioskTalkBtn {
@@ -635,5 +688,327 @@
     height: 40px;
     justify-content: center;
     padding: 0;
+  }
+}
+
+/* ---------- 一屏适配：短屏笔记本 / 平板 ---------- */
+@media (min-width: 981px) and (max-height: 940px) {
+  .ys-kiosk {
+    padding: 16px clamp(20px, 3vw, 44px) 18px;
+  }
+  .ys-kioskMain {
+    padding-top: 8px;
+  }
+  .ys-kioskHello {
+    gap: 10px;
+  }
+  .ys-kioskDate {
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .ys-kioskHello h1 {
+    font-size: clamp(30px, 3.2vw, 42px);
+  }
+  .ys-kioskClock {
+    font-size: clamp(38px, 4.6vw, 58px);
+  }
+  .ys-kioskBrief {
+    padding: 10px 16px;
+  }
+  .ys-kioskBrief p {
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .ys-kioskTalk {
+    margin: 4px 0 16px;
+    gap: 6px;
+  }
+  .ys-kioskTalkBtn {
+    width: 168px;
+    height: 168px;
+  }
+  .ys-kioskTalkIcon {
+    width: 54px;
+    height: 54px;
+  }
+  .ys-kioskTalkBtn strong {
+    font-size: 19px;
+  }
+  .ys-kioskTalkHint {
+    display: none;
+  }
+  .ys-kioskGrid {
+    gap: 14px;
+  }
+  .ys-kioskTile {
+    min-height: 116px;
+    padding: 14px 16px 12px;
+    gap: 3px;
+  }
+  .ys-kioskTileIcon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 0;
+  }
+  .ys-kioskFooter {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .ys-kioskPeace {
+    padding: 9px 16px;
+  }
+}
+
+/* ---------- 手机：2×2 大按钮 + 一条语音主按钮 ---------- */
+@media (max-width: 620px) {
+  .ys-kiosk {
+    height: 100dvh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px 16px;
+  }
+  .ys-kioskMain {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .ys-kioskTop {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .ys-kioskBrandMark {
+    width: 34px;
+    height: 34px;
+  }
+  .ys-kioskBrand strong {
+    font-size: 18px;
+  }
+  .ys-kioskBrand small {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+  .ys-kioskStatus {
+    display: none;
+  }
+  .ys-kioskA11y {
+    padding: 8px;
+    font-size: 0;
+  }
+  .ys-kioskA11y .ys-icon,
+  .ys-kioskA11y svg {
+    width: 20px;
+    height: 20px;
+  }
+  .ys-kioskBigFont {
+    margin-left: auto;
+    min-height: 40px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .ys-kioskBigFontLabel {
+    font-size: 13px;
+  }
+  .ys-kioskBigFontGlyph {
+    width: 22px;
+    height: 22px;
+    font-size: 16px;
+  }
+  .ys-kioskSwitch {
+    min-height: 40px;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .ys-kioskMain {
+    padding-top: 8px;
+  }
+  .ys-kioskHello {
+    gap: 8px;
+  }
+  .ys-kioskClockRow {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .ys-kioskDate {
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .ys-kioskHello h1 {
+    font-size: 27px;
+    line-height: 1.2;
+  }
+  .ys-kioskClock {
+    font-size: 26px;
+    margin-left: auto;
+  }
+  .ys-kioskBrief {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+  .ys-kioskBriefBadge {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .ys-kioskBrief p {
+    font-size: 15px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ys-kioskBriefVoice {
+    padding: 8px;
+    font-size: 0;
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+  .ys-kioskMessage {
+    margin-top: 8px;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  .ys-kioskMessageIcon {
+    width: 34px;
+    height: 34px;
+  }
+  .ys-kioskMessageBody strong {
+    font-size: 14px;
+  }
+  .ys-kioskMessageBody p {
+    font-size: 14px;
+    -webkit-line-clamp: 2;
+  }
+  .ys-kioskMessageActions {
+    width: auto;
+    padding-left: 0;
+    flex: 0 0 auto;
+  }
+  .ys-kioskMessageRead {
+    display: none;
+  }
+  .ys-kioskMessageDone {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .ys-kioskTalk {
+    margin: 8px 0;
+    gap: 0;
+  }
+  .ys-kioskTalkBtn {
+    width: 100%;
+    height: 64px;
+    flex-direction: row;
+    gap: 10px;
+    border-radius: 999px;
+    padding: 0 20px;
+  }
+  .ys-kioskTalkRing {
+    display: none;
+  }
+  .ys-kioskTalkIcon {
+    width: 40px;
+    height: 40px;
+  }
+  .ys-kioskTalkIcon svg {
+    width: 24px;
+    height: 24px;
+  }
+  .ys-kioskTalkBtn strong {
+    font-size: 19px;
+    white-space: nowrap;
+  }
+  .ys-kioskTalkBtn small {
+    display: none;
+  }
+  .ys-kioskTalkHint {
+    display: none;
+  }
+  .ys-kioskGrid {
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(102px, 1fr);
+    gap: 10px;
+  }
+  .ys-kioskTile {
+    min-height: 0;
+    padding: 11px 12px 10px;
+    border-radius: 16px;
+    gap: 2px;
+    justify-content: center;
+  }
+  .ys-kioskTileIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    margin-bottom: 2px;
+  }
+  .ys-kioskTileIcon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .ys-kioskTileKicker {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .ys-kioskTile strong {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .ys-kioskTile small {
+    font-size: 12px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ys-kioskFooter {
+    margin-top: 10px;
+    padding-top: 8px;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .ys-kioskPeace {
+    min-height: 44px;
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+  .ys-kioskFootLink {
+    min-height: 44px;
+    padding: 7px 8px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  .ys-kioskFootLink:last-child {
+    margin-left: auto;
+  }
+  .ys-kioskFooter svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* 陪伴屏收起态不显示全局无障碍浮标，避免压住底部“报平安” */
+body.kiosk-mode .yl-a11y--collapsed {
+  display: none;
+}
+
+/* 极短屏（小笔记本/横屏手机）：允许滚动，但保证主按钮可见 */
+@media (max-height: 640px) {
+  .ys-kioskTalkBtn {
+    height: 56px;
+  }
+  .ys-kioskTile {
+    min-height: 96px;
   }
 }

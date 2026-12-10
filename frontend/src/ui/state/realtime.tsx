@@ -34,6 +34,10 @@ function alertDetail(alert: SafetyAlertSnapshot) {
       typeof payload.distanceMeters === "number" ? `，约 ${payload.distanceMeters} 米外` : "";
     return `已离开${name}${distance}。请尽快电话确认。`;
   }
+  if (alert.type === "geofence.enter") {
+    const name = typeof payload.geofenceName === "string" ? payload.geofenceName : "安全区域";
+    return `已回到${name}，不用继续担心。`;
+  }
   if (alert.type === "scam.high") {
     return "检测到高风险诈骗信息，请先停止转账。";
   }
@@ -231,7 +235,10 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
         pingTimerRef.current = null;
       }
       setState("offline");
-      if (event.code === 4401) return;
+      if (event.code === 4401) {
+        window.dispatchEvent(new CustomEvent("yl:unauthorized"));
+        return;
+      }
       scheduleReconnect();
     };
 

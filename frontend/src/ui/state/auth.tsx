@@ -37,6 +37,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refresh();
   }, [refresh]);
 
+  React.useEffect(() => {
+    const onUnauthorized = () => {
+      setMe(null);
+      setLoading(false);
+    };
+    window.addEventListener("yl:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("yl:unauthorized", onUnauthorized);
+  }, []);
+
   const login = React.useCallback(async (role: Role) => {
     const next = await api.auth.demoLogin(role);
     setMe(next);

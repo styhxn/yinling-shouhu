@@ -1,0 +1,60 @@
+/* 故事页打印 / 另存为 PDF：只保留正文与口述依据，隐藏所有交互控件。 */
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .ys-storyPage,
+  .ys-storyPage * {
+    visibility: visible;
+  }
+
+  .ys-storyPage {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    background: #fff;
+    color: #000;
+  }
+
+  .yl-topbar,
+  .yl-nav,
+  .yl-a11y,
+  .yl-skipLink,
+  .yl-storyActions,
+  .yl-pageHeader .btn,
+  .yl-pageHeader a,
+  .yl-errorBar {
+    display: none !important;
+  }
+
+  .yl-pageHeader {
+    border-bottom: 1px solid #999;
+    padding-bottom: 8mm;
+    margin-bottom: 8mm;
+  }
+
+  .yl-storyReader {
+    font-size: 14pt;
+    line-height: 1.95;
+    color: #000;
+  }
+
+  .yl-storyReader p {
+    margin: 0 0 6mm;
+    break-inside: avoid;
+  }
+
+  .yl-fidelity {
+    border: 1px solid #999;
+    background: #fff;
+    break-inside: avoid;
+  }
+}

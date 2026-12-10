@@ -49,7 +49,11 @@ export function DietPage() {
 
   React.useEffect(() => {
     void load();
-    return () => stopSpeaking();
+    return () => {
+      stopAsrRef.current?.();
+      stopAsrRef.current = null;
+      stopSpeaking();
+    };
   }, [load]);
 
   async function checkFood(value = food) {

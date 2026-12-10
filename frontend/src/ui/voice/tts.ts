@@ -52,6 +52,30 @@ const errorListeners = new Set<(code: TtsErrorCode) => void>();
 let pendingAnnouncement: string | null = null;
 let gestureBound = false;
 
+export type TtsState = "idle" | "speaking";
+
+let speakingState: TtsState = "idle";
+const stateListeners = new Set<(state: TtsState) => void>();
+
+function setSpeakingState(next: TtsState): void {
+  if (speakingState === next) return;
+  speakingState = next;
+  for (const listener of stateListeners) listener(next);
+}
+
+/** 订阅朗读状态，用于界面上告诉长辈「还在念」还是「念完了」 */
+export function onTtsState(listener: (state: TtsState) => void): () => void {
+  stateListeners.add(listener);
+  listener(speakingState);
+  return () => {
+    stateListeners.delete(listener);
+  };
+}
+
+export function isSpeaking(): TtsState {
+  return speakingState;
+}
+
 /* ------------------------------------------------------------------ 基础 */
 
 export function isTtsSupported(): boolean {
@@ -133,6 +157,19 @@ function scoreVoice(voice: SpeechSynthesisVoice): number {
   if (voice.localService) score += 2;
   if (/xiaoxiao|xiaoyi|huihui|tingting|yaoyao|yunjian|female|女/i.test(voice.name)) score += 1;
   return score;
+}
+
+/** 把浏览器给出的语言代码换成中文说明，避免界面上出现 en-US 这类裸代码。 */
+export function voiceLangLabel(lang: string): string {
+  const key = lang.toLowerCase().replace("_", "-");
+  if (key.startsWith("zh-cn")) return "普通话";
+  if (key.startsWith("zh-tw")) return "台湾普通话";
+  if (key.startsWith("zh-hk")) return "粤语";
+  if (key.startsWith("zh")) return "中文";
+  if (key.startsWith("en-us")) return "英语（美国）";
+  if (key.startsWith("en-gb")) return "英语（英国）";
+  if (key.startsWith("en")) return "英语";
+  return lang ? "其他语言" : "系统默认";
 }
 
 /** 可在设置里选择的中文音色 */
@@ -263,6 +300,7 @@ function cancelAll(): void {
   generation += 1;
   queue = [];
   stopWatchdog();
+  setSpeakingState("idle");
   if (!isTtsSupported()) return;
   try {
     window.speechSynthesis.cancel();
@@ -272,10 +310,14 @@ function cancelAll(): void {
 }
 
 function playNext(myGeneration: number): void {
-  if (myGeneration !== generation || !isTtsSupported()) return;
+  if (myGeneration !== generation || !isTtsSupported()) {
+    setSpeakingState("idle");
+    return;
+  }
   const next = queue.shift();
   if (typeof next === "undefined") {
     stopWatchdog();
+    setSpeakingState("idle");
     return;
   }
 
@@ -302,6 +344,7 @@ function playNext(myGeneration: number): void {
     }
     queue = [];
     stopWatchdog();
+    setSpeakingState("idle");
     reportError(
       error === "not-allowed"
         ? "not_allowed"
@@ -314,10 +357,12 @@ function playNext(myGeneration: number): void {
   try {
     if (synth.paused) synth.resume();
     synth.speak(utterance);
+    setSpeakingState("speaking");
     startWatchdog();
   } catch {
     queue = [];
     stopWatchdog();
+    setSpeakingState("idle");
     reportError("synthesis_failed");
   }
 }

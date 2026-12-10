@@ -7,6 +7,31 @@ import { useAuth } from "../state/auth.js";
 import { useToast } from "../state/toast.js";
 import "./auth.css";
 
+function cacheKey(elderId: string) {
+  return `yl.invite.${elderId}`;
+}
+
+function loadCachedInvite(elderId: string): FamilyInvite | null {
+  try {
+    const raw = window.sessionStorage.getItem(cacheKey(elderId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as FamilyInvite;
+    if (typeof parsed.code === "string" && parsed.expiresAt - 30_000 > Date.now()) return parsed;
+    window.sessionStorage.removeItem(cacheKey(elderId));
+  } catch {
+    undefined;
+  }
+  return null;
+}
+
+function saveCachedInvite(elderId: string, invite: FamilyInvite) {
+  try {
+    window.sessionStorage.setItem(cacheKey(elderId), JSON.stringify(invite));
+  } catch {
+    undefined;
+  }
+}
+
 export function FamilyInvitePage() {
   const toast = useToast();
   const { me } = useAuth();
@@ -16,22 +41,34 @@ export function FamilyInvitePage() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const generate = React.useCallback(async () => {
-    if (!elderId) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.auth.regenerateInvite(elderId);
-      setInvite(res.invite);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "绑定码生成失败");
-    } finally {
-      setLoading(false);
-    }
-  }, [elderId]);
+  const generate = React.useCallback(
+    async (force = false) => {
+      if (!elderId) {
+        setLoading(false);
+        return;
+      }
+      if (!force) {
+        const cached = loadCachedInvite(elderId);
+        if (cached) {
+          setInvite(cached);
+          setLoading(false);
+          return;
+        }
+      }
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.auth.regenerateInvite(elderId);
+        setInvite(res.invite);
+        saveCachedInvite(elderId, res.invite);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "绑定码生成失败");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [elderId]
+  );
 
   React.useEffect(() => {
     void generate();
@@ -94,7 +131,7 @@ export function FamilyInvitePage() {
                   hour: "2-digit",
                   minute: "2-digit"
                 })}
-                ，一次性使用。
+                ，一次性使用。如果长辈提示绑定码无效，请点“重新生成”。
               </p>
               <div className="ys-inviteActions">
                 <button type="button" className="btn" onClick={() => void copy(invite.code, "绑定码")}>
@@ -105,7 +142,7 @@ export function FamilyInvitePage() {
                   <Icon name="link" size="sm" />
                   复制绑定链接
                 </button>
-                <button type="button" className="btn" onClick={() => void generate()}>
+                <button type="button" className="btn" onClick={() => void generate(true)}>
                   <Icon name="refresh" size="sm" />
                   重新生成
                 </button>

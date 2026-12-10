@@ -1152,6 +1152,80 @@ html.lp-scroll {
   cursor: pointer;
 }
 
+/* ---------- 智能陪伴入口：一枚压在宣纸上的印章条 ---------- */
+.lp-companion {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 22px;
+  padding: 16px 20px;
+  border: 1px solid var(--ys-line-strong);
+  border-left: 3px solid var(--ys-seal);
+  border-radius: var(--ys-radius);
+  background: rgba(250, 251, 247, 0.72);
+  color: var(--ys-ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease, transform 200ms var(--ease-out, ease-out);
+}
+
+.lp-companion:hover {
+  background: var(--ys-surface);
+  border-color: var(--ys-celadon);
+  border-left-color: var(--ys-seal);
+  transform: translateY(-2px);
+}
+
+.lp-companion:focus-visible {
+  outline: 2px solid var(--ys-celadon-deep);
+  outline-offset: 2px;
+}
+
+.lp-companionSeal {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ys-seal);
+  color: var(--ys-seal);
+  font-family: var(--ys-serif);
+  font-size: 22px;
+  line-height: 1;
+  transform: rotate(-6deg);
+}
+
+.lp-companionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lp-companionBody strong {
+  font-family: var(--ys-serif);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ys-ink);
+}
+
+.lp-companionBody small {
+  font-size: 12px;
+  color: var(--ys-muted);
+}
+
+.lp-companionGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--ys-celadon-deep);
+}
+
 .lp-footer {
   display: flex;
   flex-wrap: wrap;
@@ -1477,12 +1551,15 @@ html.lp-scroll {
 
   .lp-mobileNavLink {
     flex: none;
-    padding: 3px 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 0 2px;
     border: 0;
     background: none;
     color: inherit;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0.04em;
     opacity: 0.62;
     cursor: pointer;
@@ -1491,6 +1568,35 @@ html.lp-scroll {
   .lp-mobileNavLink.is-active {
     opacity: 1;
     border-bottom: 1px solid currentColor;
+  }
+
+  .lp-demoInline {
+    font-size: 12px;
+  }
+
+  .lp-demoInline button {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .lp-brand {
+    min-height: 40px;
+  }
+
+  .lp-navCta {
+    min-height: 44px;
+  }
+
+  .lp-inlineCta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .lp-entryDemo button {
+    min-height: 48px;
+    font-size: 14px;
   }
 
   .lp-navInner {
@@ -1606,19 +1712,20 @@ html.lp-scroll {
   }
 
   .lp-navCta {
-    min-height: 36px;
-    padding: 0 11px;
-    font-size: 11px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 12px;
   }
 
   .lp-mobileNav {
     padding-inline: 18px;
     padding-bottom: 8px;
-    gap: 15px;
+    gap: 6px;
   }
 
   .lp-mobileNavLink {
-    font-size: 11px;
+    padding-inline: 10px;
+    font-size: 12px;
   }
 
   .lp-heroInner {

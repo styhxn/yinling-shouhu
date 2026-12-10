@@ -42,6 +42,7 @@ function formatTime(ts: number | null | undefined) {
 
 function alertLabel(type: string) {
   if (type === "geofence.exit") return "离开安全区域";
+  if (type === "geofence.enter") return "回到安全区域";
   if (type === "scam.high") return "高风险信息";
   if (type === "cooling_off") return "转账冷静期";
   if (type === "help_home") return "找不到家求助";
@@ -97,6 +98,15 @@ export function FamilyDashboardPage() {
   const [warning, setWarning] = React.useState<string | null>(null);
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [alertBusyId, setAlertBusyId] = React.useState<string | null>(null);
+
+  // 一键寻人：长辈走失时由家人生成海报，转发给社区。长辈端只保留「找不到家」求助。
+  const [posterOpen, setPosterOpen] = React.useState(false);
+  const [posterLastSeen, setPosterLastSeen] = React.useState("");
+  const [posterClothing, setPosterClothing] = React.useState("");
+  const [posterContact, setPosterContact] = React.useState("");
+  const [posterUrl, setPosterUrl] = React.useState<string | null>(null);
+  const [posterBusy, setPosterBusy] = React.useState(false);
+
   const { lastEvent } = useRealtime();
   const refreshTimerRef = React.useRef<number | null>(null);
 
@@ -115,7 +125,7 @@ export function FamilyDashboardPage() {
         api.family.summary(elderId),
         api.family.weeklyReport(elderId),
         api.safety.pendingConfirms(elderId),
-        api.family.messages()
+        api.family.messages(elderId)
       ]);
       const failed: string[] = [];
       if (summaryRes.status === "fulfilled") setSummary(summaryRes.value.summary);
@@ -175,6 +185,60 @@ export function FamilyDashboardPage() {
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
     };
   }, []);
+
+  // 打开寻人面板时，自动带出长辈最后位置和家人手机号，减少长辈走失时的填写负担。
+  React.useEffect(() => {
+    if (!posterOpen || !elderId) return;
+    let alive = true;
+    void api.safety
+      .latestLocation(elderId)
+      .then((res) => {
+        if (!alive || !res.point) return;
+        const loc = res.point;
+        setPosterLastSeen((prev) =>
+          prev.trim() ? prev : `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}（最后定位）`
+        );
+      })
+      .catch(() => undefined);
+    void api.family
+      .members()
+      .then((res) => {
+        if (!alive) return;
+        const phone = res.members.find((member) => member.phone)?.phone;
+        if (phone) setPosterContact((prev) => (prev.trim() ? prev : phone));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [posterOpen, elderId]);
+
+  async function createMissingPoster() {
+    if (!posterLastSeen.trim() || !posterContact.trim()) {
+      toast.push({ kind: "danger", title: "请填写最后位置和联系人" });
+      return;
+    }
+    setPosterBusy(true);
+    setPosterUrl(null);
+    try {
+      const result = await api.safety.createMissingPoster({
+        elderId,
+        lastSeenText: posterLastSeen.trim(),
+        contact: posterContact.trim(),
+        ...(posterClothing.trim() ? { clothing: posterClothing.trim() } : {})
+      });
+      setPosterUrl(result.poster.shareUrl);
+      toast.push({ kind: "ok", title: "寻人海报已生成", detail: "链接 24 小时内有效，请尽快转发给社区。" });
+    } catch (err) {
+      toast.push({
+        kind: "danger",
+        title: "生成失败",
+        detail: err instanceof Error ? err.message : "请稍后再试"
+      });
+    } finally {
+      setPosterBusy(false);
+    }
+  }
 
   async function respond(item: FamilyConfirm, decision: "approved" | "denied") {
     setBusyId(item.id);
@@ -294,7 +358,7 @@ export function FamilyDashboardPage() {
           {items.map((item) => (
             <article key={item.id} className="ys-confirmCard">
               <div className="ys-confirmTop">
-                <span className="ys-confirmType">{TYPE_LABEL[item.type] ?? item.type}</span>
+                <span className="ys-confirmType">{TYPE_LABEL[item.type] ?? "待处理事项"}</span>
                 <span className="ys-confirmTime">{formatTime(item.createdAt)}</span>
               </div>
               <p className="ys-confirmDesc">{describePayload(item.payload)}</p>
@@ -347,6 +411,10 @@ export function FamilyDashboardPage() {
           <Link to="/family/elders/new" className="btn">
             <Icon name="plus" size="sm" />
             添加长辈
+          </Link>
+          <Link to="/family/care" className="btn">
+            <Icon name="settings" size="sm" />
+            照护设置
           </Link>
           <Link to="/family/profile" className="btn">
             <Icon name="heart" size="sm" />
@@ -444,6 +512,90 @@ export function FamilyDashboardPage() {
 
           {pendingSection}
 
+          <section className="ys-panel ys-posterPanel">
+            <div className="ys-sectionTitle">
+              <Icon name="fileText" size="sm" />
+              一键寻人
+              <button
+                type="button"
+                className="btn btn--sm"
+                style={{ marginLeft: "auto" }}
+                onClick={() => setPosterOpen((v) => !v)}
+                aria-expanded={posterOpen}
+              >
+                {posterOpen ? "收起" : "生成寻人海报"}
+              </button>
+            </div>
+            <p className="ys-mutedText">
+              长辈走失时，在这里填写最后位置与衣着，生成可转发的寻人海报。信息脱敏，链接 24 小时内有效。
+            </p>
+            {posterOpen ? (
+              <div className="ys-posterForm">
+                <label>
+                  <span>最后位置</span>
+                  <input
+                    className="input"
+                    value={posterLastSeen}
+                    maxLength={120}
+                    placeholder="如：鼓楼区某小区北门（自动带出定位）"
+                    onChange={(e) => setPosterLastSeen(e.target.value)}
+                  />
+                </label>
+                <label>
+                  <span>衣着特征</span>
+                  <input
+                    className="input"
+                    value={posterClothing}
+                    maxLength={120}
+                    placeholder="如：蓝色外套、深色裤子"
+                    onChange={(e) => setPosterClothing(e.target.value)}
+                  />
+                </label>
+                <label>
+                  <span>联系人</span>
+                  <input
+                    className="input"
+                    value={posterContact}
+                    maxLength={40}
+                    placeholder="家人手机号"
+                    onChange={(e) => setPosterContact(e.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn btnPrimary"
+                  disabled={posterBusy}
+                  onClick={() => void createMissingPoster()}
+                >
+                  <Icon name="fileText" size="sm" />
+                  {posterBusy ? "生成中…" : "生成寻人海报"}
+                </button>
+                {posterUrl ? (
+                  <div className="ys-shareResult">
+                    <span>海报已生成</span>
+                    <div className="ys-inlineActions">
+                      <a className="btn" href={posterUrl} target="_blank" rel="noreferrer">打开海报</a>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(`${window.location.origin}${posterUrl}`);
+                            toast.push({ kind: "ok", title: "链接已复制" });
+                          } catch {
+                            toast.push({ kind: "normal", title: "复制失败", detail: "请长按链接复制。" });
+                          }
+                        }}
+                      >
+                        复制链接
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+
           <section className="ys-panel">
             <div className="ys-sectionTitle">
               <Icon name="message" size="sm" />
@@ -523,7 +675,7 @@ export function FamilyDashboardPage() {
                       {alert.payload.assessment ? (
                         <div className="ys-alertAssessment">
                           <span className="ys-aiPriority ys-aiPriority--today">
-                            守护 Agent · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已研判"}
+                            守护智能体 · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已研判"}
                           </span>
                           <p>{alert.payload.assessment.summary}</p>
                           <Link

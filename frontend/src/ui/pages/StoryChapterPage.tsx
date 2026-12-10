@@ -4,6 +4,7 @@ import { Icon } from "../components/Icon.js";
 import { api } from "../../lib/api.js";
 import type { StoryBook, StoryChapter } from "../../lib/types.js";
 import { speakNow, stopSpeaking } from "../voice/tts.js";
+import "./story.css";
 
 export function StoryChapterPage() {
   const { id = "" } = useParams();
@@ -137,9 +138,15 @@ export function StoryChapterPage() {
         </button>
         <button type="button" className="btn" onClick={handleExport} disabled={exporting}>
           <Icon name="download" size="sm" />
-          {exporting ? "正在导出…" : "导出故事书（可打印）"}
+          {exporting ? "正在导出…" : "导出整本故事书"}
         </button>
-        <span className="muted">朗读使用浏览器语音；导出会生成可打印的整本 HTML 纪念册。</span>
+        <button type="button" className="btn" onClick={() => window.print()}>
+          <Icon name="fileText" size="sm" />
+          打印 / 存为 PDF
+        </button>
+        <span className="muted">
+          朗读使用浏览器语音；整本故事书导出为 HTML 纪念册，本页可直接打印或另存为 PDF 留念。
+        </span>
       </div>
       {exportError ? (
         <div className="yl-errorBar">

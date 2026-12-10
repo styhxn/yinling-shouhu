@@ -35,6 +35,7 @@ import type {
   StoryBook,
   StoryChapter,
   UploadResult,
+  VitalRecord,
   WeeklyReport
 } from "./types.js";
 
@@ -248,8 +249,10 @@ export const api = {
         }
       );
     },
-    geofences(elderId?: string) {
-      return httpJson<{ items: Geofence[] }>(`/safety/geofence${query({ elderId })}`);
+    geofences(elderId?: string, opts: { all?: boolean } = {}) {
+      return httpJson<{ items: Geofence[] }>(
+        `/safety/geofence${query({ elderId, all: opts.all ? "1" : undefined })}`
+      );
     },
     createGeofence(input: {
       elderId?: string;
@@ -412,8 +415,10 @@ export const api = {
         body: JSON.stringify(input)
       });
     },
-    messages() {
-      return httpJson<{ ok: boolean; items: FamilyMessage[] }>(`/family/messages`);
+    messages(elderId?: string) {
+      return httpJson<{ ok: boolean; items: FamilyMessage[] }>(
+        `/family/messages${query({ elderId })}`
+      );
     },
     sendToElder(input: { elderId: string; content: string; kind?: string }) {
       return httpJson<{ ok: boolean; messageId: string }>(`/family/elder/message`, {
@@ -508,6 +513,25 @@ export const api = {
         `/health/profile${query({ elderId: input.elderId })}`,
         {
           method: "PUT",
+          body: JSON.stringify(input)
+        }
+      );
+    },
+    vitals(elderId?: string) {
+      return httpJson<{ ok: boolean; items: VitalRecord[]; latest: VitalRecord | null }>(
+        `/health/vitals${query({ elderId })}`
+      );
+    },
+    addVitals(input: {
+      elderId?: string;
+      systolic?: number;
+      diastolic?: number;
+      glucose?: number;
+    }) {
+      return httpJson<{ ok: boolean; record: VitalRecord }>(
+        `/health/vitals${query({ elderId: input.elderId })}`,
+        {
+          method: "POST",
           body: JSON.stringify(input)
         }
       );

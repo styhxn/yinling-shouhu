@@ -50,6 +50,7 @@ import {
   Copy,
   GlassWater,
   Heart,
+  Contrast,
   type LucideIcon,
 } from "lucide-react";
 
@@ -108,6 +109,7 @@ const REGISTRY = {
   copy: Copy,
   glass: GlassWater,
   heart: Heart,
+  contrast: Contrast,
 } as const;
 
 export type IconName = keyof typeof REGISTRY;

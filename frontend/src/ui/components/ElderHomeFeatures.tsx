@@ -1,30 +1,12 @@
 import React from "react";
 import { Icon } from "./Icon.js";
+import { trapTabKey } from "./focusTrap.js";
 import { useToast } from "../state/toast.js";
 import { useRealtime } from "../state/realtime.js";
 import { speakNow } from "../voice/tts.js";
 import { api } from "../../lib/api.js";
-import type { AgentBrief, ElderMessage } from "../../lib/types.js";
+import type { AgentBrief, ElderMessage, VitalRecord } from "../../lib/types.js";
 import "./elderFeatures.css";
-
-/* 健康记录存在本机，不上传 */
-const HEALTH_KEY = "yl-health-records";
-type HealthRecord = {
-  ts: number;
-  systolic?: number;
-  diastolic?: number;
-  glucose?: number;
-};
-
-function loadHealth(): HealthRecord[] {
-  try {
-    const raw = localStorage.getItem(HEALTH_KEY);
-    if (raw) return JSON.parse(raw) as HealthRecord[];
-  } catch {
-    /* ignore */
-  }
-  return [];
-}
 
 type FamilyMember = {
   familyUserId: string;
@@ -38,18 +20,20 @@ const RELATION_LABELS: Record<string, string> = {
   son: "儿子",
   wife: "妻子",
   husband: "丈夫",
+  spouse: "配偶",
   father: "父亲",
   mother: "母亲",
   grandchild: "孙辈",
   brother: "兄弟",
   sister: "姐妹",
   caregiver: "照护者",
-  relative: "亲属"
+  relative: "亲属",
+  other: "家人"
 };
 
 function relationLabel(r: string | null): string {
   if (!r) return "家人";
-  return RELATION_LABELS[r] ?? r;
+  return RELATION_LABELS[r] ?? "家人";
 }
 
 function formatTime(ts: number | null | undefined): string {
@@ -62,17 +46,14 @@ function formatTime(ts: number | null | undefined): string {
   });
 }
 
-/* 附近医院 / 药店 / 公园（演示数据，仅展示电话，网页无法直接拨号） */
-const NEARBY = [
-  { name: "玄武社区卫生服务中心", dist: "距您约 800 米", tag: "看病开药", phone: "02587654321" },
-  { name: "老百姓大药房", dist: "距您约 1.2 公里", tag: "买常用药", phone: "02587651234" },
-  { name: "社区小公园", dist: "步行约 5 分钟", tag: "散步晒太阳", phone: "" }
-];
-
-function bpStatus(r: HealthRecord): { text: string; cls: string } {
+function bpStatus(r: VitalRecord): { text: string; cls: string } {
   if (typeof r.systolic === "number") {
-    if (r.systolic >= 140) return { text: "偏高", cls: "is-high" };
-    if (r.systolic <= 90) return { text: "偏低", cls: "is-low" };
+    if (r.systolic >= 140 || (typeof r.diastolic === "number" && r.diastolic >= 90)) {
+      return { text: "偏高", cls: "is-high" };
+    }
+    if (r.systolic <= 90 || (typeof r.diastolic === "number" && r.diastolic <= 60)) {
+      return { text: "偏低", cls: "is-low" };
+    }
   }
   return { text: "正常", cls: "is-ok" };
 }
@@ -88,7 +69,8 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
   );
   const [sendingTo, setSendingTo] = React.useState<string | null>(null);
 
-  const [records, setRecords] = React.useState<HealthRecord[]>(() => loadHealth());
+  const [records, setRecords] = React.useState<VitalRecord[]>([]);
+  const [vitalsLoading, setVitalsLoading] = React.useState(true);
   const [systolic, setSystolic] = React.useState("");
   const [diastolic, setDiastolic] = React.useState("");
   const [glucose, setGlucose] = React.useState("");
@@ -98,6 +80,18 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
   const { lastEvent } = useRealtime();
   const [inbox, setInbox] = React.useState<ElderMessage[]>([]);
   const [inboxLoading, setInboxLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    if (!msgOpen && !contactsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setMsgOpen(false);
+      setContactsOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [msgOpen, contactsOpen]);
 
   React.useEffect(() => {
     let alive = true;
@@ -146,29 +140,52 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
     };
   }, []);
 
-  function saveHealth() {
-    const s = systolic.trim() ? Number(systolic) : NaN;
-    const d = diastolic.trim() ? Number(diastolic) : NaN;
-    const g = glucose.trim() ? Number(glucose) : NaN;
-    if (Number.isNaN(s) && Number.isNaN(d) && Number.isNaN(g)) {
+  React.useEffect(() => {
+    let alive = true;
+    api.healthProfile
+      .vitals()
+      .then((res) => {
+        if (alive) setRecords(res.items);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (alive) setVitalsLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function saveHealth() {
+    const s = systolic.trim() ? Number(systolic) : undefined;
+    const d = diastolic.trim() ? Number(diastolic) : undefined;
+    const g = glucose.trim() ? Number(glucose) : undefined;
+    if (typeof s === "undefined" && typeof g === "undefined") {
       toast.push({ kind: "normal", title: "先填一项再保存", detail: "血压或血糖填一个就可以。" });
       return;
     }
-    const rec: HealthRecord = { ts: Date.now() };
-    if (!Number.isNaN(s)) rec.systolic = s;
-    if (!Number.isNaN(d)) rec.diastolic = d;
-    if (!Number.isNaN(g)) rec.glucose = g;
-    const next = [rec, ...records].slice(0, 10);
-    setRecords(next);
-    try {
-      localStorage.setItem(HEALTH_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
+    if ((typeof s === "number") !== (typeof d === "number")) {
+      toast.push({ kind: "normal", title: "血压要填完整", detail: "高压和低压需要一起填写。" });
+      return;
     }
-    setSystolic("");
-    setDiastolic("");
-    setGlucose("");
-    toast.push({ kind: "ok", title: "已记录", detail: "数据只存在您这台设备上。" });
+    try {
+      const res = await api.healthProfile.addVitals({
+        ...(typeof s === "number" ? { systolic: s } : {}),
+        ...(typeof d === "number" ? { diastolic: d } : {}),
+        ...(typeof g === "number" ? { glucose: g } : {})
+      });
+      setRecords((prev) => [res.record, ...prev].slice(0, 30));
+      setSystolic("");
+      setDiastolic("");
+      setGlucose("");
+      toast.push({ kind: "ok", title: "已记录", detail: "家人端和 AI 都能看到这次记录。" });
+    } catch (err) {
+      toast.push({
+        kind: "danger",
+        title: "记录失败",
+        detail: err instanceof Error ? err.message : "请稍后再试"
+      });
+    }
   }
 
   function toggleWater() {
@@ -179,7 +196,11 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
       toast.push({ kind: "normal", title: "已关闭喝水提醒" });
     } else {
       setWaterOn(true);
-      toast.push({ kind: "ok", title: "已开启喝水提醒", detail: "每两小时提醒您喝口水。" });
+      toast.push({
+        kind: "ok",
+        title: "已开启喝水提醒",
+        detail: "页面开着的时候，每两小时提醒您喝口水；关掉页面就会停。"
+      });
       waterTimer.current = window.setInterval(() => {
         toast.push({ kind: "normal", title: "该喝水啦", detail: "喝一小杯温水，对身体好。" });
       }, 2 * 60 * 60 * 1000);
@@ -349,7 +370,9 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
           <button type="button" className="btn ys-featureAction" onClick={saveHealth}>
             保存记录
           </button>
-          {records.length > 0 && (
+          {vitalsLoading ? (
+            <p className="ys-mutedText">正在读取健康记录…</p>
+          ) : records.length > 0 ? (
             <ul className="ys-healthList">
               {records.slice(0, 3).map((r) => {
                 const st = bpStatus(r);
@@ -372,6 +395,8 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
                 );
               })}
             </ul>
+          ) : (
+            <p className="ys-mutedText">还没有记录，量完血压或血糖后填一下。</p>
           )}
         </div>
 
@@ -381,7 +406,7 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
             <Icon name="phone" size="lg" />
           </span>
           <h3>常用电话与联系人</h3>
-          <p>家人留下的电话、附近的医院药店，点开就能看。</p>
+          <p>家人留下的联系电话，点开就能看、可以复制。</p>
           <button
             type="button"
             className="btn ys-featureAction"
@@ -463,6 +488,7 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
           role="dialog"
           aria-modal="true"
           aria-label="给家人发消息"
+          onKeyDown={trapTabKey}
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) setMsgOpen(false);
           }}
@@ -484,6 +510,7 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
               value={msgText}
               maxLength={500}
               rows={4}
+              autoFocus
               onChange={(e) => setMsgText(e.target.value)}
               aria-label="想对家人说的话"
             />
@@ -535,6 +562,7 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
           role="dialog"
           aria-modal="true"
           aria-label="常用电话与联系人"
+          onKeyDown={trapTabKey}
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) setContactsOpen(false);
           }}
@@ -577,37 +605,12 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
                 ))}
             </ul>
 
-            <h3 className="ys-contactSub">附近的医院 · 药店</h3>
-            <ul className="ys-phoneList">
-              {NEARBY.map((n) => (
-                <li key={n.name} className="ys-phoneItem">
-                  <div>
-                    <strong>{n.name}</strong>
-                    <small>
-                      {n.dist} · {n.tag}
-                    </small>
-                  </div>
-                  {n.phone ? (
-                    <>
-                      <span className="ys-phoneNum">{n.phone}</span>
-                      <button
-                        type="button"
-                        className="ys-copyBtn"
-                        onClick={() => void copyPhone(n.phone as string, n.name)}
-                        aria-label="复制号码"
-                      >
-                        <Icon name="copy" size="sm" />
-                        复制
-                      </button>
-                    </>
-                  ) : (
-                    <span className="ys-phoneNone">走走就好</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-
-            <button type="button" className="btn" onClick={() => setContactsOpen(false)}>
+            <button
+              type="button"
+              className="btn"
+              autoFocus
+              onClick={() => setContactsOpen(false)}
+            >
               关掉
             </button>
           </div>

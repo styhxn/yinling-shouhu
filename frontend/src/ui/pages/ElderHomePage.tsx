@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import heroUrl from "../assets/jiangsu-hero.webp";
+import heroUrl from "../assets/landing/hero.webp";
 import { Icon } from "../components/Icon.js";
 import { api } from "../../lib/api.js";
 import type { AgentBrief, FamilySummary, MemoryItem } from "../../lib/types.js";

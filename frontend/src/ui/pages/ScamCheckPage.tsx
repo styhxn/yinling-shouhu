@@ -13,6 +13,30 @@ const RISK_LABEL: Record<string, string> = {
   unknown: "不确定"
 };
 
+// 冷静期与家人确认的状态值来自后端，这里映射成中文，避免把英文原始值直接显示给长辈。
+const COOLING_STATUS_LABEL: Record<string, string> = {
+  pending: "冷静期中",
+  family_pending: "等待家人确认",
+  approved: "家人已确认",
+  denied: "家人已阻止",
+  cancelled: "已取消",
+  expired: "已过期"
+};
+
+const CONFIRM_STATUS_LABEL: Record<string, string> = {
+  pending: "待家人确认",
+  approved: "家人已确认",
+  denied: "家人已阻止"
+};
+
+const MODEL_LABEL: Record<string, string> = {
+  "rules+llm": "规则与智能分析",
+  rules: "规则分析",
+  vision: "图片识别",
+  live: "智能分析",
+  mock: "本地分析"
+};
+
 const TYPE_LABEL: Record<string, string> = {
   impersonate_police: "冒充公检法",
   investment: "虚假投资",
@@ -85,7 +109,8 @@ function CoolingOffPanel({
         </button>
       </div>
       <div className="yl-coolingMeta">
-        状态：{cooling.coolingOff.status} · 家人确认：{cooling.familyConfirm.status}
+        状态：{COOLING_STATUS_LABEL[cooling.coolingOff.status] ?? "处理中"} · 家人确认：
+        {CONFIRM_STATUS_LABEL[cooling.familyConfirm.status] ?? "待确认"}
       </div>
     </div>
   );
@@ -303,8 +328,8 @@ export function ScamCheckPage() {
         <section ref={resultRef} className={`yl-resultPanel yl-risk--${result.riskLevel}`}>
           <div className="yl-resultHeader">
             <div>
-              <span className="yl-riskBadge">{RISK_LABEL[result.riskLevel] ?? result.riskLevel}</span>
-              <span className="yl-riskType">{TYPE_LABEL[result.scamType] ?? result.scamType}</span>
+              <span className="yl-riskBadge">{RISK_LABEL[result.riskLevel] ?? "风险待定"}</span>
+              <span className="yl-riskType">{TYPE_LABEL[result.scamType] ?? "其他类型"}</span>
             </div>
             <span className="yl-confidence">置信度 {Math.round(result.confidence * 100)}%</span>
           </div>
@@ -315,7 +340,7 @@ export function ScamCheckPage() {
               : result.engine === "vision"
                 ? "图片识别 + 规则分析"
                 : "规则引擎分析"}
-            {result.model ? ` · ${result.model}` : ""}
+            {result.model ? ` · ${MODEL_LABEL[result.model] ?? "智能分析"}` : ""}
           </p>
 
           {result.explanation ? (

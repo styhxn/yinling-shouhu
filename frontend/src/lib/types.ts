@@ -359,6 +359,7 @@ export type Geofence = {
   id: string;
   elderId: string;
   name: string;
+  /** center 为 GeoJSON 顺序：[经度, 纬度] */
   shape: { type: "circle"; center: [number, number]; radius: number };
   schedule: unknown;
   notifyOn: string[];
@@ -490,6 +491,16 @@ export type HealthProfile = {
   dietNotes: string | null;
   homeAddress: string | null;
   updatedAt: number;
+};
+
+export type VitalRecord = {
+  id: string;
+  elderId: string;
+  systolic: number | null;
+  diastolic: number | null;
+  glucose: number | null;
+  ts: number;
+  source: string;
 };
 
 export type DietSource = { title: string; url?: string };

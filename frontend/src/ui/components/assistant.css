@@ -189,6 +189,26 @@
   flex-shrink: 0;
 }
 
+.yl-chatSpeaking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(63, 106, 83, 0.32);
+  border-radius: 999px;
+  background: #e8efe6;
+  color: #355a45;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.yl-chatSpeaking:hover {
+  background: #dbe7dc;
+}
+
 /* ---------------- 动画关键帧 ---------------- */
 @keyframes yl-jasmineBob {
   0%, 100% { transform: translateY(0) rotate(-1.5deg); }

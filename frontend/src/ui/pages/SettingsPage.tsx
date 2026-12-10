@@ -1,261 +1,238 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { useApi } from "../state/api.js";
-import { DefaultPrivacySettings } from "@eha/shared";
-import type { PrivacySettings, Profile, UserAddress } from "@eha/shared";
-import { AvatarUpload } from "../components/AvatarUpload.js";
+import { useNavigate } from "react-router-dom";
+import { Icon } from "../components/Icon.js";
+import { FONT_STEPS, RATE_STEPS, useA11y } from "../state/a11y.js";
+import { useAuth } from "../state/auth.js";
+import { useToast } from "../state/toast.js";
+import {
+  getTtsVoiceName,
+  listTtsVoices,
+  setTtsVoice,
+  voiceLangLabel
+} from "../voice/tts.js";
 
-export function SettingsPage() {
-  const api = useApi();
-  const [settings, setSettings] = React.useState<PrivacySettings>(DefaultPrivacySettings);
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [profile, setProfile] = React.useState<Profile | null>(null);
-  const [addrInput, setAddrInput] = React.useState("");
-  const [addrBusy, setAddrBusy] = React.useState(false);
-  const [addrError, setAddrError] = React.useState<string | null>(null);
-  const baseProfile: Profile = { displayName: "用户", gender: "other", age: 30 };
+/**
+ * 设置页（长辈端 / 家人端共用）
+ * -----------------------------------------------------------------------------
+ * 只做真实可用的事：展示当前登录账号、调整本机无障碍偏好、退出登录。
+ * 所有偏好由 A11yProvider 落到 localStorage，刷新与换设备后在本机保持；
+ * 不读写任何已下线的旧版全局档案接口，也不伪造云端同步或第三方绑定。
+ */
 
-  React.useEffect(() => {
-    api
-      .getPrivacy()
-      .then((s) => setSettings(s))
-      .catch(() => setError("读取隐私设置失败"));
-  }, [api]);
+const card: React.CSSProperties = {
+  border: "1px solid #d8e2dc",
+  background: "#fff",
+  padding: "20px 22px",
+  marginBottom: 16
+};
 
-  React.useEffect(() => {
-    api
-      .getProfile()
-      .then((p) => setProfile(p ?? baseProfile))
-      .catch(() => setProfile(baseProfile));
-  }, [api]);
+const row: React.CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 16,
+  flexWrap: "wrap",
+  padding: "14px 0",
+  borderBottom: "1px solid #edf2ef"
+};
 
-  function genId() {
-    if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-    return `addr_${Math.random().toString(16).slice(2)}_${Date.now().toString(16)}`;
-  }
+const label: React.CSSProperties = { fontSize: 17, fontWeight: 600, color: "#1f2d27" };
+const hint: React.CSSProperties = { fontSize: 13, color: "#60736a", marginTop: 4, lineHeight: 1.6 };
 
-  const addresses = profile?.addresses ?? [];
-  const defaultAddressId = profile?.defaultAddressId ?? "";
-  const defaultAddress = addresses.find((a) => a.id === defaultAddressId) ?? null;
-  const defaultText = defaultAddress?.fullText || [defaultAddress?.province, defaultAddress?.city, defaultAddress?.district, defaultAddress?.detail].filter((x) => x).join("");
-
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="stack">
-      <div className="panel">
-        <h1 className="h1">隐私与设置</h1>
-        <div className="muted">
-          默认本地存储。云端同步需要用户手动开启。摄像头/麦克风可被休眠策略自动关闭以保护隐私。
-        </div>
+    <section style={card}>
+      <h2 style={{ fontSize: 19, margin: "0 0 6px", color: "#12352c" }}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Row({
+  name,
+  desc,
+  children
+}: {
+  name: string;
+  desc: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div style={row}>
+      <div style={{ minWidth: 200, flex: 1 }}>
+        <div style={label}>{name}</div>
+        <div style={hint}>{desc}</div>
       </div>
-
-      <div className="panel">
-        <h2 className="h1" style={{ fontSize: 18 }}>个人基本信息</h2>
-        <div className="stack" style={{ marginTop: 10 }}>
-          <div className="row" style={{ justifyContent: "center", padding: "10px 0" }}>
-            <AvatarUpload
-              currentAvatar={profile?.avatarUrl ? `${api.baseUrl}${profile.avatarUrl}` : undefined}
-              onSuccess={(url) => {
-                if (profile) setProfile({ ...profile, avatarUrl: url });
-              }}
-            />
-          </div>
-          <div className="row">
-            <div className="pill" style={{ flex: 1 }}>
-              <div className="pillLabel">昵称</div>
-              <input
-                className="input"
-                value={profile?.displayName ?? ""}
-                onChange={(e) => profile && setProfile({ ...profile, displayName: e.target.value })}
-                placeholder="请输入昵称"
-              />
-            </div>
-            <div className="pill" style={{ flex: 1 }}>
-              <div className="pillLabel">性别</div>
-              <select
-                className="input"
-                value={profile?.gender ?? "other"}
-                onChange={(e) =>
-                  profile && setProfile({ ...profile, gender: e.target.value as Profile["gender"] })
-                }
-              >
-                <option value="male">男</option>
-                <option value="female">女</option>
-                <option value="other">其他</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="panel">
-        <h2 className="h1" style={{ fontSize: 18 }}>默认地址（用于天气查询）</h2>
-        <div className="muted" style={{ marginTop: 6 }}>
-          当前默认：{defaultText ? defaultText : "未设置"}
-        </div>
-        {addrError ? <div className="muted" style={{ marginTop: 8 }}>{addrError}</div> : null}
-        <div className="row" style={{ gap: 10, marginTop: 12, flexWrap: "wrap" }}>
-          <input
-            className="input"
-            style={{ flex: 1, minWidth: 260 }}
-            value={addrInput}
-            onChange={(e) => setAddrInput(e.target.value)}
-            placeholder="输入地址，例如：深圳市南山区科技园"
-            onKeyDown={(e) => {
-              if (e.key !== "Enter") return;
-              e.preventDefault();
-              (e.currentTarget.nextSibling as any)?.click?.();
-            }}
-          />
-          <button
-            className="btn btnPrimary"
-            disabled={addrBusy}
-            onClick={async () => {
-              const raw = addrInput.trim();
-              if (!raw) {
-                setAddrError("请先输入地址");
-                return;
-              }
-              setAddrBusy(true);
-              setAddrError(null);
-              try {
-                const resolved = await api.resolveWeatherAddress(raw);
-                const loc = resolved.location;
-                const fullText = resolved.fullText || raw;
-                const next: UserAddress = {
-                  id: genId(),
-                  label: "默认地址",
-                  province: loc.province,
-                  city: loc.city,
-                  district: loc.district,
-                  detail: loc.detail,
-                  fullText
-                };
-                const current = profile ?? baseProfile;
-                const existing = (current.addresses ?? []).find((a) => (a.fullText || "") === fullText);
-                const addressesNext = existing ? current.addresses ?? [] : [...(current.addresses ?? []), next];
-                const defaultId = existing ? existing.id : next.id;
-                const saved = await api.setProfile({ ...current, addresses: addressesNext, defaultAddressId: defaultId });
-                setProfile(saved);
-              } catch (err) {
-                setAddrError(err instanceof Error ? err.message : "地址解析失败");
-              } finally {
-                setAddrBusy(false);
-              }
-            }}
-          >
-            {addrBusy ? "保存中…" : "添加并设为默认"}
-          </button>
-          <Link to="/addresses" className="btn">
-            地址管理
-          </Link>
-        </div>
-      </div>
-
-      <div className="panel">
-        {error ? <div className="muted">{error}</div> : null}
-        <div className="stack">
-          <Toggle
-            label="允许摄像头"
-            checked={settings.cameraEnabled}
-            onChange={(v) => setSettings((p: PrivacySettings) => ({ ...p, cameraEnabled: v }))}
-          />
-          <Toggle
-            label="允许麦克风"
-            checked={settings.microphoneEnabled}
-            onChange={(v) => setSettings((p: PrivacySettings) => ({ ...p, microphoneEnabled: v }))}
-          />
-          <Toggle
-            label="开启云端同步（可选）"
-            checked={settings.cloudSyncEnabled}
-            onChange={(v) => setSettings((p: PrivacySettings) => ({ ...p, cloudSyncEnabled: v }))}
-          />
-          <Toggle
-            label="允许导出报告"
-            checked={settings.allowDataExport}
-            onChange={(v) => setSettings((p: PrivacySettings) => ({ ...p, allowDataExport: v }))}
-          />
-
-          <div className="row">
-            <div className="pill">
-              <div className="pillLabel">无操作休眠(秒)</div>
-              <div className="row">
-                <button
-                  className="btn"
-                  onClick={() =>
-                    setSettings((p: PrivacySettings) => ({
-                      ...p,
-                      autoSleepSeconds: Math.max(10, p.autoSleepSeconds - 30)
-                    }))
-                  }
-                >
-                  -
-                </button>
-                <div className="pillValue">{settings.autoSleepSeconds}</div>
-                <button
-                  className="btn"
-                  onClick={() =>
-                    setSettings((p: PrivacySettings) => ({
-                      ...p,
-                      autoSleepSeconds: Math.min(21600, p.autoSleepSeconds + 30)
-                    }))
-                  }
-                >
-                  +
-                </button>
-              </div>
-            </div>
-            <button
-              className="btn btnPrimary"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true);
-                setError(null);
-                try {
-                  const saved = await api.setPrivacy(settings);
-                  setSettings(saved);
-                } catch {
-                  setError("保存失败");
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              保存
-            </button>
-          </div>
-
-          <div className="panel" style={{ marginTop: 20 }}>
-            <h2 className="h1" style={{ fontSize: 18 }}>第三方绑定</h2>
-            <div className="row">
-              <Link to="/settings/alipay-bind" className="btn">
-                绑定支付宝设备
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>{children}</div>
     </div>
   );
 }
 
-function Toggle({
-  label,
-  checked,
-  onChange
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
+export function SettingsPage() {
+  const nav = useNavigate();
+  const toast = useToast();
+  const { me, logout } = useAuth();
+  const a11y = useA11y();
+
+  const [voiceName, setVoiceName] = React.useState<string>(() => getTtsVoiceName() ?? "");
+  const [voices, setVoices] = React.useState<SpeechSynthesisVoice[]>(() => listTtsVoices());
+  const [busy, setBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
+    if (!synth) return;
+    const refresh = () => setVoices(listTtsVoices());
+    refresh();
+    try {
+      synth.addEventListener("voiceschanged", refresh);
+      return () => synth.removeEventListener("voiceschanged", refresh);
+    } catch {
+      return;
+    }
+  }, []);
+
+  const isFamily = me?.user.role === "family";
+  const elderName = me?.elder?.displayName ?? me?.familyLinks?.[0]?.elderName ?? "尚未绑定长辈";
+  const home = isFamily ? "/family" : "/elder";
+
+  const doLogout = async () => {
+    setBusy(true);
+    try {
+      await logout();
+      nav("/", { replace: true });
+    } catch {
+      toast.push({ kind: "danger", title: "退出失败", detail: "请稍后重试" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="row">
-      <div className="pill" style={{ flex: 1, justifyContent: "space-between" }}>
-        <div className="pillValue">{label}</div>
-        <button className={["btn", checked ? "btnPrimary" : ""].join(" ")} onClick={() => onChange(!checked)}>
-          {checked ? "已开启" : "已关闭"}
+    <div className="yl-page" style={{ maxWidth: 820, margin: "0 auto" }}>
+      <section className="yl-pageHeader">
+        <div>
+          <div className="yl-eyebrow">设置</div>
+          <h1>把界面调成您用着舒服的样子</h1>
+        </div>
+        <button type="button" className="btn" onClick={() => nav(home)}>
+          返回
         </button>
-      </div>
+      </section>
+
+      <Section title="当前账号">
+        <Row name="使用者" desc="登录后由系统识别，长辈端与家人端看到的内容不同。">
+          <span style={{ fontSize: 16 }}>{me?.user.displayName ?? "未登录"}</span>
+          <span className="btn" style={{ pointerEvents: "none", opacity: 0.85 }}>
+            {isFamily ? "家人端" : "长辈端"}
+          </span>
+        </Row>
+        <Row name="当前长辈" desc="家人账号可绑定多位长辈，在顶栏切换。">
+          <span style={{ fontSize: 16 }}>{elderName}</span>
+        </Row>
+        <Row name="账号安全" desc="退出后需要重新用验证码或绑定码进入；演示入口仍可使用。">
+          <button type="button" className="btn" disabled={busy} onClick={() => void doLogout()}>
+            <Icon name="logOut" size="sm" />
+            {busy ? "正在退出…" : "退出登录"}
+          </button>
+        </Row>
+      </Section>
+
+      <Section title="看得清楚">
+        <Row
+          name="字号大小"
+          desc={`当前 ${Math.round(a11y.fontScale * 100)}%。放大时按钮、行高与触控区会一起变大。`}
+        >
+          {FONT_STEPS.map((step, index) => (
+            <button
+              key={step}
+              type="button"
+              className={a11y.fontStep === index ? "btn btnPrimary" : "btn"}
+              onClick={() => a11y.setFontStep(index)}
+              aria-pressed={a11y.fontStep === index}
+            >
+              {Math.round(step * 100)}%
+            </button>
+          ))}
+        </Row>
+        <Row name="高对比度" desc="把文字与按钮改成黑白强对比，强光下更容易看清。">
+          <button
+            type="button"
+            className={a11y.highContrast ? "btn btnPrimary" : "btn"}
+            onClick={a11y.toggleHighContrast}
+            aria-pressed={a11y.highContrast}
+          >
+            <Icon name="contrast" size="sm" />
+            {a11y.highContrast ? "已开启" : "已关闭"}
+          </button>
+        </Row>
+      </Section>
+
+      <Section title="听得清楚">
+        <Row name="语音播报" desc="家人留言、用药提醒与安全告警到达时自动读出来。">
+          <button
+            type="button"
+            className={a11y.voiceEnabled ? "btn btnPrimary" : "btn"}
+            onClick={a11y.toggleVoice}
+            aria-pressed={a11y.voiceEnabled}
+          >
+            <Icon name={a11y.voiceEnabled ? "volume" : "volumeOff"} size="sm" />
+            {a11y.voiceEnabled ? "已开启" : "已关闭"}
+          </button>
+        </Row>
+        <Row name="朗读语速" desc="选一档后立刻生效，可以点下面的试听。">
+          {RATE_STEPS.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              className={Math.abs(a11y.rate - item.value) < 0.02 ? "btn btnPrimary" : "btn"}
+              onClick={() => a11y.setRate(item.value)}
+              aria-pressed={Math.abs(a11y.rate - item.value) < 0.02}
+            >
+              {item.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="btn"
+            onClick={() => a11y.say("您好，我是银龄守护。今天记得按时吃药，有事随时叫我。")}
+            disabled={!a11y.ttsSupported}
+          >
+            <Icon name="play" size="sm" />
+            试听
+          </button>
+        </Row>
+        <Row name="播报声音" desc="优先选择中文音色；不同浏览器可用的声音不一样。">
+          <select
+            className="input"
+            aria-label="选择播报声音"
+            value={voiceName}
+            style={{ minWidth: 220 }}
+            onChange={(event) => {
+              const next = event.target.value;
+              setVoiceName(next);
+              setTtsVoice(next || null);
+              if (a11y.ttsSupported) a11y.say("您好，这是新的播报声音。");
+            }}
+          >
+            <option value="">系统默认</option>
+            {voices.map((voice) => (
+              <option key={`${voice.name}_${voice.lang}`} value={voice.name}>
+                {voice.name}（{voiceLangLabel(voice.lang)}）
+              </option>
+            ))}
+          </select>
+        </Row>
+        {!a11y.ttsSupported ? (
+          <p className="muted" style={{ marginTop: 10 }}>
+            当前浏览器不支持语音播报，建议使用 Chrome 或 Edge。语音输入还需要 HTTPS 或 localhost。
+          </p>
+        ) : null}
+      </Section>
+
+      <p className="muted" style={{ marginTop: 18, lineHeight: 1.8 }}>
+        以上设置只保存在这台设备的浏览器里，不会上传，也不会影响家人的设备。需要恢复默认，请把字号调回
+        100%、关闭高对比度，语速选「正常」。
+      </p>
     </div>
   );
 }

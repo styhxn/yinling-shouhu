@@ -5,15 +5,18 @@ import { Icon } from "./Icon.js";
 import { streamAgent } from "../../lib/sse.js";
 import { asrErrorZh, asrSupportIssue, AsrError, startRecognizeZhBuffered, type AsrStatus } from "../voice/asr.js";
 import { speakNow, stopSpeaking } from "../voice/tts.js";
+import { useTtsState } from "../voice/useTtsState.js";
 import { useToast } from "../state/toast.js";
 import { useAuth } from "../state/auth.js";
 import { ChatWelcome, type ChatWelcomeContext } from "./ChatWelcome.js";
+import { trapTabKey } from "./focusTrap.js";
 import type { ChatMessage, PendingConfirmation, ToolEvent } from "../../lib/types.js";
 import "./assistant.css";
 
 const TOOL_LABELS: Record<string, string> = {
   get_weather: "查询天气",
-  get_health_records: "读取健康记录",
+  get_health_records: "读取健康档案",
+  get_family_messages: "查看家人留言",
   get_medications: "查看用药",
   get_medication_safety: "检查用药忌口",
   get_diet_plan: "生成今日食谱",
@@ -43,7 +46,7 @@ function nowLabel() {
 }
 
 function toolLabel(name: string) {
-  return TOOL_LABELS[name] ?? name;
+  return TOOL_LABELS[name] ?? "工具调用";
 }
 
 function renderInline(text: string): React.ReactNode[] {
@@ -116,7 +119,9 @@ function ToolChip({ tool }: { tool: ToolEvent }) {
           : tool.summary ?? (tool.ok ? "已完成" : "未完成")}
       </span>
       {typeof tool.latencyMs === "number" && tool.status !== "running" ? (
-        <span className="yl-toolLatency">{tool.latencyMs}ms</span>
+        <span className="yl-toolLatency">
+          {tool.latencyMs < 10 ? "本地" : `${tool.latencyMs}ms`}
+        </span>
       ) : null}
     </div>
   );
@@ -274,7 +279,13 @@ function ConfirmationDialog({
   const seconds = Math.ceil(remaining / 1000);
 
   return createPortal(
-    <div className="yl-modalOverlay" role="dialog" aria-modal="true" aria-label="需要确认">
+    <div
+      className="yl-modalOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="需要确认"
+      onKeyDown={trapTabKey}
+    >
       <div className="yl-modal">
         <div className="yl-modalIcon">
           <Icon name="alertTriangle" size="lg" />
@@ -329,6 +340,7 @@ export function ChatPanel({
   onAcknowledgeFamilyMessage?: () => void;
 }) {
   const toast = useToast();
+  const speaking = useTtsState();
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [sessionId, setSessionId] = React.useState<string | null>(null);
@@ -350,6 +362,15 @@ export function ChatPanel({
   React.useEffect(() => {
     sessionRef.current = sessionId;
   }, [sessionId]);
+
+  // 离开页面时释放麦克风、SSE 和播报，避免后台继续录音或朗读。
+  React.useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      stopAsrRef.current?.();
+      stopSpeaking();
+    };
+  }, []);
 
   React.useEffect(() => {
     const el = scrollRef.current;
@@ -481,7 +502,13 @@ export function ChatPanel({
         setStatus("idle");
         return;
       }
-      setError(err instanceof Error ? err.message : "连接失败");
+      const message = err instanceof Error ? err.message : "连接失败";
+      setError(message);
+      updateLastAssistant((msg) =>
+        msg.content
+          ? msg
+          : { ...msg, content: "网络好像断了，您再试一次，或者稍后叫我。", error: true }
+      );
       setStatus("error");
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
@@ -497,8 +524,11 @@ export function ChatPanel({
   async function send(text: string) {
     const q = text.trim();
     if (!q || status === "streaming" || status === "waiting") return;
+    stopVoice();
+    stopSpeaking();
     stickToBottomRef.current = true;
-    lastAssistantTextRef.current = "";    setInput("");
+    lastAssistantTextRef.current = "";
+    setInput("");
     setVoiceReview(false);
     setMessages((prev) => [
       ...prev,
@@ -530,10 +560,26 @@ export function ChatPanel({
 
   function stop() {
     abortRef.current?.abort();
+    stopVoice();
+    setStatus("idle");
+    setMessages((prev) => {
+      const next = [...prev];
+      const last = next[next.length - 1];
+      if (
+        last &&
+        last.role === "assistant" &&
+        !last.content &&
+        (last.toolEvents?.length ?? 0) === 0
+      ) {
+        next.pop();
+      }
+      return next;
+    });
   }
 
   function clearAll() {
     stop();
+    stopVoice();
     stopSpeaking();
     lastAssistantTextRef.current = "";
     setMessages([]);
@@ -590,6 +636,17 @@ export function ChatPanel({
         <div>
           <h1>小助手</h1>
           <p>有事可以问我，不用打字，按着说话就行。</p>
+          {speaking === "speaking" ? (
+            <button
+              type="button"
+              className="yl-chatSpeaking"
+              onClick={() => stopSpeaking()}
+              aria-label="正在朗读，点按停止"
+            >
+              <Icon name="volume" size="sm" />
+              正在朗读，点按停止
+            </button>
+          ) : null}
         </div>
         <div className="yl-chatHeaderActions">
           {onToggleMute ? (

@@ -24,6 +24,14 @@ function Identity({ label }: { label: string }) {
     <div className="yl-identity">
       <span className="yl-rolePill">{label}</span>
       <span className="yl-userName">{me?.user.displayName ?? "用户"}</span>
+      <Link
+        to={me?.user.role === "family" ? "/family/settings" : "/elder/settings"}
+        className="yl-switchBtn"
+        aria-label="打开设置"
+      >
+        <Icon name="settings" size="sm" />
+        设置
+      </Link>
       <button
         type="button"
         className="yl-switchBtn"
@@ -82,7 +90,7 @@ function ElderSwitcher() {
         {links.map((link) => (
           <option key={link.elderId} value={link.elderId}>
             {link.elderName}
-            {link.relation ? ` · ${RELATION_LABELS[link.relation] ?? link.relation}` : ""}
+            {link.relation ? ` · ${RELATION_LABELS[link.relation] ?? "家人"}` : ""}
           </option>
         ))}
       </select>
@@ -116,11 +124,11 @@ export function ElderLayout() {
 
   React.useEffect(() => {
     const root = document.documentElement;
+    // 缩放基准统一由 styles.css 的 .mode-elder { --font-scale } 定义，
+    // 这里只切模式类，不再用内联样式覆盖，避免字号来源出现第三套。
     root.classList.add("mode-elder");
-    root.style.setProperty("--fontScale", "1.18");
     return () => {
       root.classList.remove("mode-elder");
-      root.style.removeProperty("--fontScale");
     };
   }, []);
 
@@ -169,6 +177,8 @@ export function FamilyLayout() {
         <Brand home="/family" />
         <nav className="yl-nav">
           <NavItem to="/family" icon="users">家人概览</NavItem>
+          <NavItem to="/family/care" icon="settings">照护设置</NavItem>
+          <NavItem to="/family/profile" icon="heart">健康档案</NavItem>
         </nav>
         <ElderSwitcher />
         <RealtimeBadge />

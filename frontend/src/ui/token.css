@@ -23,7 +23,8 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* 字号阶梯（基准，受 --font-scale 影响；新组件建议用 rem 以随模式缩放） */
+  /* 字号阶梯。整体缩放基准 --font-scale / --a11y-zoom 定义在 styles.css，
+     由 body 的 font-size 统一计算，此处不再重复定义以免多处冲突。 */
   --text-xs: 0.75rem;   /* 12px */
   --text-sm: 0.875rem;  /* 14px */
   --text-base: 1rem;    /* 16px */
@@ -177,9 +178,6 @@
   --icon-size-lg: 24px;
   --icon-size-xl: 32px;
   --icon-stroke: 2px;
-
-  /* ---------------------------------------------------------- 模式缩放基准 */
-  --font-scale: 1;
 }
 
 /* 覆盖 body：浅色背景、系统字体、去除旧渐变与 emoji 字体回退 */
@@ -220,7 +218,6 @@ body {
 }
 
 .mode-elder {
-  --font-scale: 1.22;
   --spacing: var(--space-6);
   --grid-gap: var(--space-7, 28px);
   --radius: 18px;
@@ -230,13 +227,11 @@ body {
 }
 
 .mode-adult {
-  --font-scale: 1;
   --spacing: var(--space-5);
   --grid-gap: var(--space-6);
 }
 
 .mode-child {
-  --font-scale: 1.08;
   --spacing: var(--space-5);
   --grid-gap: var(--space-6);
   --radius: 18px;

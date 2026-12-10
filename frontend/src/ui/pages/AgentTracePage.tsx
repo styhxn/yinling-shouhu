@@ -6,9 +6,9 @@ import type { AgentTrace, AgentTraceStep } from "../../lib/types.js";
 import { useAuth } from "../state/auth.js";
 
 const AGENT_LABEL: Record<string, string> = {
-  companion: "陪伴 Agent",
-  guardian: "守护 Agent",
-  family: "家人 Agent"
+  companion: "陪伴智能体",
+  guardian: "守护智能体",
+  family: "家人智能体"
 };
 
 const TRIGGER_LABEL: Record<string, string> = {
@@ -141,12 +141,12 @@ export function AgentTracePage() {
 
       <section className="yl-traceMeta" aria-label="任务信息">
         <div>
-          <span>Agent</span>
-          <strong>{AGENT_LABEL[trace.agent] ?? trace.agent}</strong>
+          <span>智能体</span>
+          <strong>{AGENT_LABEL[trace.agent] ?? "智能陪伴"}</strong>
         </div>
         <div>
           <span>触发</span>
-          <strong>{TRIGGER_LABEL[trace.trigger] ?? trace.trigger}</strong>
+          <strong>{TRIGGER_LABEL[trace.trigger] ?? "系统发起"}</strong>
         </div>
         <div>
           <span>状态</span>
@@ -159,7 +159,9 @@ export function AgentTracePage() {
               ? "真实模型"
               : trace.model === "mock" || trace.model === "mock-fallback"
                 ? "本地兜底"
-                : trace.model}{" "}
+                : trace.model === "rules"
+                  ? "规则生成"
+                  : "智能分析"}{" "}
             · {trace.latencyMs}ms
           </strong>
         </div>

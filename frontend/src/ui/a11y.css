@@ -1,3 +1,52 @@
+/* ---------- 高对比度模式 ----------
+   由 A11yProvider 在 <html> 上挂 data-contrast="high"。
+   只改颜色与边框，不动布局、字号和触控区，避免放大后的界面错位。 */
+html[data-contrast="high"] body,
+html[data-contrast="high"] main,
+html[data-contrast="high"] .yl-shell,
+html[data-contrast="high"] .ys-kioskShell {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+html[data-contrast="high"] :where(
+    h1, h2, h3, h4, h5, h6, p, span, div, li, td, th, label, small, strong,
+    blockquote, cite, .muted, .ys-mutedText, .ys-authHint, .yl-pageHeader, .yl-eyebrow
+  ) {
+  color: #000 !important;
+}
+
+html[data-contrast="high"] :where(
+    .panel, .yl-card, .ys-sideBlock, .ys-authCard, .yl-storyReader,
+    .yl-fidelity, section, article, aside, header, footer, nav
+  ) {
+  background: #fff !important;
+  border-color: #000 !important;
+}
+
+html[data-contrast="high"] :where(button, .btn, input, select, textarea) {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+html[data-contrast="high"] :where(button, .btn):disabled {
+  background: #fff !important;
+  color: #000 !important;
+  border: 2px dashed #000 !important;
+}
+
+html[data-contrast="high"] :where(a:not(.btn)) {
+  color: #000 !important;
+  text-decoration: underline !important;
+}
+
+html[data-contrast="high"] :where(.yl-navLink, .yl-navLink--active, .yl-a11y, .yl-topbar) {
+  background: #fff !important;
+  color: #000 !important;
+  border-color: #000 !important;
+}
+
 /* ---------- 全局键盘焦点与跳转 ---------- */
 :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 3px solid #3f5a50;
@@ -72,6 +121,90 @@
 .yl-a11y *::before,
 .yl-a11y *::after {
   box-sizing: border-box;
+}
+
+/* ---------- 一键大字模式（首要适老化入口） ---------- */
+.yl-a11y__bigfont {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid #5e7f71;
+  border-radius: 3px;
+  background: #f4f8f3;
+  color: #1c2724;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.yl-a11y__bigfont:hover {
+  background: #e4ece5;
+}
+
+.yl-a11y__bigfont:focus-visible {
+  outline: 2px solid #5e7f71;
+  outline-offset: 2px;
+}
+
+.yl-a11y__bigfontGlyph {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+  background: #3e5a4e;
+  color: #fff;
+  font-family: var(--ys-serif, "Songti SC", "Noto Serif SC", serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.yl-a11y__bigfontText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.yl-a11y__bigfontText strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2f4639;
+}
+
+.yl-a11y__bigfontText small {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #65736d;
+}
+
+.yl-a11y__bigfont--on {
+  background: #3e5a4e;
+  border-color: #3e5a4e;
+}
+
+.yl-a11y__bigfont--on:hover {
+  background: #345043;
+}
+
+.yl-a11y__bigfont--on .yl-a11y__bigfontGlyph {
+  background: #fff;
+  color: #3e5a4e;
+}
+
+.yl-a11y__bigfont--on .yl-a11y__bigfontText strong,
+.yl-a11y__bigfont--on .yl-a11y__bigfontText small {
+  color: #fff;
+}
+
+.yl-a11y__bigfont--on .yl-a11y__bigfontText small {
+  color: #d3e0d6;
 }
 
 .yl-a11y__row {
@@ -269,6 +402,21 @@
 
 .yl-a11y__reopen:hover {
   background: #eef2ec;
+}
+
+.yl-a11y__reopenGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 2px;
+  background: #3e5a4e;
+  color: #fff;
+  font-family: var(--ys-serif, "Songti SC", "Noto Serif SC", serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 /* ---------- 页面底部留白：避免工具条遮挡正文 ---------- */

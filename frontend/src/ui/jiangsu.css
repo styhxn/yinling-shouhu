@@ -499,11 +499,17 @@ body {
 
 .ys-pageHeader {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 20px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--ys-line);
+}
+
+.ys-pageHeader > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
 }
 
 .ys-pageHeader h1 {

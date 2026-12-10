@@ -38,6 +38,7 @@ function locationSourceLabel(source: string) {
 
 function alertLabel(type: string) {
   if (type === "geofence.exit") return "离开安全区域";
+  if (type === "geofence.enter") return "回到安全区域";
   if (type === "scam.high") return "高风险信息";
   if (type === "cooling_off") return "转账冷静期";
   if (type === "help_home") return "找不到家求助";
@@ -82,12 +83,21 @@ export function SafetyHomePage() {
   const [loading, setLoading] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  // 紧急呼救 3 秒倒计时：给长辈一个可反悔的窗口，避免误触直接拨出。
+  const [sosLeft, setSosLeft] = React.useState<number | null>(null);
 
-  const [lastSeenText, setLastSeenText] = React.useState("");
-  const [clothing, setClothing] = React.useState("");
-  const [contact, setContact] = React.useState("");
-  const [posterUrl, setPosterUrl] = React.useState<string | null>(null);
-  const [posterBusy, setPosterBusy] = React.useState(false);
+  React.useEffect(() => {
+    if (sosLeft === null) return;
+    if (sosLeft <= 0) {
+      setSosLeft(null);
+      window.location.href = "tel:110";
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setSosLeft((prev) => (prev === null ? null : prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [sosLeft]);
 
   const { lastEvent, connected } = useRealtime();
   const [sharing, setSharing] = React.useState(false);
@@ -120,27 +130,6 @@ export function SafetyHomePage() {
   React.useEffect(() => {
     void load();
   }, []);
-
-  React.useEffect(() => {
-    let alive = true;
-    api.family
-      .members()
-      .then((membersRes) => {
-        if (!alive) return;
-        const phone = membersRes.members.find((member) => member.phone)?.phone;
-        if (phone) setContact((prev) => (prev.trim() ? prev : phone));
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  React.useEffect(() => {
-    if (!latest || latest.source === "demo") return;
-    const label = address ?? `坐标 ${latest.lat.toFixed(5)}, ${latest.lng.toFixed(5)}`;
-    setLastSeenText((prev) => (prev.trim() ? prev : label));
-  }, [address, latest]);
 
   React.useEffect(() => {
     if (!latest || latest.source === "demo") {
@@ -463,39 +452,13 @@ export function SafetyHomePage() {
     }
   }
 
-  async function createPoster() {
-    if (!lastSeenText.trim() || !contact.trim()) {
-      toast.push({ kind: "danger", title: "请填写最后位置和联系人" });
-      return;
-    }
-    setPosterBusy(true);
-    setPosterUrl(null);
-    try {
-      const result = await api.safety.createMissingPoster({
-        lastSeenText: lastSeenText.trim(),
-        contact: contact.trim(),
-        ...(clothing.trim() ? { clothing: clothing.trim() } : {})
-      });
-      setPosterUrl(result.poster.shareUrl);
-      toast.push({ kind: "ok", title: "寻人海报已生成", detail: "链接 24 小时内有效。" });
-    } catch (err) {
-      toast.push({
-        kind: "danger",
-        title: "生成失败",
-        detail: err instanceof Error ? err.message : "请稍后再试"
-      });
-    } finally {
-      setPosterBusy(false);
-    }
-  }
-
   return (
     <div className="yl-page ys-safetyPage">
       <section className="ys-pageHeader">
         <div>
           <p className="ys-kicker">安心守护</p>
           <h1>位置、围栏与寻人</h1>
-          <p>先看长辈最后在哪里。需要时，一键生成寻人海报，家人和社区都能看到。</p>
+          <p>先看长辈最后在哪里。真遇到走失，点「我找不到家了」一键通知家人，家人那边可生成寻人海报。</p>
         </div>
         <div className="ys-inlineActions">
           <Link to="/elder/safety/help" className="btn btnDanger">
@@ -625,10 +588,28 @@ export function SafetyHomePage() {
                 以当前位置设置 800m
               </button>
             )}
-            <a className="btn" href="tel:110">
-              <Icon name="phone" size="sm" />
-              拨打 110
-            </a>
+            {sosLeft === null ? (
+              <button type="button" className="btn" onClick={() => setSosLeft(3)}>
+                <Icon name="phone" size="sm" />
+                拨打 110
+              </button>
+            ) : (
+              <>
+                <span role="status" aria-live="assertive" style={{ fontWeight: 600 }}>
+                  {sosLeft > 0 ? `${sosLeft} 秒后拨打 110` : "正在呼叫…"}
+                </span>
+                <button
+                  type="button"
+                  className="btn btnPrimary"
+                  onClick={() => {
+                    setSosLeft(null);
+                    toast.push({ kind: "normal", title: "已取消", detail: "没有拨出电话" });
+                  }}
+                >
+                  取消
+                </button>
+              </>
+            )}
           </div>
         </section>
 
@@ -651,7 +632,7 @@ export function SafetyHomePage() {
                       {alert.payload.assessment ? (
                         <div className="ys-alertAssessment">
                           <span className={`ys-aiPriority ys-aiPriority--${alert.payload.assessment.riskLevel === "high" ? "now" : "today"}`}>
-                            守护 Agent · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已研判"}
+                            守护智能体 · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已研判"}
                           </span>
                           <p>{alert.payload.assessment.summary}</p>
                           <Link
@@ -663,7 +644,7 @@ export function SafetyHomePage() {
                           </Link>
                         </div>
                       ) : (
-                        <small className="ys-alertPending">守护 Agent 正在研判这条提醒…</small>
+                        <small className="ys-alertPending">守护智能体正在研判这条提醒…</small>
                       )}
                     </div>
                     <button
@@ -680,65 +661,6 @@ export function SafetyHomePage() {
             )}
           </div>
 
-          <div className="ys-sideBlock">
-            <span className="ys-kicker">一键寻人</span>
-            <p className="ys-mutedText">信息会脱敏处理，海报链接 24 小时内有效。</p>
-            <div className="ys-posterForm">
-              <label>
-                <span>最后位置</span>
-                <input
-                  className="input"
-                  value={lastSeenText}
-                  placeholder="如：鼓楼区某小区北门（有定位时自动填入）"
-                  onChange={(e) => setLastSeenText(e.target.value)}
-                />
-              </label>
-              <label>
-                <span>衣着特征</span>
-                <input
-                  className="input"
-                  value={clothing}
-                  placeholder="如：蓝色外套、深色裤子"
-                  onChange={(e) => setClothing(e.target.value)}
-                />
-              </label>
-              <label>
-                <span>联系人</span>
-                <input
-                  className="input"
-                  value={contact}
-                  placeholder="家人手机号"
-                  onChange={(e) => setContact(e.target.value)}
-                />
-              </label>
-              <button type="button" className="btn btnPrimary" disabled={posterBusy} onClick={() => void createPoster()}>
-                <Icon name="fileText" size="sm" />
-                {posterBusy ? "生成中…" : "生成寻人海报"}
-              </button>
-            </div>
-            {posterUrl && (
-              <div className="ys-shareResult">
-                <span>海报已生成</span>
-                <div className="ys-inlineActions">
-                  <a className="btn" href={posterUrl} target="_blank" rel="noreferrer">打开海报</a>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(`${window.location.origin}${posterUrl}`);
-                        toast.push({ kind: "ok", title: "链接已复制" });
-                      } catch {
-                        toast.push({ kind: "normal", title: "复制失败", detail: "请长按链接复制。" });
-                      }
-                    }}
-                  >
-                    复制链接
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
         </section>
       </div>
 

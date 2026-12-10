@@ -1,12 +1,54 @@
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "/api";
 
+let lastUnauthorizedAt = 0;
+
+function notifyUnauthorized(path: string) {
+  if (path.startsWith("/auth/")) return;
+  const now = Date.now();
+  if (now - lastUnauthorizedAt < 3000) return;
+  lastUnauthorizedAt = now;
+  window.dispatchEvent(new CustomEvent("yl:unauthorized"));
+}
+
+/** 后端错误码转中文提示；code 字段仍保留原值供逻辑判断，只把展示文案中文化。 */
+const ERROR_MESSAGE_ZH: Record<string, string> = {
+  invalid_body: "提交的内容格式不对，请检查一下",
+  empty_prompt: "请先说点什么",
+  forbidden: "您暂时没有权限做这件事",
+  not_found: "没有找到对应的内容",
+  missing_config: "服务还没配置好，请联系管理员",
+  no_model_provider: "智能服务暂时不可用，请稍后再试",
+  phone_in_use: "这个手机号已经绑定过了",
+  invalid_code: "验证码或绑定码不对，请再核对一下",
+  code_expired: "验证码已过期，请重新获取",
+  rate_limited: "操作太频繁了，请稍等一下再试",
+  confirmation_not_found: "这条确认已经找不到了",
+  confirmation_used: "这条确认已经处理过了",
+  confirmation_expired: "这条确认已过期，请重新发起",
+  http_400: "提交的内容有问题，请检查一下",
+  http_401: "登录已过期，请重新登录",
+  http_403: "您暂时没有权限做这件事",
+  http_404: "没有找到对应的内容",
+  http_429: "操作太频繁了，请稍等一下再试",
+  http_500: "服务暂时出了点问题，请稍后再试",
+  http_502: "服务正在恢复，请稍后再试",
+  http_503: "服务暂时不可用，请稍后再试"
+};
+
+function friendlyMessage(code: string): string {
+  if (ERROR_MESSAGE_ZH[code]) return ERROR_MESSAGE_ZH[code];
+  if (/^http_5\d\d$/.test(code)) return "服务暂时出了点问题，请稍后再试";
+  if (/^http_4\d\d$/.test(code)) return "请求没能完成，请检查一下再试";
+  return "操作没能完成，请稍后再试";
+}
+
 export class ApiError extends Error {
   public readonly status: number;
   public readonly code: string;
   public readonly requestId?: string;
 
   constructor(code: string, message: string, status: number, requestId?: string) {
-    super(message || code);
+    super(message || friendlyMessage(code));
     this.name = "ApiError";
     this.code = code;
     this.status = status;
@@ -35,6 +77,7 @@ export async function httpJson<T>(path: string, init: RequestInit = {}): Promise
   }
 
   if (!res.ok) {
+    if (res.status === 401) notifyUnauthorized(path);
     throw new ApiError(
       typeof json?.error === "string" ? json.error : `http_${res.status}`,
       typeof json?.message === "string" ? json.message : "",
@@ -66,6 +109,7 @@ export async function httpBlob(
 ): Promise<{ blob: Blob; filename: string | null }> {
   const res = await fetch(`${API_BASE}${path}`, { ...init, credentials: "include" });
   if (!res.ok) {
+    if (res.status === 401) notifyUnauthorized(path);
     let json: any = null;
     try {
       json = JSON.parse(await res.text());

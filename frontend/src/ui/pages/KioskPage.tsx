@@ -47,7 +47,7 @@ function dateText(date: Date) {
 
 export function KioskPage() {
   const { me, logout } = useAuth();
-  const { voiceEnabled, toggleVoice } = useA11y();
+  const { voiceEnabled, toggleVoice, bigFontEnabled, toggleBigFont } = useA11y();
   const toast = useToast();
   const nav = useNavigate();
   const [now, setNow] = React.useState(() => new Date());
@@ -218,6 +218,16 @@ export function KioskPage() {
           <span className="ys-kioskDot" />
           {brief?.engine === "rules+llm" ? "AI 陪伴中" : "守护中"}
         </div>
+        <button
+          type="button"
+          className={bigFontEnabled ? "ys-kioskBigFont is-on" : "ys-kioskBigFont"}
+          onClick={toggleBigFont}
+          aria-pressed={bigFontEnabled}
+          aria-label={bigFontEnabled ? "关闭大字模式，恢复标准字号" : "打开大字模式"}
+        >
+          <span className="ys-kioskBigFontGlyph" aria-hidden="true">大</span>
+          <span className="ys-kioskBigFontLabel">{bigFontEnabled ? "恢复标准" : "大字模式"}</span>
+        </button>
         <button
           type="button"
           className="ys-kioskA11y"
