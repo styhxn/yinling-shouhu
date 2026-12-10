@@ -21,7 +21,7 @@ const PORT = 9333;
 const OUT_DIR = path.resolve(process.argv[2] ?? "docs/视觉核验");
 
 /** 要拍的页面：file 名 + 路径 + 登录身份（null 表示游客） + 视口 */
-const PAGES = [
+const QA_PAGES = [
   { name: "01-landing", url: "/", role: null, w: 1440, h: 900 },
   { name: "02-kiosk", url: "/elder", role: "elder", w: 1440, h: 900 },
   { name: "03-elder-today", url: "/elder/today", role: "elder", w: 1440, h: 900 },
@@ -33,8 +33,29 @@ const PAGES = [
   { name: "09-memory", url: "/elder/story", role: "elder", w: 1440, h: 900 },
   { name: "10-family-care", url: "/family/care", role: "family", w: 1440, h: 900 },
   { name: "11-safety", url: "/elder/safety", role: "elder", w: 1440, h: 900 },
-  { name: "12-diet", url: "/elder/diet", role: "elder", w: 1440, h: 900 }
+  { name: "12-diet", url: "/elder/diet", role: "elder", w: 1440, h: 900 },
+  { name: "13-diet-mobile", url: "/elder/diet", role: "elder", w: 390, h: 844 },
+  { name: "13-diet-mobile", url: "/elder/diet", role: "elder", w: 390, h: 844 }
 ];
+
+/** 文档里引用的截图，文件名与 docs/作品介绍文档.md 一致，直接覆盖旧图 */
+const DOC_PAGES = [
+  { name: "01-home", url: "/", role: null, w: 1440, h: 900 },
+  { name: "02-kiosk", url: "/elder", role: "elder", w: 1440, h: 900 },
+  { name: "03-diet", url: "/elder/diet", role: "elder", w: 1440, h: 900 },
+  { name: "04-meds", url: "/elder/meds", role: "elder", w: 1440, h: 900 },
+  { name: "05-chat", url: "/elder/chat", role: "elder", w: 1440, h: 900 },
+  { name: "06-help", url: "/elder/safety/help", role: "elder", w: 1440, h: 900 },
+  { name: "07-story", url: "/elder/story", role: "elder", w: 1440, h: 900 },
+  { name: "09-safety", url: "/elder/safety", role: "elder", w: 1440, h: 900 },
+  { name: "10-family-dashboard", url: "/family", role: "family", w: 1440, h: 1100 },
+  { name: "11-family-care", url: "/family/care", role: "family", w: 1440, h: 900 },
+  { name: "12-mobile-kiosk", url: "/elder", role: "elder", w: 414, h: 896 }
+];
+
+const IS_DOC_SET = (process.env.SHOT_SET ?? "qa") === "docs";
+const PAGES = IS_DOC_SET ? DOC_PAGES : QA_PAGES;
+const FORMAT = IS_DOC_SET ? "png" : "jpeg";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -197,11 +218,12 @@ async function main() {
       await sleep(page.w < 600 ? 1400 : 1800);
 
       const shot = await cdp.send("Page.captureScreenshot", {
-        format: "jpeg",
-        quality: 82,
+        format: FORMAT,
+        ...(FORMAT === "jpeg" ? { quality: 82 } : {}),
         captureBeyondViewport: false
       });
-      const file = path.join(OUT_DIR, `${page.name}.jpg`);
+      const ext = FORMAT === "png" ? "png" : "jpg";
+      const file = path.join(OUT_DIR, `${page.name}.${ext}`);
       await fs.writeFile(file, Buffer.from(shot.data, "base64"));
       console.log(`已截图 ${page.name} → ${file}`);
     }

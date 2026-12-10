@@ -14,6 +14,7 @@
 ## 项目自产素材
 
 - `frontend/src/ui/assets/landing/dawn.webp`：江南水乡场景图，由本项目使用 AI 图像生成工具原创生成，未使用任何第三方图库素材，可随仓库一起提交与展示。
+- `frontend/src/ui/assets/diet/{breakfast,lunch,dinner}.webp`：三餐示意配图，同样由本项目使用 AI 图像生成工具原创生成，统一了光线与器皿风格，未使用第三方图库素材。
 - `frontend/src/ui/assets/landing/{assistant,safety,health,memory,family}.webp` 与 `docs/作品介绍素材/*.png`：本项目自身界面的截图，版权归本项目。
 - 早期使用过的一张带「Qoder AI 生成」角标的示例图已不再引用。
 
