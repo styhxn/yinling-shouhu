@@ -1848,6 +1848,10 @@ body {
   border-top-color: var(--ys-line);
 }
 
+.yl-relatedSource {
+  color: var(--ys-muted);
+}
+
 .yl-disclaimer {
   border-top-color: var(--ys-line);
   color: var(--ys-muted);

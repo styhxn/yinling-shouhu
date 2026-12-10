@@ -36,6 +36,13 @@ describe("反诈知识库", () => {
     expect("keywords" in first).toBe(false);
   });
 
+  it("BM25 + 重排把最相关案例排在首位，并保留可引用来源", async () => {
+    const hits = await service().search("警察说我涉嫌洗钱，要把钱转到安全账户接受审查并保密");
+    expect(hits[0]?.id).toBe("af_police");
+    expect(hits[0]?.source.url).toMatch(/^https:\/\//);
+    expect(hits[0]?.score).toBeGreaterThan(hits[1]?.score ?? 0);
+  });
+
   it("空查询不返回案例", async () => {
     expect(await service().search("")).toEqual([]);
   });

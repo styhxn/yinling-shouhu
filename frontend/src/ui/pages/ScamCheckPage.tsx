@@ -401,6 +401,9 @@ export function ScamCheckPage() {
                 <div key={hit.id} className="yl-relatedItem">
                   <strong>{hit.title}</strong>
                   <p>{hit.summary}</p>
+                  <div className="yl-relatedSource">
+                    依据：{hit.source.title} · 相关度 {Math.round(hit.score * 100)}%
+                  </div>
                 </div>
               ))}
             </div>

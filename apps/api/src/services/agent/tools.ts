@@ -555,7 +555,16 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
             `建议：${enriched.actions.join("；")}` +
             related +
             `\n${enriched.disclaimer}`,
-          data: { ...enriched, related: hits }
+          data: {
+            ...enriched,
+            related: hits,
+            citations: hits.map((hit) => ({
+              title: `${hit.title}｜${hit.source.title}`,
+              url: hit.source.url,
+              type: "anti_fraud_kb",
+              id: hit.id
+            }))
+          }
         };
       }
     },

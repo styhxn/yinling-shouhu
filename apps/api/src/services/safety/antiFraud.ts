@@ -13,6 +13,8 @@ export type AntiFraudEntry = {
 
 export type AntiFraudHit = Omit<AntiFraudEntry, "keywords"> & { score: number };
 
+type ScoredEntry = { entry: AntiFraudEntry; score: number };
+
 const SOURCE = { title: "国家反诈中心", url: "https://www.mps.gov.cn" };
 
 const KB: AntiFraudEntry[] = [
@@ -268,6 +270,60 @@ function overlapScore(entryTokens: Set<string>, queryTokens: Set<string>): numbe
   return hit / Math.sqrt(entryTokens.size * queryTokens.size);
 }
 
+/** 与 tokenize 同规则的词频版本，供 BM25 使用（保留重复词）。 */
+function tokenCounts(text: string): Map<string, number> {
+  const out = new Map<string, number>();
+  const normalized = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  for (const part of normalized.split(/\s+/)) {
+    if (!part) continue;
+    const terms: string[] = [];
+    if (/^[a-z0-9]+$/.test(part)) {
+      terms.push(part);
+    } else {
+      if (part.length === 1) terms.push(part);
+      for (let i = 0; i < part.length - 1; i += 1) terms.push(part.slice(i, i + 2));
+    }
+    for (const term of terms) out.set(term, (out.get(term) ?? 0) + 1);
+  }
+  return out;
+}
+
+function bm25Score(
+  queryTokens: string[],
+  docCounts: Map<string, number>,
+  avgDocLength: number,
+  documentFrequency: Map<string, number>,
+  totalDocuments: number
+): number {
+  const k1 = 1.5;
+  const b = 0.75;
+  const docLength = [...docCounts.values()].reduce((sum, count) => sum + count, 0) || 1;
+  let score = 0;
+  for (const token of new Set(queryTokens)) {
+    const tf = docCounts.get(token) ?? 0;
+    if (!tf) continue;
+    const df = documentFrequency.get(token) ?? 0;
+    const idf = Math.log(1 + (totalDocuments - df + 0.5) / (df + 0.5));
+    score +=
+      idf *
+      ((tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * docLength) / avgDocLength)));
+  }
+  return score;
+}
+
+/** 第二阶段重排：标题/关键词/别名直接命中给小幅加分，避免长摘要稀释排序。 */
+function rerankBoost(queryTokens: string[], entry: AntiFraudEntry): number {
+  if (!queryTokens.length) return 0;
+  const fieldTokens = tokenize(
+    `${entry.title} ${entry.keywords.join(" ")} ${(entry.aliases ?? []).join(" ")}`
+  );
+  let covered = 0;
+  for (const token of new Set(queryTokens)) {
+    if (fieldTokens.has(token)) covered += 1;
+  }
+  return Math.min(0.08, (covered / new Set(queryTokens).size) * 0.08);
+}
+
 function cosine(a: number[], b: number[]): number {
   let dot = 0;
   let na = 0;
@@ -288,6 +344,23 @@ export function createAntiFraudService(modelRouter: ModelRouter) {
   let vectors: Map<string, number[]> | null = null;
   // 未订阅向量模型时，第一次失败后就不再重复请求，避免每次检索都白等一次外部调用。
   let embedUnavailable = false;
+
+  const entryText = (entry: AntiFraudEntry) =>
+    `${entry.title} ${entry.summary} ${entry.keywords.join(" ")} ${(entry.aliases ?? []).join(" ")}`;
+  const termCounts = new Map(KB.map((entry) => [entry.id, tokenCounts(entryText(entry))]));
+  const avgDocLength = Math.max(
+    1,
+    [...termCounts.values()].reduce(
+      (sum, counts) => sum + [...counts.values()].reduce((a, b) => a + b, 0),
+      0
+    ) / KB.length
+  );
+  const documentFrequency = new Map<string, number>();
+  for (const counts of termCounts.values()) {
+    for (const token of counts.keys()) {
+      documentFrequency.set(token, (documentFrequency.get(token) ?? 0) + 1);
+    }
+  }
 
   async function ensureVectors(): Promise<Map<string, number[]> | null> {
     if (embedUnavailable) return null;
@@ -312,15 +385,9 @@ export function createAntiFraudService(modelRouter: ModelRouter) {
   }
 
   async function search(query: string, topK = 3): Promise<AntiFraudHit[]> {
-    const queryTokens = tokenize(expandQuery(query));
-    const entryTokens = new Map(
-      KB.map((entry) => [
-        entry.id,
-        tokenize(
-          `${entry.title} ${entry.summary} ${entry.keywords.join(" ")} ${(entry.aliases ?? []).join(" ")}`
-        )
-      ])
-    );
+    if (!query.trim()) return [];
+    const queryTokenSet = tokenize(expandQuery(query));
+    const queryTokens = [...queryTokenSet];
 
     const entryVectors = await ensureVectors();
     let queryVector: number[] | null = null;
@@ -335,17 +402,25 @@ export function createAntiFraudService(modelRouter: ModelRouter) {
     }
 
     const scored = KB.map((entry) => {
-      const keyword = overlapScore(entryTokens.get(entry.id) ?? new Set(), queryTokens);
-      const semantic = queryVector && entryVectors
-        ? cosine(queryVector, entryVectors.get(entry.id) ?? [])
-        : 0;
-      return {
-        entry,
-        score: keyword * 0.65 + Math.max(0, semantic) * 0.35
-      };
+      const counts = termCounts.get(entry.id) ?? new Map<string, number>();
+      const overlap = overlapScore(new Set(counts.keys()), queryTokenSet);
+      const bm25 = bm25Score(queryTokens, counts, avgDocLength, documentFrequency, KB.length);
+      const semantic =
+        queryVector && entryVectors ? cosine(queryVector, entryVectors.get(entry.id) ?? []) : 0;
+      return { entry, overlap, bm25, semantic: Math.max(0, semantic) };
     });
+    const bm25Max = Math.max(0.0001, ...scored.map((item) => item.bm25));
 
-    return scored
+    const preliminary: ScoredEntry[] = scored
+      .map((item) => ({
+        entry: item.entry,
+        score: item.overlap * 0.35 + (item.bm25 / bm25Max) * 0.45 + item.semantic * 0.2
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, Math.max(topK * 3, 8));
+
+    return preliminary
+      .map((item) => ({ ...item, score: item.score + rerankBoost(queryTokens, item.entry) }))
       .filter((item) => item.score > 0.02)
       .sort((a, b) => b.score - a.score)
       .slice(0, topK)

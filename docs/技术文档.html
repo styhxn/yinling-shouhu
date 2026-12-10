@@ -152,7 +152,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <tr><td>模型接入</td><td>OpenAI 兼容网关 + Qwen，关闭 thinking</td><td>统一 chat / chatJSON / chatStream 接口便于替换；关闭思考把长辈对话首字延迟从约 25s 降到约 1.6s</td></tr>
 <tr><td>编排方式</td><td>自研 Agent Runtime，而非纯链式调用</td><td>需要「计划 → 只读工具 → 结构化决策 → 落库轨迹」的可解释闭环，以及按角色分配工具子集</td></tr>
 <tr><td>输出形态</td><td>结构化 JSON 决策 + 逐 token 流式正文</td><td>决策可被前端与评测程序消费；正文流式保证交互流畅</td></tr>
-<tr><td>检索方案</td><td>进程内 embedding + 关键词融合</td><td>不依赖数据库向量扩展，SQLite / MySQL 双轨都能跑；向量不可用时自动退化为关键词</td></tr>
+<tr><td>检索方案</td><td>BM25 + 进程内 embedding + 口语别名融合 + 二阶段重排</td><td>不依赖数据库向量扩展，SQLite / MySQL 双轨都能跑；向量不可用时自动退化为 BM25 + 关键词，命中来源回显为引用</td></tr>
 <tr><td>语音</td><td>浏览器 Web Speech API</td><td>零服务端依赖、零额外费用；长辈端可离线朗读，避免引入语音服务时延</td></tr>
 </table>
 
@@ -163,7 +163,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <h2>4.3 规则 + 模型的双保险</h2>
 <table>
 <tr><th>场景</th><th>规则底线</th><th>模型作用</th><th>冲突处理</th></tr>
-<tr><td>反诈鉴定</td><td>11 条高危 + 4 条中危规则，URL 结构分析（IP / 短链 / punycode）</td><td>补充手法解释与证据链，引文必须逐字出现在原文</td><td>风险取两者较大值，模型不得降级；引文不忠实则丢弃</td></tr>
+<tr><td>反诈鉴定</td><td>11 条高危 + 4 条中危规则，URL 结构分析（IP / 短链 / punycode）</td><td>BM25 + 向量召回相关案例，补充手法解释与证据链，引文必须逐字出现在原文</td><td>风险取两者较大值，模型不得降级；引文不忠实则丢弃，案例来源回显为引用</td></tr>
 <tr><td>饮食</td><td>按慢病与用药做逐道菜安全校验</td><td>生成大白话解释与一日三餐</td><td>不安全菜品被规则替换；模型不得推翻 <code>avoid/limit</code> 结论</td></tr>
 <tr><td>故事生成</td><td>逐字引语校验、2-gram 要点保留率</td><td>把口述整理成章节、提炼标题人物地点</td><td>编造引号判失败，附「口述依据」元数据</td></tr>
 <tr><td>用药安全</td><td>14 条药食 + 4 条药药相互作用规则</td><td>不调用模型</td><td>纯规则保证确定性，随用药列表一并返回</td></tr>
@@ -185,7 +185,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <tr><th>能力</th><th>代码入口</th><th>业务用法</th><th>降级策略</th></tr>
 <tr><td>图像理解</td><td><code>medication/scan.ts</code>、<code>safety/scamImage.ts</code> → <code>modelRouter.visionJSON</code></td><td>拍摄药盒识别名称、规格与用法，再叠加 14 条药食 + 4 条药药规则；上传可疑聊天截图做逐句反诈取证</td><td>视觉模型未订阅时返回「请重拍 / 让家人药师确认」，规则结论仍可用</td></tr>
 <tr><td>语音输入 / 输出</td><td><code>voice/useTtsState.ts</code>、<code>frontend/src/ui/voice</code></td><td>浏览器 Web Speech API：长辈说话先回填确认再发送，回答分句朗读、中文音色可选、语速可调</td><td>HTTP 公网提示需 HTTPS 或 localhost；识别不稳时可直接打字</td></tr>
-<tr><td>文本向量 / 重排</td><td><code>modelRouter.embed</code> + 反诈知识库 24 条与口语别名</td><td>把「他让我把钱转到一个安全账户」等口语表达召回对应诈骗手法，与关键词融合后给出引用</td><td>embedding 失败后切 bigram 相似度并记住失败，不再重复请求</td></tr>
+<tr><td>文本向量 / 重排</td><td><code>modelRouter.embed</code> + 反诈知识库 24 条与口语别名</td><td>BM25 召回 → 向量相似度融合 → 标题/关键词二阶段重排；把「他让我把钱转到一个安全账户」等口语表达召回对应诈骗手法，命中来源回显为引用</td><td>embedding 失败后切 BM25 + bigram 相似度并记住失败，不再重复请求；引用仍可读</td></tr>
 </table>
 <div class="note">当前线上环境的真实模型 Key 待续，视觉与向量链路代码已就绪，但 trace 会标记 model:"mock"；拿到新 Key 后只需补齐 <code>LLM_VISION_MODEL</code> 与 <code>LLM_EMBED_MODEL</code> 即可切换为真实多模态推理，无需改动业务代码。</div>
 
@@ -223,10 +223,10 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <h2>6.1 三层验证</h2>
 <ol>
 <li><strong>评测 CLI</strong>：反诈 8 + 故事 3 + Agent 轨迹 4，共 15 个固定用例，结果写入 <code>eval_cases</code> / <code>eval_runs</code> 可复现。</li>
-<li><strong>自动化测试</strong>：后端 100+ 断言覆盖共享迁移、演示种子、仓储、重复执行、生命体征、用药日志去重、围栏顺序与暂停、上传鉴权、保留期清理、天气契约、冷静期到期等；前端覆盖语音识别与播报。</li>
+<li><strong>自动化测试</strong>：后端 142 项断言覆盖共享迁移、演示种子、仓储、重复执行、生命体征、用药日志去重、围栏顺序与暂停、上传鉴权、保留期清理、天气契约、冷静期到期、反诈混合检索排序等；前端覆盖语音识别、播报与 SSE 解析。</li>
 <li><strong>端到端走查</strong>：无头浏览器逐屏截图比对，配合真实定位与断网 / 模型失败预案彩排。</li>
 </ol>
-<p class="small">W13 起新增 GitHub Actions CI：每次 push / PR 执行 typecheck、build、test 与 Mock 评测基线；单元测试统一走确定性 Mock，不依赖任何模型 Key 或外部天气接口。SSE 解析已针对多行 data、CRLF、注释心跳与流末尾无空行补齐 11 项测试；短信通道、天气三级降级、反诈口语召回另有 21 项测试。</p>
+<p class="small">W13 起新增 GitHub Actions CI：每次 push / PR 执行 typecheck、build、test 与 Mock 评测基线；单元测试统一走确定性 Mock，不依赖任何模型 Key 或外部天气接口。SSE 解析已针对多行 data、CRLF、注释心跳与流末尾无空行补齐 11 项测试；短信通道、天气三级降级、反诈口语召回与 BM25 重排另有 22 项测试。</p>
 
 <h2>6.2 真实模型评测基线（2026-11-01）</h2>
 <p class="small">环境：Qwen <code>qwen/qwen3.5-plus</code>，关闭 thinking；单次运行 <code>er_34363db8</code>。</p>
