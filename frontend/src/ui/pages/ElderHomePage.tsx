@@ -168,7 +168,7 @@ export function ElderHomePage() {
         </div>
         <figure className="ys-homeHeroMedia">
           <img src={heroUrl} alt="江南水乡清晨" className="ys-homeHeroImage" />
-          <figcaption>水韵江苏 · 清晨的水巷</figcaption>
+          <figcaption>水韵江苏 · 傍晚的水巷</figcaption>
         </figure>
       </section>
 

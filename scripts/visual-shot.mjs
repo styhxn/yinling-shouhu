@@ -29,7 +29,11 @@ const PAGES = [
   { name: "05-family", url: "/family", role: "family", w: 1440, h: 1200 },
   { name: "06-roleplay", url: "/elder/safety/roleplay", role: "elder", w: 1440, h: 900 },
   { name: "07-meds", url: "/elder/meds", role: "elder", w: 1440, h: 900 },
-  { name: "08-kiosk-mobile", url: "/elder", role: "elder", w: 390, h: 844 }
+  { name: "08-kiosk-mobile", url: "/elder", role: "elder", w: 390, h: 844 },
+  { name: "09-memory", url: "/elder/story", role: "elder", w: 1440, h: 900 },
+  { name: "10-family-care", url: "/family/care", role: "family", w: 1440, h: 900 },
+  { name: "11-safety", url: "/elder/safety", role: "elder", w: 1440, h: 900 },
+  { name: "12-diet", url: "/elder/diet", role: "elder", w: 1440, h: 900 }
 ];
 
 function sleep(ms) {

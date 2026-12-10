@@ -3973,3 +3973,135 @@ body {
 .ys-familyColSide .ys-featureAction {
   align-self: flex-end;
 }
+
+/* -----------------------------------------------------------------------------
+ * 今日页简报：三块等宽卡在 560px 容器里排成 2+1，第二行孤一块很别扭。
+ * 改成横条清单——时间标签居左，标题与说明在右，宽度用满、读起来顺。
+ * -------------------------------------------------------------------------- */
+.ys-aiItems {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ys-aiItem {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-left: 2px solid rgba(94, 127, 113, 0.35);
+  background: rgba(94, 127, 113, 0.05);
+}
+
+.ys-aiItem > .ys-aiPriority {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  align-self: start;
+  margin-top: 2px;
+}
+
+.ys-aiItem > h3 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 16.5px;
+}
+
+.ys-aiItem > p {
+  grid-column: 2;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.ys-aiItem > .ys-aiItemLink {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 6px;
+}
+
+/* 演练页：四张卡排成 3+1 会孤一块，改两列 2×2；AI 定制用金色按钮拉开层级 */
+.ys-scenarioGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ys-scenarioCardCustom .btn {
+  border-color: #b8863b;
+  background: #b8863b;
+  color: #fffdf6;
+}
+
+.ys-scenarioCardCustom .btn:hover {
+  background: #a4762f;
+  border-color: #a4762f;
+}
+
+@media (max-width: 760px) {
+  .ys-scenarioGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * 今日页简报：三块等宽卡在 560px 容器里排成 2+1，第二行孤一块很别扭。
+ * 改成横条清单——时间标签居左，标题与说明在右，宽度用满、读起来顺。
+ * -------------------------------------------------------------------------- */
+.ys-aiItems {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ys-aiItem {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-left: 2px solid rgba(94, 127, 113, 0.35);
+  background: rgba(94, 127, 113, 0.05);
+}
+
+.ys-aiItem > .ys-aiPriority {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  align-self: start;
+  margin-top: 2px;
+}
+
+.ys-aiItem > h3 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 16.5px;
+}
+
+.ys-aiItem > p {
+  grid-column: 2;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.ys-aiItem > .ys-aiItemLink {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 6px;
+}
+
+/* 演练页：四张卡排成 3+1 会孤一块，改两列 2×2；AI 定制用金色按钮拉开层级 */
+.ys-scenarioGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ys-scenarioCardCustom .btn {
+  border-color: #b8863b;
+  background: #b8863b;
+  color: #fffdf6;
+}
+
+.ys-scenarioCardCustom .btn:hover {
+  background: #a4762f;
+  border-color: #a4762f;
+}
+
+@media (max-width: 760px) {
+  .ys-scenarioGrid {
+    grid-template-columns: 1fr;
+  }
+}

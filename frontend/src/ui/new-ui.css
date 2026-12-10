@@ -1939,3 +1939,101 @@ a.yl-citationChip:hover {
     flex-basis: 100%;
   }
 }
+
+/* =============================================================================
+ * 回忆页：从"文档列表"改成可以翻阅的回忆录（2026-12-10）
+ * -----------------------------------------------------------------------------
+ * 原卡片是 16px 圆角白底，和全站纸感不一致；正文也没有任何阅读引导。
+ * 这里给故事正文加首字下沉、给摘要卡加引文式竖线，让它是"一段话"而不是"一条记录"。
+ * ========================================================================== */
+.yl-storyPage .yl-memoryBody {
+  padding: 22px 24px;
+  border-radius: 2px;
+  background: #fffdf8;
+  border: 1px solid var(--ys-line, #d9e0d8);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 10px 24px -18px rgba(43, 58, 48, 0.42);
+}
+
+.yl-storyPage .yl-memoryTop h2 {
+  font-family: var(--ys-serif, "Songti SC", serif);
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+}
+
+.yl-storyPage .yl-memoryText {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #3a4a43;
+}
+
+/* 首字下沉：中文同样生效，读起来像翻开一页书 */
+.yl-storyPage .yl-memoryText::first-letter {
+  float: left;
+  margin: 4px 8px 0 0;
+  font-family: var(--ys-serif, "Songti SC", serif);
+  font-size: 2.5em;
+  line-height: 0.92;
+  color: var(--ys-celadon-deep, #3e5a4e);
+}
+
+.yl-storyPage .yl-memoryProfile {
+  border-radius: 2px;
+  border-left: 3px solid var(--ys-celadon, #5e7f71);
+  background: #fbf9f2;
+}
+
+.yl-storyPage .yl-memoryProfileHead {
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+
+/* =============================================================================
+ * 回忆页：从"文档列表"改成可以翻阅的回忆录（2026-12-10）
+ * -----------------------------------------------------------------------------
+ * 原卡片是 16px 圆角白底，和全站纸感不一致；正文也没有任何阅读引导。
+ * 这里给故事正文加首字下沉、给摘要卡加引文式竖线，让它是"一段话"而不是"一条记录"。
+ * ========================================================================== */
+.yl-storyPage .yl-memoryBody {
+  padding: 22px 24px;
+  border-radius: 2px;
+  background: #fffdf8;
+  border: 1px solid var(--ys-line, #d9e0d8);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 10px 24px -18px rgba(43, 58, 48, 0.42);
+}
+
+.yl-storyPage .yl-memoryTop h2 {
+  font-family: var(--ys-serif, "Songti SC", serif);
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+}
+
+.yl-storyPage .yl-memoryText {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #3a4a43;
+}
+
+/* 首字下沉：中文同样生效，读起来像翻开一页书 */
+.yl-storyPage .yl-memoryText::first-letter {
+  float: left;
+  margin: 4px 8px 0 0;
+  font-family: var(--ys-serif, "Songti SC", serif);
+  font-size: 2.5em;
+  line-height: 0.92;
+  color: var(--ys-celadon-deep, #3e5a4e);
+}
+
+.yl-storyPage .yl-memoryProfile {
+  border-radius: 2px;
+  border-left: 3px solid var(--ys-celadon, #5e7f71);
+  background: #fbf9f2;
+}
+
+.yl-storyPage .yl-memoryProfileHead {
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
