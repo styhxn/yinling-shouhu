@@ -125,7 +125,7 @@ export function DietPage() {
     <div className="yl-page ys-dietPage">
       <section className="ys-pageHeader">
         <div>
-          <p className="ys-kicker">饮食照护 · AI 营养搭配</p>
+          <p className="ys-kicker">饮食照护 · 智能配餐</p>
           <h1>今天吃什么</h1>
           <p>按您的血压、血糖和正在吃的药来安排。想吃什么，也可以先问一句。</p>
         </div>
@@ -166,7 +166,7 @@ export function DietPage() {
             <div className="ys-dietHeroMain">
               <span className="ys-aiBadge">
                 <Icon name="sparkles" size="sm" />
-                {plan.engine === "rules+llm" ? "AI 配餐 · 已按慢病和用药校验" : "配餐 · 规则校验"}
+                {plan.engine === "rules+llm" ? "智能配餐 · 已按慢病和用药核对" : "配餐 · 规则校验"}
               </span>
               <h2>{plan.headline}</h2>
               <p>{plan.encouragement}</p>
@@ -291,7 +291,7 @@ export function DietPage() {
                   <span className="ys-dietVerdict">{VERDICT_LABEL[result.verdict]}</span>
                   <h3>{result.headline}</h3>
                   <span className="ys-dietEngine">
-                    {result.engine === "rules+llm" ? "AI + 规则校验" : "规则校验"}
+                    {result.engine === "rules+llm" ? "智能判断 + 固定规则" : "规则校验"}
                   </span>
                 </div>
                 <p>{result.advice}</p>

@@ -216,7 +216,7 @@ export function KioskPage() {
         </div>
         <div className="ys-kioskStatus">
           <span className="ys-kioskDot" />
-          {brief?.engine === "rules+llm" ? "AI 陪伴中" : "守护中"}
+          {brief?.engine === "rules+llm" ? "陪伴中" : "守护中"}
         </div>
         <button
           type="button"
@@ -260,7 +260,7 @@ export function KioskPage() {
           <div className="ys-kioskBrief">
             <span className="ys-kioskBriefBadge">
               <Icon name="sparkles" size="sm" />
-              {briefState === "loading" ? "先看这些" : "AI 今日简报"}
+              {briefState === "loading" ? "先看这些" : "今日简报"}
             </span>
             <p>{briefText}</p>
             <button type="button" className="ys-kioskBriefVoice" onClick={readBrief}>
@@ -299,7 +299,7 @@ export function KioskPage() {
             type="button"
             className="ys-kioskTalkBtn"
             onClick={() => setChatOpen(true)}
-            aria-label="按一下，和 AI 小助手说话"
+            aria-label="按一下，和 小助手说话"
           >
             <span className="ys-kioskTalkRing" />
             <span className="ys-kioskTalkIcon">
@@ -373,7 +373,7 @@ export function KioskPage() {
       </main>
 
       {chatOpen && (
-        <div className="ys-kioskChatOverlay" role="dialog" aria-modal="true" aria-label="和 AI 小助手说话">
+        <div className="ys-kioskChatOverlay" role="dialog" aria-modal="true" aria-label="和 小助手说话">
           <div className="ys-kioskChatCard">
             <ChatPanel
               variant="kiosk"

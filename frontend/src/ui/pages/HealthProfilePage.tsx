@@ -103,7 +103,7 @@ export function HealthProfilePage() {
       setDiastolic("");
       setGlucose("");
       await loadVitals();
-      toast.push({ kind: "ok", title: "健康记录已保存", detail: "长辈端和 AI 也能看到这次记录。" });
+      toast.push({ kind: "ok", title: "健康记录已保存", detail: "长辈端和 小助手也能看到这次记录。" });
     } catch (err) {
       toast.push({
         kind: "danger",
@@ -155,7 +155,7 @@ export function HealthProfilePage() {
         <div>
           <p className="ys-kicker">家人照护 · 健康档案</p>
           <h1>先把身体情况记清楚</h1>
-          <p>AI 的饮食建议和用药提醒会参考这里。信息只用于照护，不对外公开。</p>
+          <p>这里的记录会用来给出饮食建议和用药提醒。信息只用于照护，不对外公开。</p>
         </div>
         <Link to="/family" className="btn">返回概览</Link>
       </section>

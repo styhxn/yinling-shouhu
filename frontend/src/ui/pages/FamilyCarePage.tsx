@@ -343,7 +343,7 @@ export function FamilyCarePage() {
         <div>
           <p className="ys-kicker">照护设置 · {elderName}</p>
           <h1>用药与守护范围</h1>
-          <p>在这里维护长辈的吃药计划和活动区域，改完长辈端与 AI 助手会立刻按新设置来提醒。</p>
+          <p>在这里维护长辈的吃药计划和活动区域，改完长辈端与 小助手会立刻按新设置来提醒。</p>
         </div>
         <div className="ys-inlineActions">
           <Link to="/family/profile" className="btn">健康档案与血压血糖</Link>
@@ -399,7 +399,7 @@ export function FamilyCarePage() {
                   className="input"
                   value={medSpec}
                   maxLength={40}
-                  placeholder="例如：5mg×7片"
+                  placeholder="例如：5 毫克 × 7 片"
                   onChange={(e) => setMedSpec(e.target.value)}
                 />
               </label>
@@ -496,7 +496,7 @@ export function FamilyCarePage() {
           <div className="ys-emptyBlock">
             <Icon name="pill" size="xl" />
             <strong>还没有用药计划</strong>
-            <p>点“添加药品”把长辈长期吃的药录进来，长辈端和 AI 提醒都会用它。</p>
+            <p>点“添加药品”把长辈长期吃的药录进来，长辈端和 自动提醒都会用它。</p>
           </div>
         ) : (
           <div className="ys-careList">

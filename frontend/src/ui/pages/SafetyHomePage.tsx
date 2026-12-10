@@ -245,7 +245,7 @@ export function SafetyHomePage() {
       return;
     }
     if (!window.isSecureContext) {
-      setShareError("浏览器只允许 HTTPS 页面获取定位，请用 HTTPS 地址打开后再共享位置。");
+      setShareError("浏览器只在安全网址下给定位，请换成带小锁的安全网址再共享位置。");
       return;
     }
     if (watchIdRef.current !== null) return;
@@ -358,7 +358,7 @@ export function SafetyHomePage() {
         ? `正在共享位置 · 最近上报 ${formatTime(lastShareAt)}`
         : "正在获取定位…"
       : !secureContext
-        ? "当前页面不是 HTTPS，浏览器不会返回手机定位。"
+        ? "当前网址不是安全网址，浏览器不会返回手机定位。"
         : latest?.source === "browser"
           ? "上次位置由手机定位上报"
           : latest?.source === "demo"
@@ -640,7 +640,7 @@ export function SafetyHomePage() {
                             className="yl-traceLink"
                           >
                             <Icon name="sparkles" size="sm" />
-                            查看 AI 决策依据
+                            查看它为什么这么判
                           </Link>
                         </div>
                       ) : (

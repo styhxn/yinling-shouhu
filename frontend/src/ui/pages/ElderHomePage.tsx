@@ -92,10 +92,10 @@ export function ElderHomePage() {
           <span className="ys-aiBadge">
             <Icon name="sparkles" size="sm" />
             {briefLoading && !brief
-              ? "AI 正在整理今天的安排"
+              ? "正在整理今天的安排"
               : brief
-                ? `今日简报 · ${brief.engine === "rules+llm" ? "AI 整理" : "常规整理"}`
-                : "AI 今日简报"}
+                ? `今日简报 · ${brief.engine === "rules+llm" ? "智能整理" : "常规整理"}`
+                : "今日简报"}
           </span>
           {brief ? (
             <>
@@ -126,7 +126,7 @@ export function ElderHomePage() {
                 </Link>
                 {brief.traceId && (
                   <Link to={`/elder/trace/${brief.traceId}`} className="ys-textLink">
-                    看看 AI 是怎么判的
+                    看看 它是怎么判的
                     <Icon name="arrowRight" size="sm" />
                   </Link>
                 )}

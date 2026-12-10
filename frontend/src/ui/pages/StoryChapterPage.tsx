@@ -90,7 +90,7 @@ export function StoryChapterPage() {
             <Icon name="shieldCheck" size="sm" />
             <strong>口述依据</strong>
             <span>
-              {chapter.fidelity.engine === "rules+llm" ? "AI 整理 · 原文校验" : "按原话整理"}
+              {chapter.fidelity.engine === "rules+llm" ? "智能整理 · 原文校验" : "按原话整理"}
             </span>
           </div>
           <div className="yl-fidelityStats">

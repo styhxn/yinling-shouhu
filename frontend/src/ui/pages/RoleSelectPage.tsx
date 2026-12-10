@@ -16,7 +16,7 @@ import "./landing.css";
 
 const NAV = [
   { id: "top", label: "首页" },
-  { id: "assistant", label: "AI 小助手" },
+  { id: "assistant", label: "小助手" },
   { id: "safety", label: "安全守护" },
   { id: "health", label: "健康照护" },
   { id: "memory", label: "回忆陪伴" },
@@ -46,7 +46,7 @@ const FEATURES: Feature[] = [
   {
     id: "assistant",
     index: "02",
-    kicker: "AI 陪伴 · 语音优先",
+    kicker: "智能陪伴 · 说话就行",
     title: (
       <>
         不用打字，
@@ -54,7 +54,7 @@ const FEATURES: Feature[] = [
         <em>说一句就行</em>
       </>
     ),
-    desc: "一个记得住上下文的 AI 小助手。今天该吃什么药、刚才家人说了什么、上次聊到哪段回忆，它都能接得住。",
+    desc: "一个记得住上下文的 小助手。今天该吃什么药、刚才家人说了什么、上次聊到哪段回忆，它都能接得住。",
     points: [
       { title: "听得懂", detail: "语音识别后先给出文字，确认无误再发送。" },
       { title: "记得住", detail: "用药、安全、回忆和家人的留言，汇成同一份上下文。" },
@@ -127,14 +127,14 @@ const FEATURES: Feature[] = [
         <em>留下来</em>
       </>
     ),
-    desc: "一次只问一个问题，陪长辈把童年、工作、家人慢慢讲成可以读、也可以听的故事。AI 负责追问，家人负责听见。",
+    desc: "一次只问一个问题，陪长辈把童年、工作、家人慢慢讲成可以读、也可以听的故事。它负责追问，家人负责听见。",
     points: [
       { title: "一次一个问题", detail: "不催、不打断，长辈说多久都可以。" },
       { title: "自动整理成章节", detail: "访谈内容沉淀成家庭故事，按主题归档。" },
       { title: "家人一起读", detail: "故事可以朗读、导出，成为一家人共同的记忆。" }
     ],
     shot: memoryShot,
-    alt: "我的故事页面展示 AI 整理的家庭回忆和时间线",
+    alt: "我的故事页面展示 智能整理的家庭回忆和时间线",
     browser: "回忆 · 我的故事",
     chips: ["正在整理：纺织厂的第一天", "已收录 3 段家庭回忆"],
     mark: "忆",
@@ -154,7 +154,7 @@ const FEATURES: Feature[] = [
     ),
     desc: "每天一页照护简报：按时吃药、安全提醒、长辈留言和待确认事项，一屏看清；需要您拍板的事，直接处理。",
     points: [
-      { title: "AI 今日简报", detail: "把一整天的照护重点压缩成几句话。" },
+      { title: "今日简报", detail: "把一整天的照护重点压缩成几句话。" },
       { title: "每周吃药情况", detail: "本周吃药、安全、陪伴变化趋势一目了然。" },
       { title: "留言和确认闭环", detail: "给长辈留言、处理转账确认，都留在同一个地方。" }
     ],
@@ -424,13 +424,13 @@ export function RoleSelectPage() {
                 水韵江苏 · 银龄守护
               </p>
               <h1 className="lp-heroTitle">
-                AI 守护
+                智能守护
                 <em>家人健康</em>
               </h1>
               <p className="lp-heroLead">
                 会倾听、会提醒、会守护。用药、防骗、回忆，还有家人的牵挂，都在一处照看。
               </p>
-              <p className="lp-heroTags">AI 陪伴 · 安全守护 · 健康照护 · 回忆留存</p>
+              <p className="lp-heroTags">智能陪伴 · 安全守护 · 健康照护 · 回忆留存</p>
               <div className="lp-heroActions">
                 <button type="button" className="lp-btn lp-btn--paper" onClick={() => scrollToId("entry")}>
                   开始体验
@@ -457,7 +457,7 @@ export function RoleSelectPage() {
           <aside className="lp-heroCard">
             <div className="lp-heroCardHead">
               <span className="lp-liveDot" aria-hidden="true" />
-              {heroBrief ? "AI 今日简报" : "示例简报 · 李奶奶"}
+              {heroBrief ? "今日简报" : "示例简报 · 李奶奶"}
             </div>
             <p>
               {heroBrief?.summary ??
@@ -635,7 +635,7 @@ export function RoleSelectPage() {
 
             <footer className="lp-footer">
               <span>银龄守护 · 水韵江苏</span>
-              <span>AI 陪伴 / 安全守护 / 健康照护 / 回忆留存</span>
+              <span>智能陪伴 / 安全守护 / 健康照护 / 回忆留存</span>
               <span>江苏 · 南京</span>
             </footer>
           </div>

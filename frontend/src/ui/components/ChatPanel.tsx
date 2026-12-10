@@ -221,7 +221,7 @@ function MessageBubble({
         {!isUser && message.traceId && (
           <Link to={`${isFamily ? "/family" : "/elder"}/trace/${message.traceId}`} className="yl-traceLink">
             <Icon name="sparkles" size="sm" />
-            看看 AI 是怎么判的
+            看看 它是怎么判的
           </Link>
         )}
         <div className="yl-chatMeta">
@@ -773,8 +773,8 @@ export function ChatPanel({
           <Icon name="mic" size="sm" />
           <span>
             {asrIssue === "insecure"
-              ? "当前是 HTTP 地址，浏览器会禁用麦克风。可以直接打字，或改用 https 地址。"
-              : "当前浏览器不支持语音输入，请用 Edge 或 Chrome，也可以直接打字。"}
+              ? "当前网址不是安全网址，浏览器会挡住麦克风。可以先打字，或让家人换一个带小锁的安全网址。"
+              : "当前浏览器不支持说话输入，换用谷歌浏览器或微软浏览器试试，也可以直接打字。"}
           </span>
         </div>
       ) : null}

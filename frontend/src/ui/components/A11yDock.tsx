@@ -237,7 +237,7 @@ export function A11yDock() {
       </div>
 
       {!ttsSupported ? (
-        <p className="yl-a11y__warn">当前浏览器不支持语音播报，建议使用 Chrome 或 Edge。</p>
+        <p className="yl-a11y__warn">当前浏览器不支持语音播报，建议换用谷歌浏览器或微软浏览器。</p>
       ) : ttsError ? (
         <p className="yl-a11y__warn">{ttsErrorZh(ttsError)}</p>
       ) : null}

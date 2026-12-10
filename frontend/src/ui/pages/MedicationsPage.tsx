@@ -264,7 +264,7 @@ export function MedicationsPage() {
           <label className="ys-uploadBox">
             <Icon name="camera" size="xl" />
             <strong>{file ? file.name : "选择药盒照片"}</strong>
-            <span>JPG/PNG/WebP，不超过 10MB</span>
+            <span>常见图片格式都可以，单张不超过 10 兆</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"

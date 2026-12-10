@@ -178,7 +178,7 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
       setSystolic("");
       setDiastolic("");
       setGlucose("");
-      toast.push({ kind: "ok", title: "已记录", detail: "家人端和 AI 都能看到这次记录。" });
+      toast.push({ kind: "ok", title: "已记录", detail: "家人端和小助手都能看到这次记录。" });
     } catch (err) {
       toast.push({
         kind: "danger",
@@ -237,7 +237,7 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
         toast.push({
           kind: "ok",
           title: `已发送给${relationLabel(member.relation)} ${member.displayName}`,
-          detail: "消息已送到 TA 的账号，TA 登录就能看到。"
+          detail: "消息已送到对方的账号，对方登录就能看到。"
         });
       } else {
         toast.push({ kind: "danger", title: "发送失败", detail: "请稍后再试一次。" });
@@ -501,7 +501,7 @@ export function ElderHomeFeatures({ brief }: { brief?: AgentBrief | null }) {
               <h2>给家人发消息</h2>
             </div>
             <p className="ys-contactHint">
-              网页不能直接打电话，这里把消息送到家人的账号，TA 登录就能看到。
+              网页不能直接打电话，这里把消息送到家人的账号，对方登录就能看到。
             </p>
 
             <h3 className="ys-contactSub">想对家人说的话</h3>

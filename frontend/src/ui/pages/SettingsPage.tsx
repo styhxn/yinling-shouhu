@@ -224,7 +224,7 @@ export function SettingsPage() {
         </Row>
         {!a11y.ttsSupported ? (
           <p className="muted" style={{ marginTop: 10 }}>
-            当前浏览器不支持语音播报，建议使用 Chrome 或 Edge。语音输入还需要 HTTPS 或 localhost。
+            当前浏览器不支持语音播报，建议换用谷歌浏览器或微软浏览器。说话输入需要在安全网址下才能用。
           </p>
         ) : null}
       </Section>

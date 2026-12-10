@@ -30,10 +30,10 @@ const CONFIRM_STATUS_LABEL: Record<string, string> = {
 };
 
 const MODEL_LABEL: Record<string, string> = {
-  "rules+llm": "AI 结合固定规则",
+  "rules+llm": "智能判断结合固定规则",
   rules: "按固定规则",
   vision: "看图判断",
-  live: "AI 在线判断",
+  live: "在线智能判断",
   mock: "本地判断"
 };
 
@@ -293,7 +293,7 @@ export function ScamCheckPage() {
             className="input"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="粘贴可疑链接，例如 http://..."
+            placeholder="粘贴对方发来的可疑网址或短信内容"
           />
         )}
 
@@ -301,7 +301,7 @@ export function ScamCheckPage() {
           <label className="yl-uploadBox">
             <Icon name="camera" size="xl" />
             <strong>{file ? file.name : "选择聊天/短信截图"}</strong>
-            <span>支持 JPG/PNG/WebP，不超过 10MB</span>
+            <span>常见图片格式都可以，单张不超过 10 兆</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -336,7 +336,7 @@ export function ScamCheckPage() {
 
           <p className="yl-engineLine">
             {result.engine === "rules+llm"
-              ? "AI 结合固定规则一起看"
+              ? "先智能判断，再结合固定规则核对"
               : result.engine === "vision"
                 ? "先看图，再按规则核对"
                 : "按固定规则核对"}

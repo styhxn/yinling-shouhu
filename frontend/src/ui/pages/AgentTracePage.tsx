@@ -130,7 +130,7 @@ export function AgentTracePage() {
       <header className="yl-pageHeader">
         <div>
           <p className="yl-kicker">看得懂的判断</p>
-          <h1>AI 是怎么判的</h1>
+          <h1>它是怎么判的</h1>
           <p>看清楚这次判断用了哪些信息、查了什么、为什么给出这个建议。</p>
         </div>
         <Link to={backTo} className="btn">
@@ -156,7 +156,7 @@ export function AgentTracePage() {
           <span>用时</span>
           <strong>
             {trace.model === "live"
-              ? "AI 在线判断"
+              ? "在线智能判断"
               : trace.model === "mock" || trace.model === "mock-fallback"
                 ? "本地应急判断"
                 : trace.model === "rules"
@@ -217,8 +217,8 @@ export function AgentTracePage() {
           </ol>
         </section>
 
-        <aside className="yl-traceDecision" aria-label="AI 决策">
-          <span className="yl-kicker">AI 的判断</span>
+        <aside className="yl-traceDecision" aria-label="判断结果">
+          <span className="yl-kicker">它的判断</span>
           {decision ? (
             <>
               <div className={`yl-traceRisk yl-traceRisk--${decision.riskLevel}`}>
@@ -281,7 +281,7 @@ export function AgentTracePage() {
                 </div>
               )}
               <p className="yl-traceDisclaimer">
-                这里还原的是系统判断的依据，不是 AI 的原始思考过程；健康、钱财与安全方面的判断仅供参考。
+                这里还原的是系统判断的依据，不是 它的原始思考过程；健康、钱财与安全方面的判断仅供参考。
               </p>
             </>
           ) : (

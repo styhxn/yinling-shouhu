@@ -83,7 +83,7 @@ export function HelpHomePage() {
       toast.push({
         kind: "normal",
         title: "当前页面不能获取实时位置",
-        detail: "浏览器只允许 HTTPS 页面定位，先按最后一次记录通知家人。"
+        detail: "浏览器只在安全网址下才给定位，先按最后一次记录通知家人。"
       });
       void requestHelp();
       return;
@@ -152,7 +152,7 @@ export function HelpHomePage() {
           <p>系统会先获取您现在的位置；拿不到定位时，再用最后一次记录通知家人。</p>
           {!window.isSecureContext ? (
             <p className="ys-helpWarn">
-              当前页面不是 HTTPS，浏览器不会返回实时位置；会先用最后一次记录通知家人。
+              当前网址不是安全网址，浏览器不会返回实时位置；会先用最后一次记录通知家人。
             </p>
           ) : null}
           <button

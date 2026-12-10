@@ -20,6 +20,7 @@ DEPLOY_HOST="${DEPLOY_HOST:-118.31.106.211}"   # 服务器 IP / 域名
 DEPLOY_USER="${DEPLOY_USER:-root}"             # SSH 用户；非 root 时远程会用 sudo -n
 SSH_PORT="${SSH_PORT:-22}"                     # SSH 端口
 SSH_KEY="${SSH_KEY:-}"                         # 私钥路径，可留空用默认 ~/.ssh
+DEPLOY_PASSWORD="${DEPLOY_PASSWORD:-}"         # 服务器密码：仅从环境/本地 .env.release 读取，绝不写进仓库
 APP_PORT="${APP_PORT:-3200}"                   # 应用端口（与服务器已部署的保持一致）
 REMOTE_TMP="${REMOTE_TMP:-/tmp/yinling-release}" # 服务器上放上传包的临时目录
 INSTALL_DIR="${INSTALL_DIR:-/opt/yinling-shouhu}" # 服务器上应用安装目录
@@ -74,6 +75,8 @@ usage() {
   DEPLOY_USER=root           SSH 用户，默认 root；非 root 时远程自动加 sudo -n
   SSH_PORT=22                SSH 端口
   SSH_KEY=~/.ssh/id_rsa      指定私钥
+  DEPLOY_PASSWORD=***        服务器密码（配了免密就不用）。建议写在本地 .env.release，
+                             该文件已被 .gitignore 忽略；绝不要把密码提交进仓库
   APP_PORT=3200              应用端口，默认 3200
   INSTALL_DIR=/opt/yinling-shouhu  服务器应用目录
   REMOTE_TMP=/tmp/yinling-release  服务器临时目录
@@ -84,8 +87,8 @@ usage() {
   bash release.sh copy-key
   bash release.sh all
 
-  # 日常更新部署
-  bash release.sh all
+  # 日常更新部署（没有免密时用本地密码文件，不落仓库）
+  set -a; . ./.env.release; set +a; bash release.sh all -y
 
   # 只打包、只上传、只部署（分步）
   bash release.sh pack
@@ -119,10 +122,32 @@ confirm() {
 sq() { printf "'%s'" "${1//\'/\'\\\'\'}"; }
 
 # 非交互 SSH 公共参数
+# 配了 SSH_KEY 或已配免密 → BatchMode=yes（失败就报错，不会卡住等输入）；
+# 只给了 DEPLOY_PASSWORD → 走密码认证 + askpass，避免交互式卡死。
 ssh_base() {
-  local opts=(-o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes)
+  local opts=(-o StrictHostKeyChecking=accept-new -o ConnectTimeout=10)
+  if [[ -n "$DEPLOY_PASSWORD" && -z "$SSH_KEY" ]]; then
+    opts+=(-o BatchMode=no -o PubkeyAuthentication=no -o PreferredAuthentications=password)
+  else
+    opts+=(-o BatchMode=yes)
+  fi
   [[ -n "$SSH_KEY" ]] && opts+=(-i "$SSH_KEY")
   printf '%s\n' "${opts[@]}"
+}
+
+# 用临时 askpass 脚本把密码交给 ssh/scp，脚本退出即删除（不落盘到仓库）
+setup_askpass() {
+  [[ -z "$DEPLOY_PASSWORD" ]] && return 0
+  ASKPASS_FILE="$(mktemp "${TMPDIR:-/tmp}/yinling-askpass.XXXXXX")"
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" %s\n' "$(sq "$DEPLOY_PASSWORD")" >"$ASKPASS_FILE"
+  chmod 700 "$ASKPASS_FILE"
+  export SSH_ASKPASS="$ASKPASS_FILE" SSH_ASKPASS_REQUIRE=force
+  export DISPLAY="${DISPLAY:-:0}"
+}
+
+cleanup_askpass() {
+  [[ -n "${ASKPASS_FILE:-}" ]] && rm -f "$ASKPASS_FILE"
+  return 0
 }
 
 # 通过 stdin 把整段脚本交给远端 bash 执行，彻底避开 $ / 引号的转发问题。
@@ -229,6 +254,8 @@ stage="\$tmp/stage-\$(date +%s)"
 mkdir -p "\$stage"
 echo "[remote] 解压到 \$stage"
 tar -xzf "\$pkg" -C "\$stage"
+# Windows 打包的 .sh 带 CRLF，远程 bash 会报 pipefail\r: invalid option，统一先修掉
+find "\$stage" -maxdepth 3 -name '*.sh' -exec sed -i 's/\r\$//' {} + 2>/dev/null || true
 cd "\$stage"
 echo "[remote] 调用 deploy.sh（含自动备份 + 构建 + 迁移 + 重启）"
 APP_PORT="\$port" bash deploy.sh
@@ -329,6 +356,9 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
+
+trap cleanup_askpass EXIT
+setup_askpass
 
 case "$COMMAND" in
   check)    local_check ;;

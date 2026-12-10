@@ -91,7 +91,7 @@ export function ChatWelcome({
         <div>
           <p className="yl-chatWelcomeKicker">
             <Icon name="sparkles" size="sm" />
-            AI 陪伴小助手
+            智能陪伴小助手
           </p>
           <h2>
             {greeting()}，{displayName}

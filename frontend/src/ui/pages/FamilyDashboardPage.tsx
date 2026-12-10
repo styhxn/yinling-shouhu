@@ -481,9 +481,9 @@ export function FamilyDashboardPage() {
             <section className="ys-panel ys-familyBrief">
               <div className="ys-sectionTitle">
                 <Icon name="sparkles" size="sm" />
-                AI 今日简报
+                今日简报
                 <span className="ys-aiPriority ys-aiPriority--today" style={{ marginLeft: "auto" }}>
-                  {brief.engine === "rules+llm" ? "AI 整理" : "常规整理"}
+                  {brief.engine === "rules+llm" ? "智能整理" : "常规整理"}
                 </span>
               </div>
               <h2>{brief.summary}</h2>
@@ -504,7 +504,7 @@ export function FamilyDashboardPage() {
               {brief.traceId && (
                 <Link to={`/family/trace/${brief.traceId}`} className="yl-traceLink">
                   <Icon name="sparkles" size="sm" />
-                  查看 AI 决策依据
+                  查看它为什么这么判
                 </Link>
               )}
             </section>
@@ -605,7 +605,7 @@ export function FamilyDashboardPage() {
               <div className="ys-emptyBlock ys-emptyBlock--inline">
                 <Icon name="message" size="lg" />
                 <strong>还没有消息</strong>
-                <p>给长辈发条消息，TA 登录就能看到。</p>
+                <p>给长辈发条消息，对方登录就能看到。</p>
               </div>
             ) : (
               <div className="ys-messageList">
@@ -683,7 +683,7 @@ export function FamilyDashboardPage() {
                             className="yl-traceLink"
                           >
                             <Icon name="sparkles" size="sm" />
-                            查看 AI 决策依据
+                            查看它为什么这么判
                           </Link>
                         </div>
                       ) : null}
