@@ -4105,3 +4105,15 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* 今日页清单：底色再压一档，与页面底拉开层次；长文本可折行读 */
+.ys-aiItem {
+  background: rgba(94, 127, 113, 0.08);
+  border-left-color: rgba(94, 127, 113, 0.45);
+}
+
+/* 右列照片跟随滚动，避免左长右短时照片下方空一片 */
+.ys-homeHeroMedia {
+  position: sticky;
+  top: 18px;
+}

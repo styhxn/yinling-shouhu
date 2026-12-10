@@ -6,7 +6,17 @@ import type { DietCheckResult, DietPlan, HealthProfile } from "../../lib/types.j
 import { asrErrorZh, startRecognizeZhBuffered } from "../voice/asr.js";
 import { speakNow, stopSpeaking } from "../voice/tts.js";
 import { useToast } from "../state/toast.js";
+import breakfastImg from "../assets/diet/breakfast.webp";
+import lunchImg from "../assets/diet/lunch.webp";
+import dinnerImg from "../assets/diet/dinner.webp";
 import "./care.css";
+
+/** 三餐配图：与真实菜单呼应，让长辈一眼知道"长什么样" */
+const MEAL_IMAGE: Record<string, string> = {
+  早餐: breakfastImg,
+  午餐: lunchImg,
+  晚餐: dinnerImg
+};
 
 const QUICK_FOODS = ["红烧肉", "咸菜", "葡萄柚", "青菜", "甜饮料", "酒"];
 
@@ -197,6 +207,15 @@ export function DietPage() {
           <section className="ys-dietMeals">
             {plan.meals.map((meal) => (
               <article key={meal.meal} className="ys-dietMeal">
+                {MEAL_IMAGE[meal.meal] ? (
+                  <img
+                    className="ys-dietMealImage"
+                    src={MEAL_IMAGE[meal.meal]}
+                    alt={`${meal.meal}示例：${meal.dishes.join("、")}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : null}
                 <div className="ys-dietMealHead">
                   <span>{meal.meal}</span>
                   <small>{meal.dishes.length} 样</small>
