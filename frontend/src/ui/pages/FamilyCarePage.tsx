@@ -357,7 +357,7 @@ export function FamilyCarePage() {
             <p className="ys-kicker">用药计划</p>
             <h2>
               今天 {due} 次
-              <small>已记录 {taken} 次{adherence === null ? "" : ` · 依从率 ${adherence}%`}</small>
+              <small>已记录 {taken} 次{adherence === null ? "" : ` · 按时吃药 ${adherence}%`}</small>
             </h2>
           </div>
           <button

@@ -2738,6 +2738,30 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 原始参数折叠：默认收起，想看技术细节再展开 */
+.yl-traceArgsWrap {
+  margin-top: 6px;
+}
+
+.yl-traceArgsWrap > summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ys-muted, #6b7772);
+  list-style: none;
+}
+
+.yl-traceArgsWrap > summary::-webkit-details-marker {
+  display: none;
+}
+
+.yl-traceArgsWrap > summary::before {
+  content: "▸ ";
+}
+
+.yl-traceArgsWrap[open] > summary::before {
+  content: "▾ ";
+}
+
 .yl-traceDecision {
   position: sticky;
   top: 18px;

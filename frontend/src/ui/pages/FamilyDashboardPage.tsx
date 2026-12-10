@@ -483,7 +483,7 @@ export function FamilyDashboardPage() {
                 <Icon name="sparkles" size="sm" />
                 AI 今日简报
                 <span className="ys-aiPriority ys-aiPriority--today" style={{ marginLeft: "auto" }}>
-                  {brief.engine === "rules+llm" ? "模型整理" : "规则整理"}
+                  {brief.engine === "rules+llm" ? "AI 整理" : "常规整理"}
                 </span>
               </div>
               <h2>{brief.summary}</h2>
@@ -675,7 +675,7 @@ export function FamilyDashboardPage() {
                       {alert.payload.assessment ? (
                         <div className="ys-alertAssessment">
                           <span className="ys-aiPriority ys-aiPriority--today">
-                            守护智能体 · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已研判"}
+                            守护助手 · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已核对"}
                           </span>
                           <p>{alert.payload.assessment.summary}</p>
                           <Link
@@ -716,7 +716,7 @@ export function FamilyDashboardPage() {
               <>
                 <div className={`ys-reportMeter ys-reportMeter--${reportTone}`}>
                   <div className="ys-reportMeterHead">
-                    <span>本周用药依从率</span>
+                    <span>本周按时吃药</span>
                     <strong>
                       {typeof reportAdherence === "number" ? `${reportAdherence}%` : "暂无记录"}
                     </strong>

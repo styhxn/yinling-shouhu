@@ -6,9 +6,9 @@ import type { AgentTrace, AgentTraceStep } from "../../lib/types.js";
 import { useAuth } from "../state/auth.js";
 
 const AGENT_LABEL: Record<string, string> = {
-  companion: "陪伴智能体",
-  guardian: "守护智能体",
-  family: "家人智能体"
+  companion: "陪伴助手",
+  guardian: "守护助手",
+  family: "家人助手"
 };
 
 const TRIGGER_LABEL: Record<string, string> = {
@@ -20,11 +20,11 @@ const TRIGGER_LABEL: Record<string, string> = {
 };
 
 const STEP_LABEL: Record<AgentTraceStep["type"], string> = {
-  plan: "计划",
-  tool_call: "工具调用",
-  tool_result: "工具结果",
-  decision: "决策",
-  error: "错误"
+  plan: "打算怎么做",
+  tool_call: "去查",
+  tool_result: "查到",
+  decision: "给出判断",
+  error: "没成功"
 };
 
 const RISK_LABEL: Record<string, string> = {
@@ -121,7 +121,7 @@ export function AgentTracePage() {
   }
 
   if (!trace) {
-    return <div className="yl-loading">正在展开 AI 的决策轨迹…</div>;
+    return <div className="yl-loading">正在整理这次判断…</div>;
   }
 
   const decision = trace.decision;
@@ -129,9 +129,9 @@ export function AgentTracePage() {
     <div className="yl-page yl-tracePage">
       <header className="yl-pageHeader">
         <div>
-          <p className="yl-kicker">可解释 AI</p>
-          <h1>AI 决策轨迹</h1>
-          <p>看清楚这次判断用了哪些数据、调了什么工具、为什么给出这个建议。</p>
+          <p className="yl-kicker">看得懂的判断</p>
+          <h1>AI 是怎么判的</h1>
+          <p>看清楚这次判断用了哪些信息、查了什么、为什么给出这个建议。</p>
         </div>
         <Link to={backTo} className="btn">
           <Icon name="chevronLeft" size="sm" />
@@ -141,8 +141,8 @@ export function AgentTracePage() {
 
       <section className="yl-traceMeta" aria-label="任务信息">
         <div>
-          <span>智能体</span>
-          <strong>{AGENT_LABEL[trace.agent] ?? "智能陪伴"}</strong>
+          <span>谁在判断</span>
+          <strong>{AGENT_LABEL[trace.agent] ?? "陪伴助手"}</strong>
         </div>
         <div>
           <span>触发</span>
@@ -153,15 +153,15 @@ export function AgentTracePage() {
           <strong>{trace.status === "ok" ? "已完成" : trace.status === "needs_confirmation" ? "待确认" : "失败"}</strong>
         </div>
         <div>
-          <span>模型 / 耗时</span>
+          <span>用时</span>
           <strong>
             {trace.model === "live"
-              ? "真实模型"
+              ? "AI 在线判断"
               : trace.model === "mock" || trace.model === "mock-fallback"
-                ? "本地兜底"
+                ? "本地应急判断"
                 : trace.model === "rules"
-                  ? "规则生成"
-                  : "智能分析"}{" "}
+                  ? "按固定规则判断"
+                  : "系统判断"}{" "}
             · {trace.latencyMs}ms
           </strong>
         </div>
@@ -204,9 +204,12 @@ export function AgentTracePage() {
                   {step.detail && <p>{step.detail}</p>}
                   {Boolean(step.args) &&
                     Object.keys(step.args as Record<string, unknown>).length > 0 && (
-                    <code className="yl-traceArgs">
-                      {JSON.stringify(step.args).slice(0, 300)}
-                    </code>
+                    <details className="yl-traceArgsWrap">
+                      <summary>查看这次查的是什么</summary>
+                      <code className="yl-traceArgs">
+                        {JSON.stringify(step.args).slice(0, 300)}
+                      </code>
+                    </details>
                   )}
                 </div>
               </li>
@@ -219,7 +222,7 @@ export function AgentTracePage() {
           {decision ? (
             <>
               <div className={`yl-traceRisk yl-traceRisk--${decision.riskLevel}`}>
-                {RISK_LABEL[decision.riskLevel]} · 置信度 {Math.round(decision.confidence * 100)}%
+                {RISK_LABEL[decision.riskLevel]} · 把握 {Math.round(decision.confidence * 100)}%
               </div>
               <h2>{decision.summary}</h2>
               <p className="yl-traceExplain">{decision.explanation}</p>
@@ -278,11 +281,11 @@ export function AgentTracePage() {
                 </div>
               )}
               <p className="yl-traceDisclaimer">
-                轨迹展示的是系统生成的结构化依据，不是模型的原始思维过程；医疗、金融与安全判断仅供参考。
+                这里还原的是系统判断的依据，不是 AI 的原始思考过程；健康、钱财与安全方面的判断仅供参考。
               </p>
             </>
           ) : (
-            <p>这次任务没有生成结构化决策。</p>
+            <p>这次没有给出明确判断。</p>
           )}
         </aside>
       </div>

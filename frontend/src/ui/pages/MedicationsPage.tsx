@@ -161,7 +161,7 @@ export function MedicationsPage() {
               <small>已记录 {taken} 次</small>
             </div>
             <div>
-              <span className="ys-kicker">依从率</span>
+              <span className="ys-kicker">按时吃药</span>
               <strong>{adherence === null ? "暂无" : `${adherence}%`}</strong>
               <small>{adherence === null ? "从今天开始记录" : "按今日记录计算"}</small>
             </div>
@@ -289,7 +289,7 @@ export function MedicationsPage() {
                 {[scan.genericName, scan.spec, scan.dosage].filter(Boolean).join(" · ") || "请核对药盒信息"}
               </p>
             </div>
-            <span className="ys-confidence">置信度 {Math.round(scan.confidence * 100)}%</span>
+            <span className="ys-confidence">把握 {Math.round(scan.confidence * 100)}%</span>
           </div>
           {scan.warnings.length > 0 && (
             <div className="ys-scanWarnings">

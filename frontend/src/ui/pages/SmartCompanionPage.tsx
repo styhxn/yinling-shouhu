@@ -150,7 +150,7 @@ export function SmartCompanionPage() {
             <span className="sc-seal" aria-hidden="true">伴</span>
             <p className="sc-lede">
               这不是一段录好的动画。您说一句，它想一下，再回一句——
-              字句由银龄守护的大模型现想现答，嘴型跟着话走。
+              每句话都是当场想出来的，嘴型跟着话走。
             </p>
 
             <div className="sc-modes" role="group" aria-label="选择陪伴形态">

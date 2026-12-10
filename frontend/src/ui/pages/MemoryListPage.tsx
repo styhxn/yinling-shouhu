@@ -78,11 +78,11 @@ export function MemoryListPage() {
       </section>
 
       {profile?.summary && !profile.summary.startsWith("还没有") && (
-        <section className="yl-memoryProfile" aria-label="AI 记忆画像">
+        <section className="yl-memoryProfile" aria-label="AI 记得的事">
           <div className="yl-memoryProfileHead">
             <span className="ys-aiBadge">
               <Icon name="sparkles" size="sm" />
-              AI 记得您 · {profile.engine === "rules+llm" ? "模型整理" : "规则整理"}
+              AI 记得您 · {profile.engine === "rules+llm" ? "AI 整理" : "常规整理"}
             </span>
           </div>
           <p>{profile.summary}</p>

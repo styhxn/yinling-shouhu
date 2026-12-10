@@ -94,7 +94,7 @@ export function ElderHomePage() {
             {briefLoading && !brief
               ? "AI 正在整理今天的安排"
               : brief
-                ? `AI 今日简报 · ${brief.engine === "rules+llm" ? "模型整理" : "规则整理"}`
+                ? `今日简报 · ${brief.engine === "rules+llm" ? "AI 整理" : "常规整理"}`
                 : "AI 今日简报"}
           </span>
           {brief ? (
@@ -126,7 +126,7 @@ export function ElderHomePage() {
                 </Link>
                 {brief.traceId && (
                   <Link to={`/elder/trace/${brief.traceId}`} className="ys-textLink">
-                    查看 AI 决策轨迹
+                    看看 AI 是怎么判的
                     <Icon name="arrowRight" size="sm" />
                   </Link>
                 )}
@@ -176,7 +176,7 @@ export function ElderHomePage() {
         <div className="ys-todayItem">
           <span>用药</span>
           <strong>{logged === 0 ? "待记录" : `${taken}/${due} 次`}</strong>
-          <small>{logged === 0 ? "今天还没有打卡" : `依从率 ${adherence}`}</small>
+          <small>{logged === 0 ? "今天还没有打卡" : `按时吃药 ${adherence}`}</small>
         </div>
         <div className="ys-todayItem">
           <span>位置</span>

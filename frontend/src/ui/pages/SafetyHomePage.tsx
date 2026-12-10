@@ -632,7 +632,7 @@ export function SafetyHomePage() {
                       {alert.payload.assessment ? (
                         <div className="ys-alertAssessment">
                           <span className={`ys-aiPriority ys-aiPriority--${alert.payload.assessment.riskLevel === "high" ? "now" : "today"}`}>
-                            守护智能体 · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已研判"}
+                            守护助手 · {alert.payload.assessment.riskLevel === "high" ? "高风险" : "已核对"}
                           </span>
                           <p>{alert.payload.assessment.summary}</p>
                           <Link
@@ -644,7 +644,7 @@ export function SafetyHomePage() {
                           </Link>
                         </div>
                       ) : (
-                        <small className="ys-alertPending">守护智能体正在研判这条提醒…</small>
+                        <small className="ys-alertPending">守护助手正在研判这条提醒…</small>
                       )}
                     </div>
                     <button

@@ -145,11 +145,11 @@ export function RoleplayPage() {
           <>
             <section className="ys-scenarioGrid">
               <article className="ys-scenarioCard ys-scenarioCardCustom">
-                <span className="ys-kicker">AI 定制</span>
-                <h3>按我的弱项现编一个</h3>
-                <p>根据最近几次演练的六维成绩，针对最弱那一项生成新剧本，练完还能对比。</p>
+                <span className="ys-kicker">为您现编</span>
+                <h3>按最弱的那一项新编一个</h3>
+                <p>看上次演练里哪一项得分最低，就换一个新剧本专门练那一项，练完还能对比。</p>
                 <button type="button" className="btn btnPrimary" disabled={busy} onClick={() => void start("generated")}>
-                  {busy ? "正在生成…" : "生成并开始"}
+                  {busy ? "正在编…" : "编好就开始"}
                 </button>
               </article>
               {scenarios.map((item) => (
@@ -259,7 +259,7 @@ export function RoleplayPage() {
             <div className="ys-simNote">
               <Icon name="shieldCheck" size="sm" />
               <span>
-                {forged.source === "model" ? "AI 定制剧本：" : "规则调度剧本："}
+                {forged.source === "model" ? "这次是专门为您编的：" : "这次用的是现成剧本："}
                 {forged.rationale}
               </span>
             </div>

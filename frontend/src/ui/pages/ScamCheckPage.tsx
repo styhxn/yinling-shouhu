@@ -30,11 +30,11 @@ const CONFIRM_STATUS_LABEL: Record<string, string> = {
 };
 
 const MODEL_LABEL: Record<string, string> = {
-  "rules+llm": "规则与智能分析",
-  rules: "规则分析",
-  vision: "图片识别",
-  live: "智能分析",
-  mock: "本地分析"
+  "rules+llm": "AI 结合固定规则",
+  rules: "按固定规则",
+  vision: "看图判断",
+  live: "AI 在线判断",
+  mock: "本地判断"
 };
 
 const TYPE_LABEL: Record<string, string> = {
@@ -331,15 +331,15 @@ export function ScamCheckPage() {
               <span className="yl-riskBadge">{RISK_LABEL[result.riskLevel] ?? "风险待定"}</span>
               <span className="yl-riskType">{TYPE_LABEL[result.scamType] ?? "其他类型"}</span>
             </div>
-            <span className="yl-confidence">置信度 {Math.round(result.confidence * 100)}%</span>
+            <span className="yl-confidence">把握 {Math.round(result.confidence * 100)}%</span>
           </div>
 
           <p className="yl-engineLine">
             {result.engine === "rules+llm"
-              ? "规则 + AI 联合分析"
+              ? "AI 结合固定规则一起看"
               : result.engine === "vision"
-                ? "图片识别 + 规则分析"
-                : "规则引擎分析"}
+                ? "先看图，再按规则核对"
+                : "按固定规则核对"}
             {result.model ? ` · ${MODEL_LABEL[result.model] ?? "智能分析"}` : ""}
           </p>
 

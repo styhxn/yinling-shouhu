@@ -16,18 +16,18 @@ import "./assistant.css";
 
 const TOOL_LABELS: Record<string, string> = {
   get_weather: "查询天气",
-  get_health_records: "读取健康档案",
-  get_family_messages: "查看家人留言",
-  get_medications: "查看用药",
-  get_medication_safety: "检查用药忌口",
-  get_diet_plan: "生成今日食谱",
+  get_health_records: "看看健康档案",
+  get_family_messages: "看看家人留言",
+  get_medications: "看看该吃什么药",
+  get_medication_safety: "核对药和吃的东西冲不冲突",
+  get_diet_plan: "想今天的食谱",
   check_food: "判断能不能吃",
   help_me_get_home: "通知家人并指路",
-  search_memories: "检索长辈口述",
-  get_memory_profile: "读取记忆画像",
-  check_scam: "反诈鉴定",
-  start_cooling_off: "启动转账冷静期",
-  get_location: "查询位置"
+  search_memories: "回想以前说过的话",
+  get_memory_profile: "想起平时常说的事",
+  check_scam: "辨别是不是骗局",
+  start_cooling_off: "先缓一缓再转账",
+  get_location: "看看现在在哪"
 };
 
 const QUICK_PROMPTS = [
@@ -47,7 +47,7 @@ function nowLabel() {
 }
 
 function toolLabel(name: string) {
-  return TOOL_LABELS[name] ?? "工具调用";
+  return TOOL_LABELS[name] ?? "正在查";
 }
 
 function renderInline(text: string): React.ReactNode[] {
@@ -221,7 +221,7 @@ function MessageBubble({
         {!isUser && message.traceId && (
           <Link to={`${isFamily ? "/family" : "/elder"}/trace/${message.traceId}`} className="yl-traceLink">
             <Icon name="sparkles" size="sm" />
-            查看 AI 决策轨迹
+            看看 AI 是怎么判的
           </Link>
         )}
         <div className="yl-chatMeta">
