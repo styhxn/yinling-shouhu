@@ -112,17 +112,21 @@ export async function analyzeScamHybrid(input: {
   inputType: "text" | "url" | "image";
   text?: string | null;
   url?: string | null;
+  /** 图片经视觉识别后的可读文字；image 类型上传入后可继续走规则+模型链路。 */
+  imageText?: string | null;
   modelRouter: ModelRouter;
   knowledge?: AntiFraudHit[];
 }): Promise<HybridScamResult> {
   const knowledge = input.knowledge ?? [];
+  const imageText = (input.imageText ?? "").trim();
   const base = analyzeScam({
     inputType: input.inputType,
     ...(input.text ? { text: input.text } : {}),
-    ...(input.url ? { url: input.url } : {})
+    ...(input.url ? { url: input.url } : {}),
+    ...(imageText ? { text: imageText } : {})
   });
 
-  if (input.inputType === "image") {
+  if (input.inputType === "image" && !imageText) {
     return {
       ...base,
       engine: "rules",
@@ -133,7 +137,7 @@ export async function analyzeScamHybrid(input: {
 
   const text = (input.text ?? "").trim();
   const url = (input.url ?? "").trim();
-  const sourceText = [text, url].filter(Boolean).join("\n");
+  const sourceText = [text, url, imageText].filter(Boolean).join("\n");
 
   try {
     const ai: AIScam = await input.modelRouter.chatJSON({
@@ -148,7 +152,7 @@ export async function analyzeScamHybrid(input: {
           role: "user",
           content: JSON.stringify({
             inputType: input.inputType,
-            text,
+            text: [text, imageText].filter(Boolean).join("\n"),
             url,
             knowledge: knowledge.map((hit) => ({
               title: hit.title,

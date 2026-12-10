@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer } from "./server.js";
 import { cookieFrom, parseSse, testConfig } from "./testUtils.js";
@@ -142,6 +144,101 @@ describe("agent", () => {
     });
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain('"endpoint":true');
+  });
+
+  it("accepts an image attachment without a text message and cites it in the trace", async () => {
+    const me = (await server.inject({
+      method: "GET",
+      url: "/api/me",
+      headers: { cookie }
+    })).json() as any;
+    const filename = `up_test_${Date.now()}.webp`;
+    await fs.mkdir(server.config.uploadsDir, { recursive: true });
+    await fs.writeFile(path.join(server.config.uploadsDir, filename), Buffer.from("test-image"));
+    const upload = await server.db.uploads.create({
+      id: `up_test_${Date.now()}`,
+      ownerUserId: me.user.id,
+      elderId: me.user.elderId,
+      kind: "scam",
+      path: filename,
+      mime: "image/webp",
+      size: 10,
+      width: 10,
+      height: 10,
+      sha256: "test"
+    });
+
+    const res = await server.inject({
+      method: "POST",
+      url: "/api/agent/chat",
+      headers: { cookie, accept: "text/event-stream" },
+      payload: { attachments: [{ kind: "image", id: upload.id }] }
+    });
+
+    expect(res.statusCode).toBe(200);
+    // mock 视觉描述是「安全账户」诈骗截图，应触发高风险确认而非空消息错误。
+    expect(res.body).not.toContain("empty_message");
+    expect(res.body).toContain("event: confirmation_required");
+
+    // 不属于当前用户的图片会被忽略，不会被读取或注入上下文。
+    const foreign = await server.db.uploads.create({
+      id: `up_foreign_${Date.now()}`,
+      ownerUserId: "u_other",
+      elderId: null,
+      kind: "scam",
+      path: filename,
+      mime: "image/webp",
+      size: 10,
+      width: 10,
+      height: 10,
+      sha256: "test"
+    });
+    const denied = await server.inject({
+      method: "POST",
+      url: "/api/agent/chat",
+      headers: { cookie, accept: "text/event-stream" },
+      payload: { attachments: [{ kind: "image", id: foreign.id }] }
+    });
+    expect(denied.body).toContain("empty_message");
+    expect(denied.body).not.toContain("识别了 1 张图片");
+  });
+
+  it("check_scam tool analyzes an image via vision instead of falling back to rules only", async () => {
+    const me = (await server.inject({
+      method: "GET",
+      url: "/api/me",
+      headers: { cookie }
+    })).json() as any;
+    const filename = `up_tool_${Date.now()}.webp`;
+    await fs.mkdir(server.config.uploadsDir, { recursive: true });
+    await fs.writeFile(path.join(server.config.uploadsDir, filename), Buffer.from("image"));
+    const upload = await server.db.uploads.create({
+      id: `up_tool_${Date.now()}`,
+      ownerUserId: me.user.id,
+      elderId: me.user.elderId,
+      kind: "scam",
+      path: filename,
+      mime: "image/webp",
+      size: 5,
+      width: 10,
+      height: 10,
+      sha256: "x"
+    });
+
+    const result = await server.toolRegistry.execute(
+      "check_scam",
+      { inputType: "image", imageId: upload.id },
+      {
+        user: { userId: me.user.id, role: "elder", elderId: me.user.elderId } as any,
+        sessionId: "s_test",
+        requestId: "r_test",
+        ...(me.user.elderId ? { elderId: me.user.elderId } : {})
+      }
+    );
+    const data = result.data as { extractedText?: string; imageNote?: string; engine?: string };
+    expect(data.extractedText).toContain("安全账户");
+    expect(data.imageNote).toContain("图片识别文字");
+    expect(result.summary).toContain("图片识别文字");
   });
 
   it("lists only tools available to the role", async () => {

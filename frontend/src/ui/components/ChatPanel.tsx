@@ -2,6 +2,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { Icon } from "./Icon.js";
+import { api } from "../../lib/api.js";
 import { streamAgent } from "../../lib/sse.js";
 import { asrErrorZh, asrSupportIssue, AsrError, startRecognizeZhBuffered, type AsrStatus } from "../voice/asr.js";
 import { speakNow, stopSpeaking } from "../voice/tts.js";
@@ -150,11 +151,18 @@ function MessageBubble({
             ))}
           </div>
         )}
+        {message.imageUrls?.length ? (
+          <div className="yl-chatImages">
+            {message.imageUrls.map((url, index) => (
+              <img key={`${url}_${index}`} src={url} alt="发出的图片" className="yl-chatImage" />
+            ))}
+          </div>
+        ) : null}
         {message.content ? (
           <div className={`yl-bubble ${message.error ? "yl-bubble--error" : ""}`}>
             <FormattedText content={message.content} />
           </div>
-        ) : message.toolEvents.length === 0 ? (
+        ) : message.toolEvents.length === 0 && !message.imageUrls?.length ? (
           <div className="yl-bubble yl-bubble--typing">
             <span className="yl-dot" />
             <span className="yl-dot" />
@@ -349,6 +357,9 @@ export function ChatPanel({
   const [error, setError] = React.useState<string | null>(null);
   const [asrStatus, setAsrStatus] = React.useState<AsrStatus | null>(null);
   const [voiceReview, setVoiceReview] = React.useState(false);
+  const [pendingImages, setPendingImages] = React.useState<File[]>([]);
+  const [uploading, setUploading] = React.useState(false);
+  const fileRef = React.useRef<HTMLInputElement | null>(null);
   const asrIssue = React.useMemo(() => asrSupportIssue(), []);
 
   const abortRef = React.useRef<AbortController | null>(null);
@@ -521,22 +532,55 @@ export function ChatPanel({
     speakNow(speechText(content));
   }
 
-  async function send(text: string) {
+  async function send(text: string, images?: File[]) {
     const q = text.trim();
-    if (!q || status === "streaming" || status === "waiting") return;
+    const files = images ?? pendingImages;
+    if ((!q && !files.length) || status === "streaming" || status === "waiting" || uploading) return;
     stopVoice();
     stopSpeaking();
     stickToBottomRef.current = true;
     lastAssistantTextRef.current = "";
     setInput("");
     setVoiceReview(false);
+
+    let attachments: { kind: "image"; id: string }[] = [];
+    let imageUrls: string[] = [];
+    if (files.length) {
+      setUploading(true);
+      try {
+        const uploaded = await Promise.all(
+          files.slice(0, 4).map((file) => api.uploads.image(file, "scam"))
+        );
+        attachments = uploaded.map((item) => ({ kind: "image" as const, id: item.upload.id }));
+        imageUrls = uploaded.map((item) => item.upload.url);
+      } catch (err) {
+        setError(err instanceof Error ? `图片上传失败：${err.message}` : "图片上传失败，请重试");
+        setUploading(false);
+        return;
+      }
+      setUploading(false);
+      setPendingImages([]);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+
+    const shownContent = [q, files.length ? `（发来 ${files.length} 张图片）` : ""]
+      .filter(Boolean)
+      .join("\n");
     setMessages((prev) => [
       ...prev,
-      { id: uid(), role: "user", content: q, toolEvents: [], time: nowLabel() },
+      {
+        id: uid(),
+        role: "user",
+        content: shownContent,
+        toolEvents: [],
+        ...(imageUrls.length ? { imageUrls } : {}),
+        time: nowLabel()
+      },
       { id: uid(), role: "assistant", content: "", toolEvents: [], time: nowLabel() }
     ]);
     await run({
       message: q,
+      ...(attachments.length ? { attachments } : {}),
       ...(sessionRef.current ? { sessionId: sessionRef.current } : {})
     });
   }
@@ -743,7 +787,38 @@ export function ChatPanel({
         </div>
       ) : null}
 
+      {pendingImages.length ? (
+        <div className="yl-pendingImages">
+          <span>有 {pendingImages.length} 张图片等着发</span>
+          <button type="button" className="yl-linkBtn" onClick={() => {
+            setPendingImages([]);
+            if (fileRef.current) fileRef.current.value = "";
+          }}>去掉</button>
+        </div>
+      ) : null}
+
       <div className="yl-composer">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          className="yl-fileInput"
+          onChange={(e) => {
+            const files = Array.from(e.target.files ?? []).slice(0, 4);
+            if (files.length) setPendingImages(files);
+          }}
+        />
+        <button
+          type="button"
+          className="btn"
+          disabled={status === "streaming" || status === "waiting" || uploading}
+          onClick={() => fileRef.current?.click()}
+          title="发图片给小助手看看"
+        >
+          <Icon name="image" size="sm" />
+          图片
+        </button>
         <button
           type="button"
           className={`btn ${listening ? "btnDanger" : ""}`}
@@ -761,7 +836,7 @@ export function ChatPanel({
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              void send(input);
+              if (input.trim() || pendingImages.length) void send(input);
             }
           }}
           disabled={status === "streaming" || status === "waiting"}
@@ -776,7 +851,7 @@ export function ChatPanel({
             type="button"
             className="btn btnPrimary"
             onClick={() => void send(input)}
-            disabled={!input.trim() || busy}
+            disabled={(!input.trim() && !pendingImages.length) || busy || uploading}
           >
             <Icon name="send" size="sm" />
             发送

@@ -16,9 +16,13 @@ const AgentChatSchema = z
     confirmationId: z.string().min(1).max(80).optional(),
     confirmationDecision: z.enum(["approve", "cancel"]).optional()
   })
-  .refine((value) => Boolean(value.confirmationId) || Boolean(value.message?.trim()), {
-    message: "message_required"
-  });
+  .refine(
+    (value) =>
+      Boolean(value.confirmationId) ||
+      Boolean(value.message?.trim()) ||
+      Boolean(value.attachments?.length),
+    { message: "message_required" }
+  );
 
 const SessionParamsSchema = z.object({ id: z.string().min(1).max(80) });
 const TraceParamsSchema = z.object({ id: z.string().min(1).max(80) });
@@ -124,7 +128,8 @@ export const agentRoutes: FastifyPluginAsync = async (server) => {
         ...(parsed.data.confirmationId ? { confirmationId: parsed.data.confirmationId } : {}),
         ...(parsed.data.confirmationDecision
           ? { confirmationDecision: parsed.data.confirmationDecision }
-          : {})
+          : {}),
+        ...(parsed.data.attachments ? { attachments: parsed.data.attachments } : {})
       });
 
       for await (const event of events) {

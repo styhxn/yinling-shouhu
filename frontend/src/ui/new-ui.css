@@ -888,6 +888,41 @@ a.yl-citationChip:hover {
   flex: 1;
 }
 
+.yl-fileInput {
+  display: none;
+}
+
+.yl-chatImages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.yl-chatImage {
+  width: 132px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #d8e2ec;
+}
+
+.yl-pendingImages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #eef6ff;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+}
+
+.yl-pendingImages .yl-linkBtn {
+  margin-left: auto;
+}
+
 .yl-errorBar {
   display: flex;
   align-items: center;

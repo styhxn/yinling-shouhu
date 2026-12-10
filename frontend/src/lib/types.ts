@@ -197,6 +197,8 @@ export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   toolEvents: ToolEvent[];
+  /** 用户随消息发出的图片（已上传，带鉴权地址）。 */
+  imageUrls?: string[];
   citations?: Citation[];
   riskLevel?: "low" | "medium" | "high";
   traceId?: string;

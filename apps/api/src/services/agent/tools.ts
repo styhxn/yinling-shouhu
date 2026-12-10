@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { z } from "zod";
 import type { AppConfig } from "../../config.js";
 import type { AppDb, Role } from "../../store/db.js";
@@ -7,8 +9,9 @@ import type { LocationService } from "../location/location.js";
 import type { AntiFraudService } from "../safety/antiFraud.js";
 import type { CoolingOffService } from "../safety/coolingOff.js";
 import { analyzeScamHybrid } from "../safety/scamAI.js";
+import { analyzeScamImage } from "../safety/scamImage.js";
 import type { createStore } from "../store.js";
-import type { WeatherService } from "../weather.js";
+import { weatherSourceLabel, type WeatherService } from "../weather.js";
 import type { ModelRouter, ToolSchema } from "../llm/types.js";
 import type { DietService } from "../diet/diet.js";
 import { dietPlanSummary, foodSafetySummary } from "../diet/rules.js";
@@ -109,7 +112,7 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
         const weather = await deps.weather.getToday(String(args.location));
         const temp = typeof weather.tempC === "number" ? `${weather.tempC}℃` : "温度未知";
         return {
-          summary: `${weather.city}：${weather.summary}，${temp}（来源：${weather.source === "amap" ? "高德" : "演示数据"}）`,
+          summary: `${weather.city}：${weather.summary}，${temp}（来源：${weatherSourceLabel(weather.source)}）`,
           data: weather
         };
       }
@@ -500,14 +503,16 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
       parameters: z.object({
         inputType: z.enum(["text", "url", "image"]),
         text: z.string().max(4000).optional(),
-        url: z.string().max(500).optional()
+        url: z.string().max(500).optional(),
+        imageId: z.string().min(1).max(80).optional()
       }),
       jsonSchema: {
         type: "object",
         properties: {
           inputType: { type: "string", enum: ["text", "url", "image"] },
           text: { type: "string", description: "可疑文字/短信内容" },
-          url: { type: "string", description: "可疑链接" }
+          url: { type: "string", description: "可疑链接" },
+          imageId: { type: "string", description: "图片附件 id（inputType=image 时必填，先通过上传接口获得）" }
         },
         required: ["inputType"]
       },
@@ -515,19 +520,54 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
       roles: ["elder", "family", "institution", "admin"],
       requiresConfirmation: false,
       async handler(args, ctx) {
+        let imageText = "";
+        let imageNote = "";
+        let extractedText: string | undefined;
+        if (args.inputType === "image") {
+          if (!args.imageId) throw new Error("image_required");
+          const upload = await deps.db.uploads.getById(String(args.imageId));
+          if (!upload) throw new Error("image_not_found");
+          const allowed =
+            upload.ownerUserId === ctx.user.userId ||
+            (ctx.elderId && upload.elderId === ctx.elderId) ||
+            ctx.user.role === "admin";
+          if (!allowed) throw new Error("image_forbidden");
+          let buffer: Buffer;
+          try {
+            buffer = await fs.readFile(path.join(deps.config.uploadsDir, upload.path));
+          } catch {
+            throw new Error("image_not_found");
+          }
+          const vision = await analyzeScamImage({
+            buffer,
+            mime: upload.mime,
+            modelRouter: deps.modelRouter
+          });
+          imageText = vision.extractedText ?? "";
+          extractedText = vision.extractedText ?? "";
+          imageNote = vision.extractedText
+            ? `图片识别文字：${vision.extractedText}`
+            : "图片没有识别出可读文字，请让家人一起看或重拍清晰截图。";
+        }
+
         const query =
           args.inputType === "url"
             ? String(args.url ?? "")
-            : String(args.text ?? "");
+            : imageText || String(args.text ?? "");
         const hits = query ? await deps.antiFraud.search(query, 2) : [];
         const result = await analyzeScamHybrid({
           inputType: args.inputType,
           ...(typeof args.text === "string" ? { text: args.text } : {}),
           ...(typeof args.url === "string" ? { url: args.url } : {}),
+          ...(imageText ? { imageText } : {}),
           modelRouter: deps.modelRouter,
           knowledge: hits
         });
-        const enriched = { ...result };
+        const enriched = {
+          ...result,
+          ...(imageNote ? { imageNote } : {}),
+          ...(extractedText ? { extractedText } : {})
+        } as typeof result & { imageNote?: string; extractedText?: string };
 
         await deps.db.scamChecks.insert({
           elderId: ctx.elderId ?? ctx.user.userId,
@@ -550,6 +590,7 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
         return {
           summary:
             `风险等级：${enriched.riskLevel}；类型：${enriched.scamType}；置信度：${enriched.confidence}\n` +
+            (enriched.imageNote ? `${enriched.imageNote}\n` : "") +
             (enriched.explanation ? `判断：${enriched.explanation}\n` : "") +
             (flags ? `可疑点：\n${flags}\n` : "") +
             `建议：${enriched.actions.join("；")}` +

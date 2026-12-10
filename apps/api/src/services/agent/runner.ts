@@ -13,6 +13,7 @@ import { ModelError } from "../llm/types.js";
 import type { MemoryProfileService } from "../memory/profile.js";
 import type { createStore } from "../store.js";
 import { AGENT_SYSTEM_PROMPT } from "./prompts.js";
+import { prepareAttachments, type ChatAttachment } from "./attachments.js";
 import type { ToolContext, ToolRegistry, ToolResult } from "./tools.js";
 
 export type AgentEvent =
@@ -57,6 +58,7 @@ export type AgentRunInput = {
   sessionId?: string;
   confirmationId?: string;
   confirmationDecision?: "approve" | "cancel";
+  attachments?: ChatAttachment[];
   signal?: AbortSignal;
 };
 
@@ -771,7 +773,31 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
       return;
     }
 
-    if (!input.message.trim()) {
+    // 图片附件先转成对话可用的文字上下文；只有图片、没有文字时也能发起对话。
+    const prepared = input.attachments?.length
+      ? await prepareAttachments({
+          attachments: input.attachments,
+          userId: input.user.userId,
+          ...(elderId ? { elderId } : {}),
+          config: deps.config,
+          db: deps.db,
+          modelRouter: deps.modelRouter
+        })
+      : [];
+    if (prepared.length) {
+      pushStep(recorder, {
+        type: "tool_result",
+        label: `识别了 ${prepared.length} 张图片`,
+        detail: prepared.map((item) => item.summary).join("；"),
+        ok: true
+      });
+      mergeCitations(
+        recorder.citations,
+        prepared.map((item) => item.citation)
+      );
+    }
+
+    if (!input.message.trim() && !prepared.length) {
       pushStep(recorder, {
         type: "error",
         label: "空消息",
@@ -789,18 +815,24 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
       return;
     }
 
+    const attachmentContext = prepared.map((item) => item.context).join("\n");
+    const userText = [input.message.trim(), attachmentContext].filter(Boolean).join("\n");
     pushStep(recorder, {
       type: "plan",
       label: "理解用户请求",
-      detail: input.message.slice(0, 300)
+      detail: (input.message || attachmentContext).slice(0, 300)
     });
-    const messages = [...(session.messages as ChatMessage[]), { role: "user", content: input.message } as ChatMessage];
+    const messages = [
+      ...(session.messages as ChatMessage[]),
+      { role: "user", content: userText } as ChatMessage
+    ];
     yield* runLoop({
       messages,
       session,
       ctx,
       recorder,
-      goal: input.message,
+      goal: input.message || "识别用户发来的图片",
+      initialCitations: prepared.map((item) => item.citation),
       ...(input.signal ? { signal: input.signal } : {})
     });
   }
