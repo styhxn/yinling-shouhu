@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../config.js";
 import { testConfig } from "../testUtils.js";
-import { createWeatherService } from "./weather.js";
+import { createWeatherService, weatherSourceLabel } from "./weather.js";
+
+describe("weatherSourceLabel", () => {
+  it("names every real source correctly instead of calling it demo data", () => {
+    expect(weatherSourceLabel("amap")).toBe("高德");
+    expect(weatherSourceLabel("open-meteo")).toBe("Open-Meteo");
+    expect(weatherSourceLabel("demo")).toBe("演示数据");
+    expect(weatherSourceLabel(undefined)).toBe("演示数据");
+  });
+});
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {

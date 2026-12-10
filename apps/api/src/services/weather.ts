@@ -1,14 +1,23 @@
 import type { AppConfig } from "../config.js";
 
+export type WeatherSource = "amap" | "open-meteo" | "demo";
+
 export type WeatherToday = {
   city: string;
   summary: string;
   tempC: number | null;
   hiC: number | null;
   loC: number | null;
-  source: "amap" | "open-meteo" | "demo";
+  source: WeatherSource;
   updatedAt: number;
 };
+
+/** 对外展示的真实数据源名称；真实数据不应被误标为「演示数据」。 */
+export function weatherSourceLabel(source: WeatherSource | string | undefined): string {
+  if (source === "amap") return "高德";
+  if (source === "open-meteo") return "Open-Meteo";
+  return "演示数据";
+}
 
 function toNumber(value: unknown): number | null {
   const n = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
