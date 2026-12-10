@@ -60,6 +60,17 @@ SET NAMES utf8mb4;
       updated_at BIGINT NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+    CREATE TABLE IF NOT EXISTS vital_records (
+      id VARCHAR(64) PRIMARY KEY,
+      elder_id VARCHAR(64) NOT NULL,
+      systolic INT,
+      diastolic INT,
+      glucose DOUBLE,
+      ts BIGINT NOT NULL,
+      source VARCHAR(32) NOT NULL DEFAULT 'manual',
+      KEY idx_vital_records_elder (elder_id, ts DESC)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
     CREATE TABLE IF NOT EXISTS family_links (
       id VARCHAR(64) PRIMARY KEY,
       family_user_id VARCHAR(64) NOT NULL,

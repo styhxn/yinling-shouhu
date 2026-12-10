@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>银龄守护 · 技术文档</title>
+<style>
+@page { size: A4; margin: 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", "PingFang SC", "SimSun", sans-serif; font-size: 10.5pt; line-height: 1.75; color: #1f2328; margin: 0; }
+h1 { font-size: 19pt; font-weight: 600; color: #12352c; border-bottom: 2px solid #1d7a5f; padding-bottom: 8px; margin: 0 0 18px; break-before: page; }
+h1.first { break-before: auto; }
+h2 { font-size: 13pt; font-weight: 600; color: #0f6e56; margin: 22px 0 10px; }
+h3 { font-size: 11.5pt; font-weight: 600; color: #2c3e38; margin: 16px 0 8px; }
+p { margin: 7px 0; text-align: justify; }
+ul, ol { margin: 7px 0 7px 22px; padding: 0; }
+li { margin: 4px 0; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 9.5pt; }
+th, td { border: 1px solid #c9d6d1; padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: #e8f3ee; color: #12352c; font-weight: 600; }
+tr:nth-child(even) td { background: #fafcfb; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f2f5f4; padding: 1px 4px; border-radius: 2px; }
+.note { background: #f4f8f6; border-left: 3px solid #1d7a5f; padding: 9px 13px; margin: 12px 0; font-size: 9.5pt; }
+.cover { text-align: center; padding-top: 52mm; break-after: page; }
+.cover .kicker { font-size: 11pt; color: #5f6f69; letter-spacing: 3px; }
+.cover h1 { font-size: 30pt; border: none; margin: 22px 0 8px; break-before: auto; color: #12352c; }
+.cover .sub { font-size: 14pt; color: #0f6e56; margin-bottom: 40mm; }
+.cover .meta { font-size: 10.5pt; color: #3d4a45; line-height: 2.1; }
+.toc { break-after: page; }
+.toc li { margin: 9px 0; font-size: 11pt; }
+.toc ol { margin-left: 20px; }
+figure { margin: 14px 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 92mm; border: 1px solid #dce5e1; }
+figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
+.small { font-size: 9pt; color: #5f6f69; }
+.tag { display: inline-block; background: #e8f3ee; color: #0f6e56; padding: 1px 7px; margin-right: 5px; font-size: 8.5pt; }
+.footer-note { margin-top: 26px; padding-top: 10px; border-top: 1px solid #dce5e1; font-size: 9pt; color: #5f6f69; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">全国高校 AI Web 开发挑战赛</div>
+  <h1>银龄守护 · 水韵江苏</h1>
+  <div class="sub">技术文档</div>
+  <div class="meta">
+    会倾听、也会守护的长辈 AI 陪伴系统<br>
+    版本 v1.1 · 2026 年 11 月 9 日<br>
+    代码仓库：github.com/styhxn/yinling-shouhu<br>
+    团队信息：见代码仓库 README 与赛事报名系统
+  </div>
+</div>
+
+<div class="toc">
+<h1 class="first">目录</h1>
+<ol>
+  <li>项目概述</li>
+  <li>需求分析</li>
+  <li>系统架构设计</li>
+  <li>AI 技术方案（选型理由、集成方式、优化策略）</li>
+  <li>核心功能实现</li>
+  <li>测试与部署</li>
+  <li>总结与展望</li>
+  <li>附录：技术创新点与应用创新点</li>
+</ol>
+<div class="note">本技术文档对应官网「技术文档 PDF，不超过 30 页」要求，内容覆盖项目概述、需求分析、系统架构设计、AI 技术方案、核心功能实现、测试与部署、总结与展望七部分，并单列创新点。仓库另附《作品介绍文档》用于作品陈述，两者内容互补。</div>
+</div>
+
+<h1>1. 项目概述</h1>
+
+<h2>1.1 一句话定位</h2>
+<p>银龄守护是面向江苏长辈的 AI 陪伴与守护系统：长辈用「陪伴屏」——大按钮、能说话、按一下就有人管；家人用「照护台」网页——维护健康档案、查看告警与简报、处理待确认事项。系统以 Agent 为主脑，页面只是入口，AI 负责理解、规划、调用工具、解释依据与主动守护。</p>
+
+<h2>1.2 四个核心闭环</h2>
+<table>
+<tr><th>闭环</th><th>起点</th><th>AI 做什么</th><th>落到哪里</th></tr>
+<tr><td>日常照护</td><td>陪伴屏四个大按钮：吃药 / 防骗 / 吃饭 / 找不到家</td><td>生成今日简报、按慢病与用药配餐、解读药食禁忌</td><td>用药打卡、健康档案、家人周报</td></tr>
+<tr><td>风险拦截</td><td>可疑话术、陌生链接、转账请求</td><td>规则 + 模型证据链分级、逐句解释、触发冷静期</td><td>家人确认门，高风险动作不自动执行</td></tr>
+<tr><td>记忆留存</td><td>一次一个问题的口述访谈</td><td>动态追问、提炼人物地点、生成带逐字引语校验的故事</td><td>可朗读、可导出的家庭纪念册</td></tr>
+<tr><td>主动守护</td><td>定位越界、走失、突发告警</td><td>守护 Agent 异步研判可能原因与风险等级、给出下一步</td><td>家人端实时告警、寻人海报、SOS 站内消息</td></tr>
+</table>
+
+<h2>1.3 技术栈</h2>
+<table>
+<tr><th>层</th><th>选型</th></tr>
+<tr><td>工程组织</td><td>npm workspaces monorepo：<code>frontend</code> / <code>apps/api</code> / <code>apps/mcp-server</code> / <code>packages/shared</code> / <code>packages/adapters</code></td></tr>
+<tr><td>前端</td><td>React 18 + Vite 6 + TypeScript strict + react-router-dom，自研「水韵江苏」设计系统（方角、低饱和、大字号、黑色导航）</td></tr>
+<tr><td>后端</td><td>Fastify 5 + TypeScript + zod，82 个注册端点，31 个异步仓储</td></tr>
+<tr><td>实时</td><td>SSE 用于 Agent 逐 token 流式输出；WebSocket 用于位置、告警、家人确认推送，带鉴权与按长辈过滤</td></tr>
+<tr><td>AI</td><td>统一 <code>ModelRouter</code>：确定性 Mock 与 OpenAI 兼容网关（演示用 Qwen <code>qwen/qwen3.5-plus</code>）；无 Key 或全部失败自动回退</td></tr>
+<tr><td>数据</td><td>SQLite 零配置本地 / MySQL 8 生产答辩，共用一份迁移与业务代码；敏感字段 AES-256-GCM 加密</td></tr>
+<tr><td>测试</td><td>Vitest 单元 / 集成 / 接口测试，独立评测 CLI（反诈 + 故事 + Agent 轨迹，15 用例）</td></tr>
+<tr><td>部署</td><td>单进程托管前端静态产物 + systemd + MySQL 8；可选 Docker Compose / Nginx；MCP Server 对外开放工具</td></tr>
+</table>
+
+<h2>1.4 实现范围与边界</h2>
+<p>当前版本是可运行、可评测、可部署的比赛版本，面向演示数据与真实长辈使用场景之间的工程验证。反诈与医疗相关结论均为辅助判断，不替代警方、银行、医生与药师的判断；系统不做诊断，不承诺打电话、发短信、设闹钟等自身未实现的动作。</p>
+
+<h1>2. 需求分析</h1>
+
+<h2>2.1 真实场景与痛点</h2>
+<table>
+<tr><th>角色</th><th>真实困难</th><th>传统方案为何不够</th></tr>
+<tr><td>长辈</td><td>看不清小字、不会用多层菜单、打字慢；记不住吃药、忌口、家人叮嘱；遇到诈骗话术难以分辨</td><td>普通 App 以列表和表单为主；通用聊天机器人只给文字，不掌握本人用药、位置与家人留言</td></tr>
+<tr><td>家人</td><td>不在身边，无法确认长辈是否按时吃药、是否在家、是否被骗；信息散落在电话和微信里</td><td>缺一张按天汇总的照护视图，也缺「需要我拍板」的确认入口</td></tr>
+<tr><td>双方</td><td>高风险动作（转账、汇款、出门找人）需要有人兜底，但又不能把长辈完全交给自动化</td><td>纯自动化容易越权；纯人工响应太慢</td></tr>
+</table>
+
+<h2>2.2 设计目标</h2>
+<ol>
+<li><strong>入口最少</strong>：长辈端不设菜单树，四个大按钮 + 语音，触控目标不低于 40–44px。</li>
+<li><strong>AI 是办事员而非聊天框</strong>：回答必须基于本人真实数据，工具调用有轨迹，结论可回看。</li>
+<li><strong>判断有据可查</strong>：反诈引文逐字命中原文，故事引语不得编造，医疗结论由规则锁底。</li>
+<li><strong>高风险有确认门</strong>：涉及钱与外出的动作进入冷静期与家人确认，模型不得自动执行。</li>
+<li><strong>能离线、能部署、能复现</strong>：无模型 Key 时全链路降级不中断；有 Key 时接真实模型。</li>
+</ol>
+
+<h2>2.3 角色与权限</h2>
+<p>系统区分长辈（elder）与家人（family），内部另保留机构 / 管理员用于 RBAC 边界。一个家人账号可绑定多位长辈并切换当前长辈；长辈端使用家人生成的 6 位一次性绑定码免密进入。所有业务接口校验登录态与长辈归属，WebSocket 对无归属事件不下发。</p>
+
+<h1>3. 系统架构设计</h1>
+
+<h2>3.1 总体架构</h2>
+<figure>
+<img src="file:///D:/传智杯AI web/work/docs/作品介绍素材/08-architecture.png" alt="系统架构图">
+<figcaption>图 1　两端产品、统一 API、Agent Runtime、规则与模型双保险、双轨数据层</figcaption>
+</figure>
+<p>前端为 React 单页应用，后端 Fastify 同时承担 API、SSE、WebSocket 与生产环境下的静态托管。业务代码不直接依赖任何模型厂商，统一经 <code>ModelRouter</code> 调用；AI 主路径统一经 <code>Agent Runtime</code>，由它完成规划、工具执行、结构化决策与轨迹落库。</p>
+
+<h2>3.2 分层与模块</h2>
+<table>
+<tr><th>层</th><th>关键模块</th><th>职责</th></tr>
+<tr><td>表现层</td><td><code>frontend/src/ui/pages</code>（22 个页面文件、23 条路由，按页懒加载分包）、<code>components</code>、<code>voice</code></td><td>适老化界面、流式渲染、语音输入输出、无障碍工具条</td></tr>
+<tr><td>接入层</td><td><code>routes/</code>：auth / agent / safety / location / memory / medications / diet / family / healthProfile / uploads / ws / admin …</td><td>鉴权、参数校验（zod）、限流、SSE 与 WS 事件</td></tr>
+<tr><td>AI 层</td><td><code>agent/runtime.ts</code>、<code>runner.ts</code>、<code>tools.ts</code>、<code>prompts.ts</code>、<code>brief.ts</code>、<code>proactive.ts</code></td><td>规划、13 个工具、决策、轨迹、今日简报、告警异步研判</td></tr>
+<tr><td>领域层</td><td>反诈 / 记忆 / 饮食 / 用药 / 定位 / 家人协同 服务</td><td>规则引擎、可信生成、知识库检索、相互作用校验</td></tr>
+<tr><td>数据层</td><td><code>SqlClient</code> 抽象 + 31 个仓储 + 迁移（SQLite 37 表 / MySQL 38 表）</td><td>双轨异步读写、加密、保留期清理</td></tr>
+</table>
+
+<h2>3.3 实时通道与部署</h2>
+<p>SSE 负责 Agent 逐 token 上屏与工具事件（<code>tool_call</code> / <code>tool_result</code> / <code>done</code>）；WebSocket 负责位置共享、越界告警与家人确认，带独立 cookie 鉴权、4401 会话过期广播与指数退避重连。生产环境用 systemd 托管单进程，MySQL 8 存业务数据，Nginx 可选反代；本地默认 SQLite 零配置启动。</p>
+
+<figure>
+<img src="file:///D:/传智杯AI web/work/docs/作品介绍素材/10-family-dashboard.png" alt="家人照护台">
+<figcaption>图 2　家人照护台：简报、待确认事项、周报依从率与快捷回复</figcaption>
+</figure>
+
+<h1>4. AI 技术方案</h1>
+
+<h2>4.1 选型理由</h2>
+<table>
+<tr><th>决策</th><th>选择</th><th>理由</th></tr>
+<tr><td>模型接入</td><td>OpenAI 兼容网关 + Qwen，关闭 thinking</td><td>统一 chat / chatJSON / chatStream 接口便于替换；关闭思考把长辈对话首字延迟从约 25s 降到约 1.6s</td></tr>
+<tr><td>编排方式</td><td>自研 Agent Runtime，而非纯链式调用</td><td>需要「计划 → 只读工具 → 结构化决策 → 落库轨迹」的可解释闭环，以及按角色分配工具子集</td></tr>
+<tr><td>输出形态</td><td>结构化 JSON 决策 + 逐 token 流式正文</td><td>决策可被前端与评测程序消费；正文流式保证交互流畅</td></tr>
+<tr><td>检索方案</td><td>进程内 embedding + 关键词融合</td><td>不依赖数据库向量扩展，SQLite / MySQL 双轨都能跑；向量不可用时自动退化为关键词</td></tr>
+<tr><td>语音</td><td>浏览器 Web Speech API</td><td>零服务端依赖、零额外费用；长辈端可离线朗读，避免引入语音服务时延</td></tr>
+</table>
+
+<h2>4.2 集成方式：统一 Agent Runtime</h2>
+<p>Runtime 接收任务类型（陪伴聊天 / 今日简报 / 安全告警研判），按任务选取只读工具子集，执行后把结果写入 facts，再调用模型生成结构化决策并合并 citations，最终把「计划 / 工具 / 结果 / 决策」全链路写入 <code>agent_traces</code>。首页简报与告警研判为降低延迟采用固定只读计划，仅决策环节调用模型。</p>
+<p>13 个工具覆盖天气、健康记录、家人留言、用药、用药安全、饮食、食物风险、一键回家、记忆检索、记忆画像、反诈鉴定、冷静期、定位。其中 <code>start_cooling_off</code> 是唯一需要确认的高风险写工具。回答长辈过去经历前必须先检索口述记忆，不得编造。</p>
+
+<h2>4.3 规则 + 模型的双保险</h2>
+<table>
+<tr><th>场景</th><th>规则底线</th><th>模型作用</th><th>冲突处理</th></tr>
+<tr><td>反诈鉴定</td><td>11 条高危 + 4 条中危规则，URL 结构分析（IP / 短链 / punycode）</td><td>补充手法解释与证据链，引文必须逐字出现在原文</td><td>风险取两者较大值，模型不得降级；引文不忠实则丢弃</td></tr>
+<tr><td>饮食</td><td>按慢病与用药做逐道菜安全校验</td><td>生成大白话解释与一日三餐</td><td>不安全菜品被规则替换；模型不得推翻 <code>avoid/limit</code> 结论</td></tr>
+<tr><td>故事生成</td><td>逐字引语校验、2-gram 要点保留率</td><td>把口述整理成章节、提炼标题人物地点</td><td>编造引号判失败，附「口述依据」元数据</td></tr>
+<tr><td>用药安全</td><td>14 条药食 + 4 条药药相互作用规则</td><td>不调用模型</td><td>纯规则保证确定性，随用药列表一并返回</td></tr>
+</table>
+
+<h2>4.4 优化策略与安全可控</h2>
+<ul>
+<li><strong>延迟</strong>：关闭 thinking、简报按天缓存并在时段 / 位置变化时失效、模型全部失败自动回退确定性 Mock，演示不中断。</li>
+<li><strong>可解释</strong>：聊天、简报、告警统一展示 AI 决策轨迹，只展示结构化依据，不暴露原始思维链。</li>
+<li><strong>防越权</strong>：高风险动作走确认门与冷静期；提示词明确禁止承诺系统做不到的动作。</li>
+<li><strong>隐私</strong>：告警研判的上下文坐标仅保留约 1km 精度；日志不写访谈原文、坐标、电话；上传文件入私有目录并经鉴权读取。</li>
+<li><strong>可降级</strong>：视觉模型未订阅时，拍照识药与图片反诈返回「请重拍 / 让家人药师确认」而非编造结论；向量模型不可用时语义检索退化为关键词融合并记住失败不再重复请求。</li>
+<li><strong>外部数据源</strong>：天气按「高德 → Open-Meteo 免密钥真实数据 → 演示数据」三级降级并缓存 10 分钟；非演示模式的家人登录使用可插拔短信 webhook（HMAC 签名），未配置时明确返回 503 而非静默失败。</li>
+</ul>
+
+<h1>5. 核心功能实现</h1>
+
+<h2>5.1 功能矩阵</h2>
+<table>
+<tr><th>模块</th><th>长辈端</th><th>家人端</th><th>AI 参与</th></tr>
+<tr><td>陪伴屏 / 今日简报</td><td>四大按钮、语音播报、未读留言提醒</td><td>概览、需要关注状态</td><td>结合用药、天气、位置、记忆画像生成带优先级与依据的行动建议</td></tr>
+<tr><td>小助手</td><td>语音输入（先回填确认再发送）、今日上下文</td><td>回看决策轨迹</td><td>逐 token 流式 + 工具调用 + 轨迹</td></tr>
+<tr><td>反诈</td><td>文字 / 链接 / 图片鉴定、冷静期、六维演练报告</td><td>待确认事项与确认回写</td><td>规则 + 模型证据链、演练话术动态生成</td></tr>
+<tr><td>记忆与故事</td><td>访谈（可老照片开场）、故事章节、朗读</td><td>共读、导出纪念册</td><td>动态追问、可信生成、画像提炼</td></tr>
+<tr><td>用药 / 饮食 / 健康</td><td>打卡、拍照识药、这个能吃吗、血压血糖测量</td><td>健康档案、照护设置、用药计划增删改、补记</td><td>配餐与解释、相互作用规则、漏服建议</td></tr>
+<tr><td>安全守护</td><td>一键回家、位置共享、越界告警</td><td>围栏管理、告警确认、寻人海报</td><td>守护 Agent 异步研判原因、风险等级与下一步</td></tr>
+<tr><td>账号</td><td>6 位绑定码免密</td><td>手机号 + 验证码、多长辈切换、邀请码</td><td>—</td></tr>
+</table>
+
+<figure>
+<img src="file:///D:/传智杯AI web/work/docs/作品介绍素材/02-kiosk.png" alt="长辈陪伴屏">
+<figcaption>图 3　长辈陪伴屏：大字号、大按钮、语音优先</figcaption>
+</figure>
+
+<figure>
+<img src="file:///D:/传智杯AI web/work/docs/作品介绍素材/05-chat.png" alt="小助手">
+<figcaption>图 4　小助手首页：用药、位置安全、最近回忆与家人留言汇成同一份上下文</figcaption>
+</figure>
+
+<h2>5.2 适老化与无障碍</h2>
+<p>字号与语速可调、中文音色可选并即时试听、长文本分句播报与 Chrome 15 秒中断保护、识别多候选 + 领域词打分、识别后先回填输入框提示确认、弹窗焦点收敛（Tab 循环 + Esc 关闭）、Toast 可手动关闭、离开页面自动释放麦克风与播报、HTTP 环境直接提示「语音输入需 HTTPS 或 localhost」。</p>
+<p>W13 补充：新增全局高对比度模式与两端共用的真实设置页（账号信息、字号档位、语音开关、语速、音色、退出登录，偏好落在本机 localStorage）；紧急呼救改为 3 秒可取消倒计时，避免误触直接拨出；故事页支持打印 / 另存 PDF；全站按页懒加载，首屏只下载角色页所需代码。</p>
+
+<h1>6. 测试与部署</h1>
+
+<h2>6.1 三层验证</h2>
+<ol>
+<li><strong>评测 CLI</strong>：反诈 8 + 故事 3 + Agent 轨迹 4，共 15 个固定用例，结果写入 <code>eval_cases</code> / <code>eval_runs</code> 可复现。</li>
+<li><strong>自动化测试</strong>：后端 100+ 断言覆盖共享迁移、演示种子、仓储、重复执行、生命体征、用药日志去重、围栏顺序与暂停、上传鉴权、保留期清理、天气契约、冷静期到期等；前端覆盖语音识别与播报。</li>
+<li><strong>端到端走查</strong>：无头浏览器逐屏截图比对，配合真实定位与断网 / 模型失败预案彩排。</li>
+</ol>
+<p class="small">W13 起新增 GitHub Actions CI：每次 push / PR 执行 typecheck、build、test 与 Mock 评测基线；单元测试统一走确定性 Mock，不依赖任何模型 Key 或外部天气接口。SSE 解析已针对多行 data、CRLF、注释心跳与流末尾无空行补齐 11 项测试；短信通道、天气三级降级、反诈口语召回另有 21 项测试。</p>
+
+<h2>6.2 真实模型评测基线（2026-11-01）</h2>
+<p class="small">环境：Qwen <code>qwen/qwen3.5-plus</code>，关闭 thinking；单次运行 <code>er_34363db8</code>。</p>
+<table>
+<tr><th>模块</th><th>用例</th><th>通过</th><th>关键指标</th></tr>
+<tr><td>反诈</td><td>8 / 8</td><td>100%</td><td>风险 100%、类型 100%、引文忠实度 100%（15 处引文校验）、平均置信度 0.84、模型参与 88%</td></tr>
+<tr><td>故事</td><td>3 / 3</td><td>100%</td><td>平均要点保留 64%，原文引语 3 处，编造引号 0，安全引语率 100%</td></tr>
+<tr><td>Agent</td><td>4 / 4</td><td>100%</td><td>任务完成 / 工具覆盖 / 风险 / 升级 / 轨迹完整度均 100%，平均 4 次工具、10 步轨迹</td></tr>
+<tr><td>总体</td><td>15 / 15</td><td>100%</td><td>平均耗时：反诈 28.5s / 故事 18.0s / Agent 30.5s</td></tr>
+</table>
+<div class="note">Mock 模式同样为 15/15，用于 CI 验证链路、Schema、护栏与轨迹可复现，<strong>不代表真实模型的语义能力</strong>；真实模型输出存在波动，复现时以当次报告为准。校验证据：<code>npm run typecheck</code> 全绿；<code>npm run test</code> 业务断言全部通过。</div>
+
+<h2>6.3 部署与在线演示</h2>
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>本地启动</td><td><code>npm ci &amp;&amp; npm run dev</code>；默认 SQLite 零配置，前端 5173 / 后端 3100</td></tr>
+<tr><td>服务器部署</td><td>根目录 <code>bash deploy.sh</code>：自动校验 Node 与 MySQL 8、生成密钥、备份、构建、迁移、systemd 托管（服务名 <code>yinling</code>，端口 3200）、轮询 <code>/ready</code></td></tr>
+<tr><td>在线演示</td><td><code>https://glad-experts-countries-rates.trycloudflare.com/</code> 或 <code>http://118.31.106.211:3200</code></td></tr>
+<tr><td>体验账号</td><td>首页一键「长辈演示 / 家人演示」；家人手机号 <code>13800001234</code>，演示验证码 <code>123456</code>；长辈绑定码在家人端生成</td></tr>
+<tr><td>语音注意</td><td>HTTP 公网地址下浏览器禁用麦克风；请用 localhost / HTTPS 演示，或在录屏中展示</td></tr>
+<tr><td>演示数据重置</td><td><code>npm run reset:demo -- --yes</code>，一键回到「平静且可讲」的初始状态</td></tr>
+</table>
+
+<h1>7. 总结与展望</h1>
+
+<h2>7.1 已达成</h2>
+<p>系统把「AI 陪伴」从聊天框推进到照护闭环：长辈端入口减到四个大按钮，AI 通过工具调用读取本人用药、位置、记忆与家人留言，回答留痕可回看；高风险动作有规则底线与家人确认；工程上做到双轨存储、双保险降级、真实模型评测可复现、一键部署。</p>
+
+<h2>7.2 已知限制（如实说明）</h2>
+<table>
+<tr><th>限制</th><th>当前表现</th><th>后续计划</th></tr>
+<tr><td>视觉 / 向量模型未订阅</td><td>药盒拍照、图片反诈返回「请重拍 / 让家人药师确认」；语义检索退化为 24 条知识库的关键词融合（含口语别名与查询扩展）</td><td>订阅后启用视觉证据链与向量召回，并补充真实药盒与截图样本</td></tr>
+<tr><td>方言与嘈杂环境</td><td>浏览器语音识别在方言、噪声下不稳定</td><td>补方言语音样本，评估服务端 ASR</td></tr>
+<tr><td>服务端语音与数字人</td><td>朗读依赖浏览器 TTS；数字人静态资源已接入但尚无语音驱动</td><td>补服务端 TTS 与口型驱动</td></tr>
+<tr><td>真实短信网关凭证</td><td>已实现可插拔 webhook 通道（HMAC 签名），尚未对接具体服务商；未配置时家人登录返回 503</td><td>接入短信服务商并配置 SMS_WEBHOOK_URL / TOKEN</td></tr>
+<tr><td>定位与地图</td><td>未配置地图 Key 时使用示意地图与演示坐标</td><td>接入高德 JS API 与跨设备定位实测</td></tr>
+</table>
+
+<h2>7.3 社会价值与可持续性</h2>
+<p>面向独居、空巢长辈与异地子女，把「能不能自己吃药、有没有被骗、是不是在家」这类高频焦虑变成每天一页可执行的照护简报。系统坚持辅助判断而非替代判断，保留家人确认与人工复核，具备向社区养老服务、家庭照护平台延伸的空间。</p>
+
+<h1>附录：创新点说明</h1>
+
+<h2>A. 技术创新点</h2>
+<ol>
+<li><strong>统一 Agent Runtime 与决策轨迹落库</strong>：计划、工具、结果、决策全链路结构化留痕，可按 traceId 回看；陪伴 / 守护 / 家人三类 Agent 使用不同提示词与工具子集。</li>
+<li><strong>规则 + 模型证据链双保险</strong>：反诈模型引文必须逐字命中原文、风险取规则与模型较大值；故事逐字引语校验；饮食模型不得推翻规则结论。</li>
+<li><strong>可解释但不过度暴露</strong>：只展示结构化依据与工具结果，不输出原始思维链；高风险动作走确认门与冷静期。</li>
+<li><strong>双轨存储与全链路降级</strong>：一份迁移、一套异步仓储同时支持 SQLite 与 MySQL；模型失败自动回退规则 / Mock，视觉与向量不可用时不编造结论。</li>
+<li><strong>按天缓存的主动简报与告警异步研判</strong>：结合用药、天气、位置、记忆画像生成带优先级的行动建议；安全告警自动回写原因、风险与下一步。</li>
+<li><strong>MCP 工具开放</strong>：把天气、用药、反诈、定位、围栏能力以 MCP Server 形式开放给外部 AI 助手。</li>
+</ol>
+
+<h2>B. 应用创新点</h2>
+<ol>
+<li><strong>把入口减到最少</strong>：长辈端不要求浏览网页菜单，四个大按钮 + 语音覆盖吃药、防骗、吃饭、找不到家。</li>
+<li><strong>两端分工</strong>：长辈只用陪伴屏，家人在网页做设置、查看与拍板，符合真实家庭分工。</li>
+<li><strong>高风险动作的家庭确认机制</strong>：把「先停一停，再确认」做成产品流程，而不是一句安全提示。</li>
+<li><strong>把口述变成可留存、可核验的家庭记忆</strong>：访谈、故事、纪念册导出与口述依据保留率。</li>
+<li><strong>适老化落到细节</strong>：语音先回填确认再发送、长句分句播报、中文音色可选、焦点收敛与离开页面释放麦克风。</li>
+</ol>
+
+<div class="footer-note">本文档由仓库内《项目概述》《开发设计文档》《前端 / 后端开发文档》《接口契约》《评测报告》《部署文档》《作品介绍文档》整理而成，与代码版本 v1.0（2026-11）对应。第三方数字人资源来自 DH_live（MIT），示例头像仅用于比赛演示。</div>
+
+</body>
+</html>

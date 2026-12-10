@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920" role="img" aria-labelledby="title desc">
+  <title id="title">银龄守护 · 系统架构</title>
+  <desc id="desc">长辈陪伴屏与家人照护台，经 Fastify API 进入统一 Agent Runtime、业务服务、模型路由、规则知识、位置能力与双轨数据层。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#7a8a82"/>
+    </marker>
+    <style>
+      .title { font-family: "Songti SC", "SimSun", serif; fill: #1f2a26; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; fill: #5f6b65; }
+      .box { fill: #fffdf8; stroke: #cfd8d2; stroke-width: 1.2; }
+      .accent { fill: #5f7f70; }
+      .boxTitle { font-family: "Songti SC", "SimSun", serif; font-size: 22px; fill: #1f2a26; }
+      .boxText { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 14px; fill: #4c5a53; }
+      .tag { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 12px; fill: #7a8a82; letter-spacing: .08em; }
+      .flow { stroke: #9aaba2; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+      .flowDash { stroke: #b8c4bd; stroke-width: 1.2; fill: none; stroke-dasharray: 5 5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="920" fill="#f7f5ee"/>
+  <text x="64" y="64" class="title" font-size="32">银龄守护 · 系统架构</text>
+  <text x="64" y="94" class="sub" font-size="14">长辈陪伴屏 / 家人照护台 / 统一 Agent Runtime / 规则与模型双保险 / 双轨数据层</text>
+  <line x1="64" y1="112" x2="1136" y2="112" stroke="#d9dfda" stroke-width="1"/>
+
+  <!-- Clients -->
+  <rect x="64" y="144" width="300" height="146" rx="10" class="box"/>
+  <rect x="64" y="144" width="5" height="146" rx="2.5" class="accent"/>
+  <text x="88" y="178" class="boxTitle">长辈陪伴屏</text>
+  <text x="88" y="207" class="boxText">React 18 · kiosk 形态</text>
+  <text x="88" y="232" class="boxText">四个大按钮 · 语音优先 · 不用打字</text>
+  <text x="88" y="257" class="boxText">AI 简报 · 吃药 · 吃饭 · 回家 · 回忆</text>
+  <text x="88" y="278" class="tag">ELDER</text>
+
+  <rect x="64" y="318" width="300" height="146" rx="10" class="box"/>
+  <rect x="64" y="318" width="5" height="146" rx="2.5" class="accent"/>
+  <text x="88" y="352" class="boxTitle">家人照护台</text>
+  <text x="88" y="381" class="boxText">React 18 · 手机 / 桌面 Web</text>
+  <text x="88" y="406" class="boxText">健康档案 · AI 简报 · 告警处置</text>
+  <text x="88" y="431" class="boxText">留言 · 转账确认 · 周报 · 故事阅读</text>
+  <text x="88" y="452" class="tag">FAMILY</text>
+
+  <!-- API -->
+  <rect x="432" y="144" width="300" height="320" rx="10" class="box"/>
+  <rect x="432" y="144" width="5" height="320" rx="2.5" fill="#8c3b2e"/>
+  <text x="456" y="178" class="boxTitle">Fastify 5 API</text>
+  <text x="456" y="207" class="boxText">Cookie 鉴权 · RBAC · 五桶限流</text>
+  <text x="456" y="232" class="boxText">SSE 流式回答 / WebSocket 实时</text>
+  <text x="456" y="257" class="boxText">图片上传重编码 · 静态资源托管</text>
+  <text x="456" y="282" class="boxText">/ready 健康检查 · 优雅关闭</text>
+  <text x="456" y="307" class="boxText">敏感字段 AES-256-GCM</text>
+  <text x="456" y="332" class="boxText">审计日志 · 数据保留清理</text>
+  <text x="456" y="353" class="tag">API GATEWAY</text>
+  <line x1="456" y1="372" x2="708" y2="372" stroke="#e4e9e5" stroke-width="1"/>
+  <text x="456" y="398" class="boxText">所有 AI 主路径统一走</text>
+  <text x="456" y="421" class="boxText">「计划 → 工具 → 决策 → 轨迹」</text>
+  <text x="456" y="444" class="tag">WRITE TOOL NEEDS CONFIRMATION</text>
+
+  <!-- Agent + services -->
+  <rect x="800" y="144" width="336" height="146" rx="10" class="box"/>
+  <rect x="800" y="144" width="5" height="146" rx="2.5" fill="#b08a4f"/>
+  <text x="824" y="178" class="boxTitle">统一 Agent Runtime</text>
+  <text x="824" y="207" class="boxText">陪伴 / 守护 / 家人三类角色</text>
+  <text x="824" y="232" class="boxText">只读工具自动执行，写操作进确认门</text>
+  <text x="824" y="257" class="boxText">每次运行落库：计划、工具、决策、依据</text>
+  <text x="824" y="278" class="tag">EXPLAINABLE BY DESIGN</text>
+
+  <rect x="800" y="318" width="336" height="146" rx="10" class="box"/>
+  <rect x="800" y="318" width="5" height="146" rx="2.5" fill="#b08a4f"/>
+  <text x="824" y="352" class="boxTitle">业务服务</text>
+  <text x="824" y="381" class="boxText">饮食 / 用药 / 防走失 / 反诈 / 记忆</text>
+  <text x="824" y="406" class="boxText">故事生成 · 家人协同 · 每日简报</text>
+  <text x="824" y="431" class="boxText">MCP Server：向外部助手开放能力</text>
+  <text x="824" y="452" class="tag">DOMAIN SERVICES</text>
+
+  <!-- Arrows clients -> API -->
+  <path d="M364 217 L424 217" class="flow"/>
+  <path d="M364 391 L410 391 L410 330 L424 330" class="flow"/>
+  <!-- API -> Agent / services -->
+  <path d="M732 260 L780 260 L780 217 L792 217" class="flow"/>
+  <path d="M732 330 L792 330" class="flow"/>
+  <text x="742" y="252" class="tag">推理</text>
+
+  <!-- Middle layer: models/rules/location -->
+  <rect x="64" y="528" width="330" height="156" rx="10" class="box"/>
+  <rect x="64" y="528" width="5" height="156" rx="2.5" fill="#5f7f70"/>
+  <text x="88" y="562" class="boxTitle">ModelRouter</text>
+  <text x="88" y="591" class="boxText">Qwen / OpenAI 兼容 Provider</text>
+  <text x="88" y="616" class="boxText">按任务路由 · 超时 · 重试 · 限流</text>
+  <text x="88" y="641" class="boxText">Mock 降级，无 Key 也能完整演示</text>
+  <text x="88" y="666" class="boxText">业务代码不直接读 Key</text>
+  <text x="88" y="674" class="tag"> </text>
+
+  <rect x="432" y="528" width="300" height="156" rx="10" class="box"/>
+  <rect x="432" y="528" width="5" height="156" rx="2.5" fill="#8c3b2e"/>
+  <text x="456" y="562" class="boxTitle">规则与知识</text>
+  <text x="456" y="591" class="boxText">药物 / 食物相互作用规则库</text>
+  <text x="456" y="616" class="boxText">反诈知识检索 + 可疑点定位</text>
+  <text x="456" y="641" class="boxText">引文必须逐字命中原文</text>
+  <text x="456" y="666" class="boxText">故事引语逐字回查，编造即去引号</text>
+
+  <rect x="770" y="528" width="366" height="156" rx="10" class="box"/>
+  <rect x="770" y="528" width="5" height="156" rx="2.5" fill="#5f7f70"/>
+  <text x="794" y="562" class="boxTitle">位置与设备能力</text>
+  <text x="794" y="591" class="boxText">浏览器 Geolocation / 手环适配接口</text>
+  <text x="794" y="616" class="boxText">WGS84 → GCJ-02 → 高德逆地理编码</text>
+  <text x="794" y="641" class="boxText">电子围栏 · 距离 / 方向 · 寻人海报</text>
+  <text x="794" y="666" class="boxText">最后位置与实时位置分开展示</text>
+
+  <!-- Arrows to middle -->
+  <path d="M600 464 L600 496 L229 496 L229 520" class="flow"/>
+  <path d="M600 464 L600 496 L582 496 L582 520" class="flow"/>
+  <path d="M600 464 L600 496 L953 496 L953 520" class="flow"/>
+
+  <!-- Data & deploy -->
+  <rect x="64" y="728" width="508" height="146" rx="10" class="box"/>
+  <rect x="64" y="728" width="5" height="146" rx="2.5" fill="#1f2a26"/>
+  <text x="88" y="762" class="boxTitle">双轨数据层</text>
+  <text x="88" y="791" class="boxText">SQLite（本地 / 测试） · MySQL 8（生产 / 答辩）</text>
+  <text x="88" y="816" class="boxText">SqlClient 驱动抽象，共用迁移与异步仓储</text>
+  <text x="88" y="841" class="boxText">位置 90 天 / 轨迹 30 天 / 审计 180 天可配</text>
+  <text x="88" y="862" class="tag">DATA &amp; PRIVACY</text>
+
+  <rect x="600" y="728" width="536" height="146" rx="10" class="box"/>
+  <rect x="600" y="728" width="5" height="146" rx="2.5" fill="#1f2a26"/>
+  <text x="624" y="762" class="boxTitle">部署与可复现验证</text>
+  <text x="624" y="791" class="boxText">systemd + MySQL 8 + 单进程静态托管（端口 3200）</text>
+  <text x="624" y="816" class="boxText">一行命令部署 · /ready · 演示数据重置</text>
+  <text x="624" y="841" class="boxText">Vitest 108 + 16 · AI 评测 15 例 · Headless Chrome 走查</text>
+  <text x="624" y="862" class="tag">SHIP &amp; VERIFY</text>
+
+  <path d="M600 684 L600 700 L318 700 L318 720" class="flowDash"/>
+  <path d="M982 684 L982 700 L868 700 L868 720" class="flowDash"/>
+  <text x="64" y="900" class="tag">银龄守护 · 水韵江苏　｜　架构图仅展示主链路，认证、限流、审计等横切能力在 API 层统一实现</text>
+</svg>

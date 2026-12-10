@@ -60,6 +60,17 @@ PRAGMA journal_mode = WAL;
       updated_at INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS vital_records (
+      id TEXT PRIMARY KEY,
+      elder_id TEXT NOT NULL,
+      systolic INTEGER,
+      diastolic INTEGER,
+      glucose REAL,
+      ts INTEGER NOT NULL,
+      source TEXT NOT NULL DEFAULT 'manual'
+    );
+    CREATE INDEX IF NOT EXISTS idx_vital_records_elder ON vital_records(elder_id, ts DESC);
+
     CREATE TABLE IF NOT EXISTS family_links (
       id TEXT PRIMARY KEY,
       family_user_id TEXT NOT NULL,
