@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm run test
+        env:
+          # 单元测试统一走确定性 Mock，不依赖任何模型 Key 或外部天气接口。
+          LLM_MOCK: "1"
+          NODE_ENV: test
+
+      - name: AI evaluation (mock baseline)
+        run: npm run eval -- --silent
+        env:
+          LLM_MOCK: "1"
+          DEMO_MODE: "1"
