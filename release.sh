@@ -187,7 +187,9 @@ local_check() {
   (( NO_CHECK == 1 )) && { warn "已跳过本地检查（--no-check）"; return 0; }
   log "本地检查：类型检查 + 前端测试 ..."
   (cd "$SOURCE_DIR" && npm run typecheck) || die "类型检查失败，请先修复"
-  (cd "$SOURCE_DIR" && npm run test -w frontend) || die "前端测试失败，请先修复"
+  # Windows 下 vitest 并发写系统临时目录会 EPERM，固定到项目内目录
+  (cd "$SOURCE_DIR" && mkdir -p .tmp-vitest && TMPDIR="$SOURCE_DIR/.tmp-vitest" npm run test -w frontend) \
+    || die "前端测试失败，请先修复"
   log "本地检查通过"
 }
 
