@@ -1,4 +1,6 @@
 import type { AppDb } from "../../store/db.js";
+import { analyzeHealthTrend } from "../care/healthTrend.js";
+import { buildGrowthProfile } from "../safety/antiFraudGrowth.js";
 import type { AddressService } from "../location/address.js";
 
 const LIVE_WINDOW_MS = 10 * 60 * 1000;
@@ -54,6 +56,8 @@ export function createFamilyService(db: AppDb, address: AddressService) {
     const alerts = await db.safetyAlerts.listByElder(elderId, "open");
     const pending = await db.familyConfirms.listPending(elderId);
     const memoryCount = await db.memories.countByElder(elderId);
+    const roleplaySessions = await db.roleplaySessions.listByElder(elderId, 20);
+    const antiFraudGrowth = buildGrowthProfile(elderId, roleplaySessions);
 
     return {
       elder: {
@@ -86,7 +90,14 @@ export function createFamilyService(db: AppDb, address: AddressService) {
         items: alerts.slice(0, 3)
       },
       pendingConfirms: pending.length,
-      memoryCount
+      memoryCount,
+      antiFraudGrowth: {
+        attempts: antiFraudGrowth.attempts,
+        averageScore: antiFraudGrowth.averageScore,
+        level: antiFraudGrowth.level,
+        weakest: antiFraudGrowth.weakest?.name ?? null,
+        recommendedReason: antiFraudGrowth.recommendedReason
+      }
     };
   }
 
@@ -103,6 +114,10 @@ export function createFamilyService(db: AppDb, address: AddressService) {
     );
     const memoryCount = await db.memories.countByElderSince(elderId, from);
     const pending = await db.familyConfirms.listPending(elderId);
+    const vitals = await db.vitals.listByElder(elderId, from, to, 500);
+    const healthTrend = analyzeHealthTrend(vitals, logs, to, 7);
+    const growthSessions = await db.roleplaySessions.listByElder(elderId, 20);
+    const growth = buildGrowthProfile(elderId, growthSessions, to);
 
     const scheduled = medications.reduce((count, med) => count + med.schedule.length, 0) * 7;
     const takenKeys = new Set(
@@ -139,6 +154,15 @@ export function createFamilyService(db: AppDb, address: AddressService) {
               `按记录计算的依从率约 ${adherencePct}%。`
       },
       {
+        title: "健康趋势",
+        content: healthTrend.insights.length
+          ? healthTrend.insights
+              .slice(0, 3)
+              .map((item) => `${item.title}：${item.detail}`)
+              .join(" ")
+          : "本周体征与用药记录没有明显异常趋势。"
+      },
+      {
         title: "安全",
         content:
           alerts.length > 0
@@ -151,6 +175,12 @@ export function createFamilyService(db: AppDb, address: AddressService) {
           memoryCount > 0
             ? `本周新增 ${memoryCount} 段回忆，可以挑一段整理成故事。`
             : "本周还没有新回忆，可以找个时间陪长辈聊 10 分钟。"
+      },
+      {
+        title: "反诈演练",
+        content: growth.attempts
+          ? `共完成 ${growth.attempts} 次演练，平均 ${growth.averageScore} 分。${growth.recommendedReason}`
+          : "还没有演练记录，可以从冒充公检法场景开始练 3 分钟。"
       },
       {
         title: "待确认",
@@ -166,6 +196,9 @@ export function createFamilyService(db: AppDb, address: AddressService) {
     if (alerts.length > 0) suggestions.push("本周出现过安全提醒，建议和长辈一起回顾一次出行路线。");
     if (memoryCount === 0) suggestions.push("本周没有新增回忆，可以问一个童年问题，录 3 分钟就够。");
     if (pending.length > 0) suggestions.push("有待确认事项，请先处理转账/用药相关的高风险请求。");
+    for (const insight of healthTrend.insights.filter((item) => item.level === "warn").slice(0, 2)) {
+      suggestions.push(`${insight.title}，${insight.action}`);
+    }
     if (suggestions.length === 0) suggestions.push("本周整体平稳，保持规律作息和每天一次简短通话即可。");
 
     return {
@@ -177,6 +210,8 @@ export function createFamilyService(db: AppDb, address: AddressService) {
         `安全提醒 ${alerts.length} 条，新增回忆 ${memoryCount} 段。`,
       sections,
       suggestions,
+      healthInsights: healthTrend.insights,
+      antiFraudGrowth: growth,
       disclaimer: "本简报由系统根据记录生成，仅供参考，不构成医疗建议。"
     };
   }

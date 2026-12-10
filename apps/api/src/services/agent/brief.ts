@@ -1,5 +1,6 @@
 import type { AgentBriefContent, AgentBriefItem, AppDb } from "../../store/db.js";
 import type { MemoryProfileService } from "../memory/profile.js";
+import { analyzeHealthTrend } from "../care/healthTrend.js";
 import { distanceMeters, distanceToGeofence, isInsideGeofence } from "../safety/geofence.js";
 import type { AgentRuntime } from "./runtime.js";
 import { todayKey } from "./runtime.js";
@@ -120,11 +121,18 @@ export function createBriefService(deps: {
     refresh?: boolean;
   }): Promise<{ brief: BriefView; cached: boolean }> {
     const date = todayKey();
-    const [latest, fences, health] = await Promise.all([
+    const [latest, fences, health, vitals, medLogs] = await Promise.all([
       deps.db.locations.latest(input.elderId),
       deps.db.geofences.listByElder(input.elderId),
-      deps.db.healthProfiles.getByElder(input.elderId)
+      deps.db.healthProfiles.getByElder(input.elderId),
+      deps.db.vitals.listByElder(input.elderId, Date.now() - 30 * 24 * 60 * 60 * 1000, Date.now(), 500),
+      deps.db.medicationLogs.listByElder(
+        input.elderId,
+        Date.now() - 30 * 24 * 60 * 60 * 1000,
+        Date.now()
+      )
     ]);
+    const healthTrend = analyzeHealthTrend(vitals, medLogs);
     const activeFences = fences.filter((fence) => fence.active);
     const circle = activeFences.find((fence) => fence.shape.type === "circle");
     const outside = Boolean(
@@ -162,6 +170,8 @@ export function createBriefService(deps: {
     const now = new Date();
     const localTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     const context: Record<string, unknown> = { briefDate: date, localTime };
+    const healthFacts = healthTrend.insights.slice(0, 2).map((item) => item.title);
+    if (healthFacts.length) context.healthInsights = healthFacts;
     if (latest) {
       context.lastLocation = {
         lat: Number(latest.lat.toFixed(5)),
@@ -187,7 +197,8 @@ export function createBriefService(deps: {
       goal:
         "为长辈生成今天的贴心简报：先看用药，再看天气和位置安全" +
         "（context.geofenceStatus 为 outside 时必须先说明已离开安全区域；lastLocation.live=false 时不得描述为实时位置或实时安全），" +
-        "最后带一句与口述记忆有关的陪伴。",
+        "最后带一句与口述记忆有关的陪伴。" +
+        "（context.healthInsights 若提供，选最重要的 1 条写进 briefItems，只说趋势不推断已服药，不替代医生诊断。）",
       context,
       maxTools: 4
     });

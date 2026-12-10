@@ -3,6 +3,7 @@ import { requireAuth } from "../services/auth/rbac.js";
 import { adminRoutes } from "./admin.js";
 import { authRoutes } from "./auth.js";
 import { agentRoutes } from "./agent.js";
+import { careRoutes } from "./care.js";
 import { healthRoutes } from "./health.js";
 import { healthProfileRoutes } from "./healthProfile.js";
 import { dietRoutes } from "./diet.js";
@@ -33,6 +34,7 @@ export async function registerRoutes(server: FastifyInstance) {
 
   await server.register(authRoutes);
   await server.register(agentRoutes, { prefix: "/api/agent" });
+  await server.register(careRoutes, { prefix: "/api/care" });
   await server.register(uploadRoutes, { prefix: "/api/uploads" });
   await server.register(safetyRoutes, { prefix: "/api/safety" });
   await server.register(locationRoutes, { prefix: "/api/safety" });

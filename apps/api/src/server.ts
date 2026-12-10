@@ -29,6 +29,7 @@ import { createDietService, type DietService } from "./services/diet/diet.js";
 import { createAntiFraudService, type AntiFraudService } from "./services/safety/antiFraud.js";
 import { createCoolingOffService, type CoolingOffService } from "./services/safety/coolingOff.js";
 import { createHelpHomeService, type HelpHomeService } from "./services/safety/helpHome.js";
+import { createHealthTrendService } from "./services/care/healthTrend.js";
 import { createStore } from "./services/store.js";
 import { createWeatherService } from "./services/weather.js";
 import { createDb, type AppDb } from "./store/db.js";
@@ -82,7 +83,8 @@ export async function createServer(options: CreateServerOptions = {}) {
     coolingOff,
     modelRouter,
     diet,
-    helpHome
+    helpHome,
+    healthTrend: createHealthTrendService(db)
   });
   const memoryProfile = createMemoryProfileService(db, modelRouter);
   const agentRuntime = createAgentRuntime({ db, modelRouter, toolRegistry });

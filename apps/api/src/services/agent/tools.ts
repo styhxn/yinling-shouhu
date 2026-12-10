@@ -17,6 +17,7 @@ import type { DietService } from "../diet/diet.js";
 import { dietPlanSummary, foodSafetySummary } from "../diet/rules.js";
 import { buildMedicationSafety } from "../medication/interactions.js";
 import type { HelpHomeService } from "../safety/helpHome.js";
+import type { HealthTrendService } from "../care/healthTrend.js";
 
 export type ToolRisk = "read" | "write" | "high";
 
@@ -57,6 +58,7 @@ export type ToolDeps = {
   modelRouter: ModelRouter;
   diet: DietService;
   helpHome: HelpHomeService;
+  healthTrend: HealthTrendService;
 };
 
 export type ToolRegistry = {
@@ -653,6 +655,40 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
             coolingOffId: created.coolingOff.id,
             familyConfirmId: created.familyConfirm.id,
             expiresAt: created.coolingOff.expiresAt
+          }
+        };
+      }
+    },
+    {
+      name: "get_health_insights",
+      description:
+        "读取近 30 天体征趋势与用药依从分析，用于回答“血压/血糖最近怎么样”“药吃得规律吗”等长期健康问题。只给结论和依据，不替代医生诊断。",
+      parameters: z.object({
+        windowDays: z.number().int().min(7).max(90).optional()
+      }),
+      jsonSchema: {
+        type: "object",
+        properties: {
+          windowDays: { type: "integer", description: "回顾天数，默认 30，范围 7–90" }
+        }
+      },
+      risk: "read",
+      roles: ["elder", "family"],
+      requiresConfirmation: false,
+      async handler(args, ctx) {
+        const elderId = requireElder(ctx);
+        const result = await deps.healthTrend.summary(
+          elderId,
+          typeof args.windowDays === "number" ? args.windowDays : 30
+        );
+        const report = result.data;
+        return {
+          summary: `${result.summary}（规则分析，不构成诊断；异常请找医生确认）`,
+          data: {
+            ...report,
+            citations: report.insights.flatMap((insight) =>
+              insight.sourceIds.map((id) => ({ type: "record", id }))
+            )
           }
         };
       }

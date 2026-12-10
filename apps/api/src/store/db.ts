@@ -2180,6 +2180,15 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
   }
 
   const roleplaySessions = {
+    /** 读取某长辈的历史演练（按时间倒序），用于能力画像与弱项复训。 */
+    async listByElder(elderId: string, limit = 20): Promise<DbRoleplaySession[]> {
+      const rows = (await sql
+        .prepare(
+          "SELECT * FROM roleplay_sessions WHERE elder_id = ? ORDER BY created_at DESC LIMIT ?"
+        )
+        .all(elderId, Math.max(1, Math.min(limit, 50)))) as any[];
+      return rows.map(mapRoleplay);
+    },
     async create(input: {
       elderId: string;
       scenarioId: string;
