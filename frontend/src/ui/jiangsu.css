@@ -3457,3 +3457,247 @@ body {
   border-left: 3px solid var(--ys-seal);
   background: #fdf8f6;
 }
+
+/* =============================================================================
+ * 判断页与对话页精修（2026-12-10）
+ * -----------------------------------------------------------------------------
+ * 判断页是评委看"AI 深度"的入口，对话页是使用频率最高的一屏。
+ * 两者的共同问题是字号偏小、气泡还是 16px 圆角的通用样式，与纸感体系脱节。
+ * ========================================================================== */
+
+/* ---------- 判断页 ---------- */
+.yl-traceMeta span {
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+}
+
+.yl-traceMeta strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.yl-traceGoal p {
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.yl-traceStep {
+  padding-bottom: 22px;
+}
+
+.yl-traceStepDot {
+  width: 30px;
+  height: 30px;
+  background: #fffdf8;
+  border-color: rgba(94, 127, 113, 0.42);
+}
+
+.yl-traceStep:not(:last-child)::before {
+  left: 15px;
+  top: 32px;
+  background: rgba(94, 127, 113, 0.3);
+}
+
+.yl-traceStepKind {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #6d7c75;
+}
+
+.yl-traceStepHead strong {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.yl-traceStepBody p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4f5e58;
+}
+
+.yl-traceDecision {
+  background: #fffdf8;
+  border-left: 3px solid var(--ys-celadon);
+}
+
+.yl-traceDecision h2 {
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.yl-traceRisk {
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.yl-traceExplain {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #46554f;
+}
+
+.yl-traceBriefItem span {
+  font-size: 12px;
+}
+
+.yl-traceBriefItem strong {
+  font-size: 15px;
+}
+
+.yl-traceFacts h3,
+.yl-traceCitations h3 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #6d7c75;
+}
+
+/* ---------- 对话页：气泡改成纸片，跟整站同一套语言 ---------- */
+.yl-bubble {
+  padding: 13px 15px;
+  border-radius: 2px;
+  background: #fbf8f0;
+  border: 1px solid var(--ys-line, #d9e0d8);
+  box-shadow: 0 1px 2px rgba(28, 39, 36, 0.04);
+  line-height: 1.78;
+  font-size: 15px;
+}
+
+.yl-chatMsg--user .yl-bubble {
+  background: var(--ys-celadon, #5e7f71);
+  border-color: var(--ys-celadon-deep, #3e5a4e);
+  color: #fffdf6;
+  box-shadow: 0 2px 6px rgba(38, 66, 55, 0.16);
+}
+
+.yl-toolChip {
+  border-radius: 2px;
+  font-size: 13px;
+}
+
+.yl-chatMeta {
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
+
+/* =============================================================================
+ * 判断页与对话页精修（2026-12-10）
+ * -----------------------------------------------------------------------------
+ * 判断页是评委看"AI 深度"的入口，对话页是使用频率最高的一屏。
+ * 两者的共同问题是字号偏小、气泡还是 16px 圆角的通用样式，与纸感体系脱节。
+ * ========================================================================== */
+
+/* ---------- 判断页 ---------- */
+.yl-traceMeta span {
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+}
+
+.yl-traceMeta strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.yl-traceGoal p {
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.yl-traceStep {
+  padding-bottom: 22px;
+}
+
+.yl-traceStepDot {
+  width: 30px;
+  height: 30px;
+  background: #fffdf8;
+  border-color: rgba(94, 127, 113, 0.42);
+}
+
+.yl-traceStep:not(:last-child)::before {
+  left: 15px;
+  top: 32px;
+  background: rgba(94, 127, 113, 0.3);
+}
+
+.yl-traceStepKind {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #6d7c75;
+}
+
+.yl-traceStepHead strong {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.yl-traceStepBody p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4f5e58;
+}
+
+.yl-traceDecision {
+  background: #fffdf8;
+  border-left: 3px solid var(--ys-celadon);
+}
+
+.yl-traceDecision h2 {
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.yl-traceRisk {
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.yl-traceExplain {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #46554f;
+}
+
+.yl-traceBriefItem span {
+  font-size: 12px;
+}
+
+.yl-traceBriefItem strong {
+  font-size: 15px;
+}
+
+.yl-traceFacts h3,
+.yl-traceCitations h3 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #6d7c75;
+}
+
+/* ---------- 对话页：气泡改成纸片，跟整站同一套语言 ---------- */
+.yl-bubble {
+  padding: 13px 15px;
+  border-radius: 2px;
+  background: #fbf8f0;
+  border: 1px solid var(--ys-line, #d9e0d8);
+  box-shadow: 0 1px 2px rgba(28, 39, 36, 0.04);
+  line-height: 1.78;
+  font-size: 15px;
+}
+
+.yl-chatMsg--user .yl-bubble {
+  background: var(--ys-celadon, #5e7f71);
+  border-color: var(--ys-celadon-deep, #3e5a4e);
+  color: #fffdf6;
+  box-shadow: 0 2px 6px rgba(38, 66, 55, 0.16);
+}
+
+.yl-toolChip {
+  border-radius: 2px;
+  font-size: 13px;
+}
+
+.yl-chatMeta {
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
