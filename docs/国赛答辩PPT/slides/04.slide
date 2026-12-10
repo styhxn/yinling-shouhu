@@ -1,0 +1,38 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', flexDirection: 'column', gap: 12 }}>
+  <Box style={{ height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+    <Box style={{ flexDirection: 'column', gap: 4 }}>
+      <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>CHAPTER 01 · 场景</Text>
+      <Text style={{ fontSize: 34, color: '#1A2230', fontWeight: 'bold' }}>真实场景里的三个高频焦虑</Text>
+    </Box>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>长辈陪伴屏 · 真实界面</Text>
+  </Box>
+  <Box style={{ height: 478, flexDirection: 'row', gap: 24 }}>
+    <Box style={{ width: 520, height: 478, padding: 12, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 8 }}>
+      <Box style={{ height: 400, background: '#FFFFFF' }}>
+        <Image src="assets/kiosk.png" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      </Box>
+      <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>图 1　长辈陪伴屏：四个大按钮 + 语音入口，今天该做什么一眼可见。</Text>
+    </Box>
+    <Box style={{ width: 616, height: 478, flexDirection: 'column', gap: 10 }}>
+      <Box style={{ height: 126, padding: 18, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>长辈：看不清、记不住、怕被骗</Text>
+        <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.5 }}>小字与多层菜单把长辈挡在门外；用药、忌口和家人叮嘱散落在纸上与电话里；诈骗话术却能精准利用信任与催促。</Text>
+      </Box>
+      <Box style={{ height: 126, padding: 18, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>子女：不在现场，却要负责</Text>
+        <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.5 }}>他们不知道今天药吃了没有、是否在家、是否被騙，缺一张按天汇总的照护视图，也缺一个“需要我拍板”的入口。</Text>
+      </Box>
+      <Box style={{ height: 126, padding: 18, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>双方：高风险动作需要兜底</Text>
+        <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.5 }}>转账、汇款、出门找人不能交给纯自动化；但只靠电话提醒又太慢。系统必须把“先停一停、再确认”做成流程。</Text>
+      </Box>
+      <Box style={{ height: 58, padding: 14, background: '#E8EFF8', flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ fontSize: 20, color: '#0E3F8C', fontWeight: 'bold' }}>结论：入口要少，判断要有据，高风险必须有家人确认。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>银龄守护 · 国赛答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>04 / 15</Text>
+  </Box>
+</Slide>

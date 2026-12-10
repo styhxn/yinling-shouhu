@@ -1,0 +1,42 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', flexDirection: 'column', gap: 12 }}>
+  <Box style={{ height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+    <Box style={{ flexDirection: 'column', gap: 4 }}>
+      <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>CHAPTER 02 · RAG</Text>
+      <Text style={{ fontSize: 34, color: '#1A2230', fontWeight: 'bold' }}>BM25 + 向量 + 重排，命中案例可追溯</Text>
+    </Box>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>反诈知识库 · 24 条</Text>
+  </Box>
+  <Box style={{ height: 478, flexDirection: 'row', gap: 24 }}>
+    <Box style={{ width: 520, height: 478, padding: 12, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 8 }}>
+      <Box style={{ height: 400, background: '#FFFFFF' }}>
+        <Image src="assets/safety.png" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      </Box>
+      <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>图 2　可疑信息鉴定：文字、截图、链接三种入口，回答附相关案例与核实用渠道。</Text>
+    </Box>
+    <Box style={{ width: 616, height: 478, flexDirection: 'column', gap: 12 }}>
+      <Box style={{ height: 86, padding: 16, background: '#E8EFF8', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold', width: 120 }}>口语扩展</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5 }}>“杀猪盘”“安全账户”“孩子出事”先映射到标准词，避免长辈说法不同就检索不到。</Text>
+      </Box>
+      <Box style={{ height: 86, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold', width: 120 }}>BM25 召回</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5 }}>24 条知识库 + aliases 建立词频与逆文档频率，先召回候选案例，不依赖向量模型。</Text>
+      </Box>
+      <Box style={{ height: 86, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold', width: 120 }}>向量融合</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5 }}>embedding 可用时做语义相似度融合；不可用时记住失败，直接退化为 BM25 + bigram。</Text>
+      </Box>
+      <Box style={{ height: 86, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold', width: 120 }}>二阶段重排</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5 }}>标题 / 关键词 / 别名直接命中加分，最相关案例排首位；前端与聊天决策都展示来源引用。</Text>
+      </Box>
+      <Box style={{ height: 86, padding: 16, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>结果：反诈评测 8/8，引文忠实度 100%，模型参与 88%。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>银龄守护 · 国赛答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>09 / 15</Text>
+  </Box>
+</Slide>

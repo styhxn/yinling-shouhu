@@ -1,0 +1,42 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', flexDirection: 'column', gap: 12 }}>
+  <Box style={{ height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+    <Box style={{ flexDirection: 'column', gap: 4 }}>
+      <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>CHAPTER 01 · 方案</Text>
+      <Text style={{ fontSize: 34, color: '#1A2230', fontWeight: 'bold' }}>四个闭环，把 AI 变成办事员</Text>
+    </Box>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>不是聊天框，而是照护闭环</Text>
+  </Box>
+  <Box style={{ height: 478, flexDirection: 'column', gap: 14 }}>
+    <Box style={{ height: 210, flexDirection: 'row', gap: 24 }}>
+      <Box style={{ width: 568, height: 210, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold' }}>01 日常照护</Text>
+        <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.5 }}>四个大按钮 → 读取用药、天气、位置与家人留言 → 生成今日简报、配餐与行动建议。</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>落点：用药打卡 · 健康档案 · 家人周报</Text>
+      </Box>
+      <Box style={{ width: 568, height: 210, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold' }}>02 风险拦截</Text>
+        <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.5 }}>可疑话术 / 链接 / 截图 → 规则 + 模型证据链分级 → 逐句解释并触发冷静期。</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>落点：家人确认门 · 96110 提示 · 风险留痕</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 210, flexDirection: 'row', gap: 24 }}>
+      <Box style={{ width: 568, height: 210, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold' }}>03 记忆留存</Text>
+        <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.5 }}>一次一个问题的口述访谈 → 动态追问与画像提炼 → 带逐字引语校验的故事章节。</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>落点：可朗读、可导出的家庭纪念册</Text>
+      </Box>
+      <Box style={{ width: 568, height: 210, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold' }}>04 主动守护</Text>
+        <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.5 }}>定位越界 / 走失 / 告警 → 守护 Agent 异步研判原因与等级 → 家人端实时推送。</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>落点：一键回家 · 寻人海报 · SOS 站内消息</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 20, flexDirection: 'row', alignItems: 'center' }}>
+      <Text style={{ fontSize: 16, color: '#4A5568' }}>共同底座：统一身份与长辈归属校验，所有 AI 决策写入 agent_traces 可回看。</Text>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>银龄守护 · 国赛答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>05 / 15</Text>
+  </Box>
+</Slide>

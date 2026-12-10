@@ -1,0 +1,39 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', flexDirection: 'column', gap: 12 }}>
+  <Box style={{ height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+    <Box style={{ flexDirection: 'column', gap: 4 }}>
+      <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>CHAPTER 03 · 工程</Text>
+      <Text style={{ fontSize: 34, color: '#1A2230', fontWeight: 'bold' }}>一键部署，双轨数据，演示可重置</Text>
+    </Box>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>家人照护台 · 真实界面</Text>
+  </Box>
+  <Box style={{ height: 478, flexDirection: 'row', gap: 24 }}>
+    <Box style={{ width: 520, height: 478, padding: 12, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 8 }}>
+      <Box style={{ height: 400, background: '#FFFFFF' }}>
+        <Image src="assets/family.png" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      </Box>
+      <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>图 5　家人照护台：简报、待确认事项、消息、周报依从率在同一页。</Text>
+    </Box>
+    <Box style={{ width: 616, height: 478, flexDirection: 'column', gap: 10 }}>
+      <Box style={{ height: 112, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>一键部署</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5 }}>deploy.sh 完成依赖安装、密钥生成、备份、构建、迁移、systemd 托管与 /ready 轮询；生产端口 3200。</Text>
+      </Box>
+      <Box style={{ height: 112, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>双轨数据</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5 }}>一份迁移、一套异步仓储同时支持 SQLite 本地演示与 MySQL 8 生产答辩；敏感字段 AES-256-GCM 加密。</Text>
+      </Box>
+      <Box style={{ height: 112, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>可复现演示</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5 }}>演示账号一键进入；npm run reset:demo -- --yes 回到“平静且可讲”的初始数据与位置。</Text>
+      </Box>
+      <Box style={{ height: 112, padding: 16, background: '#E8EFF8', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#0E3F8C', fontWeight: 'bold' }}>已知边界</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5 }}>HTTP 公网禁用麦克风，语音演示请用 localhost / HTTPS；当前 Key 失效回退 Mock，新 Key 到位后恢复真实模型。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>银龄守护 · 国赛答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>13 / 15</Text>
+  </Box>
+</Slide>

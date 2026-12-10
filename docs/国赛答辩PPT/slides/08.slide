@@ -1,0 +1,53 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', flexDirection: 'column', gap: 12 }}>
+  <Box style={{ height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+    <Box style={{ flexDirection: 'column', gap: 4 }}>
+      <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>CHAPTER 02 · Agent</Text>
+      <Text style={{ fontSize: 34, color: '#1A2230', fontWeight: 'bold' }}>每次回答都留下可回看的决策轨迹</Text>
+    </Box>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>计划 → 工具 → 决策 → 轨迹</Text>
+  </Box>
+  <Box style={{ height: 478, flexDirection: 'column', gap: 16 }}>
+    <Box style={{ height: 124, padding: 20, background: '#E8EFF8', border: '1px solid #D6DCE5', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Box style={{ width: 240, height: 80, padding: 14, background: '#FFFFFF', border: '1px solid #1E4FA8', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>1 计划</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>按任务选工具子集</Text>
+      </Box>
+      <Text style={{ fontSize: 28, color: '#1E4FA8', fontWeight: 'bold' }}>→</Text>
+      <Box style={{ width: 240, height: 80, padding: 14, background: '#FFFFFF', border: '1px solid #1E4FA8', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>2 工具</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>只读优先，写操作确认</Text>
+      </Box>
+      <Text style={{ fontSize: 28, color: '#1E4FA8', fontWeight: 'bold' }}>→</Text>
+      <Box style={{ width: 240, height: 80, padding: 14, background: '#FFFFFF', border: '1px solid #1E4FA8', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>3 决策</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>结构化 JSON + 流式正文</Text>
+      </Box>
+      <Text style={{ fontSize: 28, color: '#1E4FA8', fontWeight: 'bold' }}>→</Text>
+      <Box style={{ width: 200, height: 80, padding: 14, background: '#0E3F8C', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#FFFFFF', fontWeight: 'bold' }}>4 轨迹</Text>
+        <Text style={{ fontSize: 18, color: '#E8EFF8' }}>agent_traces 落库</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 332, flexDirection: 'row', gap: 24 }}>
+      <Box style={{ width: 370, height: 332, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 12 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>13 个只读 / 写工具</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568', lineHeight: 1.5 }}>天气、健康记录、家人留言、用药、用药安全、饮食、食物风险、一键回家、记忆检索、记忆画像、反诈鉴定、冷静期、定位。</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5 }}>只有 start_cooling_off 是需要确认的高风险写工具，模型不得自动执行转账类动作。</Text>
+      </Box>
+      <Box style={{ width: 370, height: 332, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 12 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>三类 Agent 角色</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568', lineHeight: 1.5 }}>陪伴 Agent 处理日常问答，守护 Agent 异步研判告警，家人 Agent 汇总照护状态；角色决定提示词与工具子集。</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5 }}>回答长辈过去经历前必须先检索口述记忆，不允许凭空生成。</Text>
+      </Box>
+      <Box style={{ width: 370, height: 332, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 12 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>可解释而非暴露思维链</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568', lineHeight: 1.5 }}>前端只展示结构化依据、工具结果与来源引用，不输出原始推理过程；每次运行可按 traceId 回看。</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5 }}>决策可审计、问题可复现，这是 AI 技术深度的工程抓手。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>银龄守护 · 国赛答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>08 / 15</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,53 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', flexDirection: 'column', gap: 12 }}>
+  <Box style={{ height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+    <Box style={{ flexDirection: 'column', gap: 4 }}>
+      <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>CHAPTER 03 · 验证</Text>
+      <Text style={{ fontSize: 34, color: '#1A2230', fontWeight: 'bold' }}>15 个固定用例全部通过</Text>
+    </Box>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>评测基线：2026-11-01</Text>
+  </Box>
+  <Box style={{ height: 478, flexDirection: 'column', gap: 12 }}>
+    <Box style={{ height: 120, flexDirection: 'row', gap: 24 }}>
+      <Box style={{ width: 272, height: 120, padding: 16, background: '#E8EFF8', flexDirection: 'column', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 54, color: '#1E4FA8', fontWeight: 'bold' }}>15/15</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>固定评测用例通过</Text>
+      </Box>
+      <Box style={{ width: 272, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 54, color: '#1E4FA8', fontWeight: 'bold' }}>142</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>后端自动化断言</Text>
+      </Box>
+      <Box style={{ width: 272, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 54, color: '#1E4FA8', fontWeight: 'bold' }}>27</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>前端自动化断言</Text>
+      </Box>
+      <Box style={{ width: 272, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 54, color: '#1E4FA8', fontWeight: 'bold' }}>13</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568' }}>Agent 可调用工具</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 242, flexDirection: 'column', gap: 10 }}>
+      <Box style={{ height: 74, padding: 16, background: '#FFFFFF', border: '1px solid #E5E7EB', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', width: 160 }}>反诈鉴定</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568', width: 700 }}>8/8 通过；风险 100%、类型 100%、15 处引文忠实度 100%，平均置信度 0.84。</Text>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>100%</Text>
+      </Box>
+      <Box style={{ height: 74, padding: 16, background: '#FFFFFF', border: '1px solid #E5E7EB', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', width: 160 }}>故事生成</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568', width: 700 }}>3/3 通过；要点保留 64%，原文引语 3 处，编造引号 0，安全引语率 100%。</Text>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>100%</Text>
+      </Box>
+      <Box style={{ height: 74, padding: 16, background: '#FFFFFF', border: '1px solid #E5E7EB', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', width: 160 }}>Agent 轨迹</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568', width: 700 }}>4/4 通过；任务完成、工具覆盖、升级与轨迹完整度均 100%，平均 4 次工具。</Text>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>100%</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 72, padding: 14, background: '#0E3F8C', flexDirection: 'column', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF' }}>判断：Mock 模式的 15/15 只验证链路、Schema 与护栏，不代表语义能力；真实模型输出以当次报告为准。当前 Key 待续，拿到新 Key 后复测真实链路。</Text>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>银龄守护 · 国赛答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>12 / 15</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,30 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', position: 'relative', flexDirection: 'column' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 12, background: '#1E4FA8' }} />
+  <Box style={{ marginTop: 30, flexDirection: 'column', gap: 16 }}>
+    <Text style={{ fontSize: 46, color: '#1A2230', fontWeight: 'bold' }}>让长辈少一点焦虑，让家人多一点确定</Text>
+    <Text style={{ fontSize: 20, color: '#4A5568' }}>银龄守护把入口减到四个大按钮，把判断落到证据链，把风险交给家人确认。</Text>
+  </Box>
+  <Box style={{ marginTop: 24, height: 260, flexDirection: 'row', gap: 24 }}>
+    <Box style={{ width: 370, height: 260, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 12 }}>
+      <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>技术创新</Text>
+      <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>统一 Agent Runtime 与决策轨迹落库；规则 + 模型双保险；BM25 + 向量 + 重排的 RAG；视觉、语音、向量统一路由与降级。</Text>
+    </Box>
+    <Box style={{ width: 370, height: 260, padding: 20, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 12 }}>
+      <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>应用创新</Text>
+      <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>长辈四按钮 + 语音，家人照护台 + 确认门；全局大字模式与高对比度；口述访谈变成可朗读、可核验、可导出的家庭记忆。</Text>
+    </Box>
+    <Box style={{ width: 370, height: 260, padding: 20, background: '#E8EFF8', flexDirection: 'column', gap: 12 }}>
+      <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold' }}>社会价值</Text>
+      <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5 }}>面向独居、空巢长辈与异地子女，把高频焦虑转成每天一页可执行照护简报；坚持辅助判断而非替代判断，保留家人确认与人工复核。</Text>
+    </Box>
+  </Box>
+  <Box style={{ marginTop: 'auto', height: 150, flexDirection: 'row', gap: 24 }}>
+    <Box style={{ width: 760, height: 150, padding: 20, background: '#0E3F8C', flexDirection: 'column', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 30, color: '#FFFFFF', fontWeight: 'bold' }}>谢谢各位评委老师</Text>
+      <Text style={{ fontSize: 18, color: '#E8EFF8' }}>银龄守护 · 水韵江苏　|　AI 陪伴与守护系统</Text>
+    </Box>
+    <Box style={{ width: 376, height: 150, padding: 8, background: '#F7F9FC', border: '1px solid #E5E7EB' }}>
+      <Image src="assets/story.png" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    </Box>
+  </Box>
+</Slide>

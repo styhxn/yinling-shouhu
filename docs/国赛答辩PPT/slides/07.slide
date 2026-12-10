@@ -1,0 +1,32 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', flexDirection: 'column', gap: 12 }}>
+  <Box style={{ height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+    <Box style={{ flexDirection: 'column', gap: 4 }}>
+      <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>CHAPTER 02 · 架构</Text>
+      <Text style={{ fontSize: 34, color: '#1A2230', fontWeight: 'bold' }}>两端入口，统一 API 与 Agent Runtime</Text>
+    </Box>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>真实架构图 · 来自项目文档</Text>
+  </Box>
+  <Box style={{ height: 478, flexDirection: 'row', gap: 24 }}>
+    <Box style={{ width: 700, height: 478, padding: 10, background: '#F7F9FC', border: '1px solid #E5E7EB' }}>
+      <Image src="assets/architecture.png" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    </Box>
+    <Box style={{ width: 436, height: 478, flexDirection: 'column', gap: 12 }}>
+      <Box style={{ height: 150, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>表现层</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>长辈陪伴屏四按钮、家人照护台、按页懒加载、大字模式与无障碍工具条。</Text>
+      </Box>
+      <Box style={{ height: 150, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>AI 与领域层</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>ModelRouter 统一模型接入；Agent Runtime 负责编排；反诈、用药、饮食、记忆服务提供规则与知识。</Text>
+      </Box>
+      <Box style={{ height: 150, padding: 16, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>数据层与部署</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>SqlClient 一套仓储跑 SQLite / MySQL；systemd + MySQL 8 单进程部署，3200 端口对外演示。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>银龄守护 · 国赛答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>07 / 15</Text>
+  </Box>
+</Slide>

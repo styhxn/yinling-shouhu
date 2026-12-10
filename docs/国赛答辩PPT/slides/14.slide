@@ -1,0 +1,13 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', position: 'relative', flexDirection: 'column' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 12, height: 720, background: '#1E4FA8' }} />
+  <Box style={{ marginTop: 90, flexDirection: 'column', gap: 18 }}>
+    <Text style={{ fontSize: 150, color: '#E8EFF8', fontWeight: 'bold' }}>04</Text>
+    <Text style={{ fontSize: 48, color: '#1A2230', fontWeight: 'bold' }}>创新与价值</Text>
+    <Text style={{ fontSize: 22, color: '#4A5568' }}>把 AI 能力落在长辈愿意用、子女放心用的家庭照护流程里。</Text>
+  </Box>
+  <Box style={{ marginTop: 70, flexDirection: 'column', gap: 18 }}>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 技术创新：统一 Agent Runtime、规则 + 模型双保险、多模态统一路由</Text>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 应用创新：四按钮入口、家庭确认门、可核验的口述记忆</Text>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 社会价值：把“有没有吃药、有没有被骗、是不是在家”变成每天一页确定答案</Text>
+  </Box>
+</Slide>

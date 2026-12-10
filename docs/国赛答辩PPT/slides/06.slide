@@ -1,0 +1,13 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', position: 'relative', flexDirection: 'column' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 12, height: 720, background: '#1E4FA8' }} />
+  <Box style={{ marginTop: 90, flexDirection: 'column', gap: 18 }}>
+    <Text style={{ fontSize: 150, color: '#E8EFF8', fontWeight: 'bold' }}>02</Text>
+    <Text style={{ fontSize: 48, color: '#1A2230', fontWeight: 'bold' }}>技术架构</Text>
+    <Text style={{ fontSize: 22, color: '#4A5568' }}>用一套可替换、可降级、可解释的 AI 工程底座支撑四条业务闭环。</Text>
+  </Box>
+  <Box style={{ marginTop: 70, flexDirection: 'column', gap: 18 }}>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 统一 Agent Runtime：计划、工具、决策、轨迹一次闭环</Text>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 规则 + 模型双保险：模型提供解释，规则守住底线</Text>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 双轨数据层：SQLite 零配置演示，MySQL 8 支撑生产答辩</Text>
+  </Box>
+</Slide>

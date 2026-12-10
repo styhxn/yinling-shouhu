@@ -1,0 +1,13 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', position: 'relative', flexDirection: 'column' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 12, background: '#1E4FA8' }} />
+  <Box style={{ marginTop: 110, flexDirection: 'column', gap: 18 }}>
+    <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 2 }}>2026 全国大学生计算机应用能力与数字素养大赛 · 国赛</Text>
+    <Text style={{ fontSize: 68, color: '#1A2230', fontWeight: 'bold' }}>银龄守护 · 水韵江苏</Text>
+    <Text style={{ fontSize: 26, color: '#4A5568', fontFamily: 'Times New Roman' }}>AI Companion and Care System for Elderly Families</Text>
+    <Text style={{ fontSize: 24, color: '#4A5568' }}>一个面向长辈与异地子女的 AI 陪伴与守护系统</Text>
+  </Box>
+  <Box style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid #D6DCE5', flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 16, color: '#4A5568' }}>汇报人：styhxn　|　赛道：AI 应用创新　|　版本：国赛答辩稿</Text>
+    <Text style={{ fontSize: 16, color: '#1E4FA8', fontWeight: 'bold' }}>2026.12</Text>
+  </Box>
+</Slide>

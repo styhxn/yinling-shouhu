@@ -1,0 +1,13 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', position: 'relative', flexDirection: 'column' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 12, height: 720, background: '#1E4FA8' }} />
+  <Box style={{ marginTop: 90, flexDirection: 'column', gap: 18 }}>
+    <Text style={{ fontSize: 150, color: '#E8EFF8', fontWeight: 'bold' }}>03</Text>
+    <Text style={{ fontSize: 48, color: '#1A2230', fontWeight: 'bold' }}>验证与工程</Text>
+    <Text style={{ fontSize: 22, color: '#4A5568' }}>用固定评测集、自动化测试和可复现部署证明这不是一次性演示。</Text>
+  </Box>
+  <Box style={{ marginTop: 70, flexDirection: 'column', gap: 18 }}>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 15 个固定用例覆盖反诈、故事与 Agent 轨迹</Text>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 142 项后端断言 + 27 项前端断言全部通过</Text>
+    <Text style={{ fontSize: 24, color: '#1A2230' }}>· 一键部署、演示数据重置、双轨数据层支撑复现</Text>
+  </Box>
+</Slide>

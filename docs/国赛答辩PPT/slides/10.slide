@@ -1,0 +1,39 @@
+<Slide style={{ width: '1280px', height: '720px', padding: 60, background: '#FFFFFF', flexDirection: 'column', gap: 12 }}>
+  <Box style={{ height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+    <Box style={{ flexDirection: 'column', gap: 4 }}>
+      <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>CHAPTER 02 · 体验</Text>
+      <Text style={{ fontSize: 34, color: '#1A2230', fontWeight: 'bold' }}>视觉、语音、大字模式落到同一体验</Text>
+    </Box>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>多模态不是外挂演示</Text>
+  </Box>
+  <Box style={{ height: 478, flexDirection: 'column', gap: 12 }}>
+    <Box style={{ height: 244, flexDirection: 'row', gap: 24 }}>
+      <Box style={{ width: 568, height: 244, padding: 10, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 6 }}>
+        <Image src="assets/kiosk.png" style={{ width: '100%', height: 190, objectFit: 'contain' }} />
+        <Text style={{ fontSize: 16, color: '#4A5568' }}>图 3　长辈陪伴屏：四个大按钮 + 全局大字模式。</Text>
+      </Box>
+      <Box style={{ width: 568, height: 244, padding: 10, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 6 }}>
+        <Image src="assets/chat.png" style={{ width: '100%', height: 190, objectFit: 'contain' }} />
+        <Text style={{ fontSize: 16, color: '#4A5568' }}>图 4　小助手：语音先回填确认，再发送；回答分句朗读。</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 222, flexDirection: 'row', gap: 24 }}>
+      <Box style={{ width: 370, height: 222, padding: 18, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>视觉能力</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>拍药盒识别名称、规格与用法，再叠加 14 条药食 + 4 条药药规则；可疑截图做逐句反诈取证。模型未订阅时不编造结论。</Text>
+      </Box>
+      <Box style={{ width: 370, height: 222, padding: 18, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>语音闭环</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>浏览器 Web Speech API：说话先回填输入框，让长辈确认后再发送；回答分句播报、中文音色可选、语速可调。</Text>
+      </Box>
+      <Box style={{ width: 370, height: 222, padding: 18, background: '#F7F9FC', border: '1px solid #E5E7EB', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>全局大字模式</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>标准 / 大 / 超大三档，按钮、正文、轨迹与弹窗同步放大，写入 localStorage 刷新保持；高对比度可叠加，触控目标不低于 44px。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>银龄守护 · 国赛答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>10 / 15</Text>
+  </Box>
+</Slide>
