@@ -3,6 +3,7 @@ import { z } from "zod";
 import { resolveElderId } from "../services/auth/elder.js";
 import { requireAuth } from "../services/auth/rbac.js";
 import { createRoleplayService } from "../services/safety/roleplay.js";
+import { createAntiFraudGrowthService } from "../services/safety/antiFraudGrowth.js";
 
 const StartSchema = z.object({ scenarioId: z.string().min(1).max(40) });
 const TurnSchema = z.object({ text: z.string().min(1).max(1000) });
@@ -10,9 +11,32 @@ const IdParamsSchema = z.object({ id: z.string().min(1).max(80) });
 
 export const roleplayRoutes: FastifyPluginAsync = async (server) => {
   const roleplay = createRoleplayService(server.db, server.modelRouter);
+  const growth = createAntiFraudGrowthService(server.db);
 
   server.get("/scenarios", { preHandler: requireAuth }, async () => {
     return { items: roleplay.scenarios() };
+  });
+
+  /** 反诈能力画像：六维雷达、历史趋势、弱项推荐、引文逐字回查。 */
+  server.get("/profile", { preHandler: requireAuth }, async (req, reply) => {
+    const elderId = await resolveElderId(req);
+    if (!elderId) return reply.code(403).send({ error: "forbidden" });
+    return { ok: true, profile: await growth.profile(elderId) };
+  });
+
+  /** 不传 scenarioId 时自动选最该练的剧本。 */
+  server.get("/recommend", { preHandler: requireAuth }, async (req, reply) => {
+    const elderId = await resolveElderId(req);
+    if (!elderId) return reply.code(403).send({ error: "forbidden" });
+    const profile = await growth.profile(elderId);
+    const scenario = roleplay.scenarios().find((item) => item.id === profile.recommendedScenarioId);
+    return {
+      ok: true,
+      scenarioId: profile.recommendedScenarioId,
+      scenario,
+      reason: profile.recommendedReason,
+      profile
+    };
   });
 
   server.post("/start", { preHandler: requireAuth }, async (req, reply) => {
@@ -21,7 +45,18 @@ export const roleplayRoutes: FastifyPluginAsync = async (server) => {
     const elderId = await resolveElderId(req);
     if (!elderId) return reply.code(403).send({ error: "forbidden" });
     try {
-      return { ok: true, ...(await roleplay.start(elderId, parsed.data.scenarioId)) };
+      let scenarioId = parsed.data.scenarioId;
+      let recommendedReason: string | undefined;
+      if (scenarioId === "recommended") {
+        const profile = await growth.profile(elderId);
+        scenarioId = profile.recommendedScenarioId;
+        recommendedReason = profile.recommendedReason;
+      }
+      return {
+        ok: true,
+        ...(await roleplay.start(elderId, scenarioId)),
+        ...(recommendedReason ? { recommendedReason } : {})
+      };
     } catch {
       return reply.code(404).send({ error: "not_found" });
     }
