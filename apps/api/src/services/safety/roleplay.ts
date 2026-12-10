@@ -234,14 +234,37 @@ export function createRoleplayService(db: AppDb, modelRouter: ModelRouter) {
     return scenario;
   }
 
-  async function start(elderId: string, scenarioId: string) {
-    const scenario = scenarioById(scenarioId);
+  /**
+   * 生成型剧本（id 以 custom_ 开头）不装进内置库，快照随会话存在 report_json 里。
+   * active 期间 report 尚未写正式复盘，用它当快照容器；完成后会被 buildReport 覆盖。
+   */
+  function scenarioForSession(session: DbRoleplaySession): RoleplayScenario {
+    const builtin = ROLEPLAY_SCENARIOS.find((item) => item.id === session.scenarioId);
+    if (builtin) return builtin;
+    const snapshot = (session.report as { scenarioSnapshot?: RoleplayScenario } | null)
+      ?.scenarioSnapshot;
+    if (snapshot && typeof snapshot.id === "string" && Array.isArray(snapshot.turns)) {
+      return snapshot;
+    }
+    throw new Error("not_found");
+  }
+
+  /**
+   * 开始演练。传 customScenario 时用模型刚生成的剧本，否则按 id 取内置剧本。
+   */
+  async function start(elderId: string, scenarioId: string, customScenario?: RoleplayScenario) {
+    const scenario = customScenario ?? scenarioById(scenarioId);
     const session = await db.roleplaySessions.create({
       elderId,
-      scenarioId,
+      scenarioId: scenario.id,
       maxTurns: 5,
       opener: scenario.opener
     });
+    if (customScenario) {
+      await db.roleplaySessions.update(session.id, {
+        report: { scenarioSnapshot: customScenario }
+      });
+    }
     return {
       sessionId: session.id,
       scenario: {
@@ -298,7 +321,7 @@ export function createRoleplayService(db: AppDb, modelRouter: ModelRouter) {
     const session = await db.roleplaySessions.get(id);
     if (!session || session.elderId !== elderId) throw new Error("not_found");
     if (session.status !== "active") throw new Error("roleplay_closed");
-    const scenario = scenarioById(session.scenarioId);
+    const scenario = scenarioForSession(session);
 
     const messages: RoleplayMessage[] = [
       ...session.messages,
@@ -336,7 +359,7 @@ export function createRoleplayService(db: AppDb, modelRouter: ModelRouter) {
   async function end(id: string, elderId: string) {
     const session = await db.roleplaySessions.get(id);
     if (!session || session.elderId !== elderId) throw new Error("not_found");
-    const scenario = scenarioById(session.scenarioId);
+    const scenario = scenarioForSession(session);
     const report = buildReport(session, scenario);
     await db.roleplaySessions.update(id, { status: "completed", report });
     return { report };

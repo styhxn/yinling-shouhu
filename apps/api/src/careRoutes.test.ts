@@ -80,4 +80,46 @@ describe("care and anti-fraud growth routes", () => {
     });
     expect(response.statusCode).toBe(401);
   });
+
+  it("attaches a rule-backed narrative when no real model is configured", async () => {
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/care/health-trend",
+      headers: { cookie: elderCookie }
+    });
+    const body = response.json() as any;
+    expect(body.narrative).toBeDefined();
+    expect(body.narrative.source).toBe("rules");
+    expect(body.narrative.fallbackReason).toBe("model_mock_mode");
+    expect(body.narrative.suggestions.length).toBeGreaterThan(0);
+    expect(body.narrative.cautions.length).toBeGreaterThan(0);
+  });
+
+  it("skips the narrative when narrative=0 is passed", async () => {
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/care/health-trend?narrative=0",
+      headers: { cookie: elderCookie }
+    });
+    const body = response.json() as any;
+    expect(body.narrative).toBeUndefined();
+    expect(body.report.engine).toBe("rules");
+  });
+
+  it("starts a generated drill and falls back to a builtin script without a model", async () => {
+    const response = await server.inject({
+      method: "POST",
+      url: "/api/safety/roleplay/start",
+      headers: { cookie: elderCookie },
+      payload: { scenarioId: "generated" }
+    });
+    expect(response.statusCode).toBe(200);
+    const body = response.json() as any;
+    expect(body.ok).toBe(true);
+    expect(body.sessionId).toBeTruthy();
+    expect(body.forged.source).toBe("rules");
+    expect(body.forged.fallbackReason).toBe("model_mock_mode");
+    expect(body.scenario.id).toBeTruthy();
+    expect(body.message.length).toBeGreaterThan(0);
+  });
 });

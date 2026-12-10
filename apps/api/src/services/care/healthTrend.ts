@@ -1,4 +1,6 @@
 import type { AppDb, DbMedicationLog, DbVitalRecord } from "../../store/db.js";
+import type { ModelRouter } from "../llm/types.js";
+import { interpretHealthTrend, type HealthNarrative } from "./healthNarrative.js";
 
 export type HealthInsightLevel = "info" | "warn" | "urgent";
 
@@ -198,7 +200,7 @@ export function analyzeHealthTrend(
   };
 }
 
-export function createHealthTrendService(db: AppDb) {
+export function createHealthTrendService(db: AppDb, modelRouter?: ModelRouter) {
   async function getReport(elderId: string, windowDays = 30, now = Date.now()) {
     const from = now - windowDays * DAY;
     const [vitals, logs] = await Promise.all([
@@ -208,19 +210,32 @@ export function createHealthTrendService(db: AppDb) {
     return { ...analyzeHealthTrend(vitals, logs, now, windowDays), elderId };
   }
 
-  /** 给 Agent 看的短摘要：不塞进完整记录，避免上下文爆炸 */
-  async function summary(elderId: string, windowDays = 30) {
+  /**
+   * 事实（规则）+ 解读（模型）双段返回。
+   * narrative.source 如实反映真实来源：没有可用的真实模型就是 "rules"。
+   */
+  async function getReportWithNarrative(elderId: string, windowDays = 30) {
     const report = await getReport(elderId, windowDays);
+    const narrative = await interpretHealthTrend(modelRouter, report);
+    return { report, narrative };
+  }
+
+  /** 给 Agent 看的短摘要：规则结论 + 模型解读（有就带上），不塞完整记录 */
+  async function summary(elderId: string, windowDays = 30) {
+    const { report, narrative } = await getReportWithNarrative(elderId, windowDays);
     const lines = report.insights.slice(0, 3).map((item) => `${item.title}：${item.detail}`);
+    const facts = lines.length
+      ? lines.join(" ")
+      : "近一段时间体征与用药记录平稳，没有发现明显异常趋势。";
+    const advice = narrative.suggestions.map((item) => item.text).join("；");
+    const label = narrative.source === "model" ? "AI 解读" : "规则解读";
     return {
-      summary: lines.length
-        ? lines.join(" ")
-        : "近一段时间体征与用药记录平稳，没有发现明显异常趋势。",
-      data: report
+      summary: `${facts}（${label}：${narrative.headline}。${advice}）`,
+      data: { ...report, narrative }
     };
   }
 
-  return { getReport, summary };
+  return { getReport, getReportWithNarrative, summary };
 }
 
 export type HealthTrendService = ReturnType<typeof createHealthTrendService>;

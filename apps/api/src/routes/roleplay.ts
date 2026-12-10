@@ -4,6 +4,7 @@ import { resolveElderId } from "../services/auth/elder.js";
 import { requireAuth } from "../services/auth/rbac.js";
 import { createRoleplayService } from "../services/safety/roleplay.js";
 import { createAntiFraudGrowthService } from "../services/safety/antiFraudGrowth.js";
+import { forgeScenario } from "../services/safety/scenarioForge.js";
 
 const StartSchema = z.object({ scenarioId: z.string().min(1).max(40) });
 const TurnSchema = z.object({ text: z.string().min(1).max(1000) });
@@ -35,6 +36,8 @@ export const roleplayRoutes: FastifyPluginAsync = async (server) => {
       scenarioId: profile.recommendedScenarioId,
       scenario,
       reason: profile.recommendedReason,
+      /** 支持 start 时传 "generated" 让模型现生成个性化剧本 */
+      supportsGenerated: true,
       profile
     };
   });
@@ -51,6 +54,22 @@ export const roleplayRoutes: FastifyPluginAsync = async (server) => {
         const profile = await growth.profile(elderId);
         scenarioId = profile.recommendedScenarioId;
         recommendedReason = profile.recommendedReason;
+      }
+      if (scenarioId === "generated") {
+        // 模型按六维画像现生成剧本；模型不可用则回退内置推荐剧本并如实标注来源
+        const profile = await growth.profile(elderId);
+        const forged = await forgeScenario(server.modelRouter, profile);
+        return {
+          ok: true,
+          ...(await roleplay.start(elderId, forged.scenario.id, forged.scenario)),
+          forged: {
+            source: forged.source,
+            model: forged.model,
+            rationale: forged.rationale,
+            weakestDimension: forged.weakestDimension,
+            ...(forged.fallbackReason ? { fallbackReason: forged.fallbackReason } : {})
+          }
+        };
       }
       return {
         ok: true,

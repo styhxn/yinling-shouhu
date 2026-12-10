@@ -682,8 +682,9 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
           typeof args.windowDays === "number" ? args.windowDays : 30
         );
         const report = result.data;
+        const narrative = report.narrative;
         return {
-          summary: `${result.summary}（规则分析，不构成诊断；异常请找医生确认）`,
+          summary: `${result.summary}（${narrative?.source === "model" ? "AI 解读 + 规则事实" : "规则分析"}，不构成诊断；异常请找医生确认）`,
           data: {
             ...report,
             citations: report.insights.flatMap((insight) =>

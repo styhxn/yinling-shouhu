@@ -361,6 +361,14 @@ export const api = {
         turn: number;
         maxTurns: number;
         scenario: { id: string; title: string; subtitle: string; maxTurns: number };
+        /** scenarioId="generated" 时返回：模型按六维画像现生成的剧本说明 */
+        forged?: {
+          source: "model" | "rules";
+          model: string;
+          rationale: string;
+          weakestDimension: string | null;
+          fallbackReason?: string | undefined;
+        };
       }>("/safety/roleplay/start", {
         method: "POST",
         body: JSON.stringify({ scenarioId })

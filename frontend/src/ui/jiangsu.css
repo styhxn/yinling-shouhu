@@ -1979,6 +1979,12 @@ body {
   flex: 1;
 }
 
+/* AI 定制剧本卡：与内置剧本区分，强调"按弱项现编" */
+.ys-scenarioCardCustom {
+  border-color: var(--ys-accent, #b8863b);
+  background: color-mix(in srgb, var(--ys-accent, #b8863b) 6%, var(--ys-surface));
+}
+
 .ys-roleplayChat,
 .ys-roleplayReport {
   border: 1px solid var(--ys-line);

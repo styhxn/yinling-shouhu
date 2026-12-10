@@ -19,6 +19,10 @@ export function RoleplayPage() {
   const [input, setInput] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [report, setReport] = React.useState<RoleplayReport | null>(null);
+  const [forged, setForged] = React.useState<{
+    source: "model" | "rules";
+    rationale: string;
+  } | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -39,12 +43,13 @@ export function RoleplayPage() {
     };
   }, []);
 
-  async function start(item: RoleplayScenario) {
+  async function start(scenarioId: string) {
     setBusy(true);
     setError(null);
     setReport(null);
+    setForged(null);
     try {
-      const res = await api.safety.startRoleplay(item.id);
+      const res = await api.safety.startRoleplay(scenarioId);
       setSessionId(res.sessionId);
       setScenario({
         id: res.scenario.id,
@@ -57,6 +62,9 @@ export function RoleplayPage() {
       setTurn(res.turn);
       setMaxTurns(res.maxTurns);
       setInput("");
+      if (res.forged) {
+        setForged({ source: res.forged.source, rationale: res.forged.rationale });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "演练启动失败");
     } finally {
@@ -136,12 +144,20 @@ export function RoleplayPage() {
         ) : (
           <>
             <section className="ys-scenarioGrid">
+              <article className="ys-scenarioCard ys-scenarioCardCustom">
+                <span className="ys-kicker">AI 定制</span>
+                <h3>按我的弱项现编一个</h3>
+                <p>根据最近几次演练的六维成绩，针对最弱那一项生成新剧本，练完还能对比。</p>
+                <button type="button" className="btn btnPrimary" disabled={busy} onClick={() => void start("generated")}>
+                  {busy ? "正在生成…" : "生成并开始"}
+                </button>
+              </article>
               {scenarios.map((item) => (
                 <article key={item.id} className="ys-scenarioCard">
                   <span className="ys-kicker">模拟剧本</span>
                   <h3>{item.title}</h3>
                   <p>{item.subtitle}</p>
-                  <button type="button" className="btn btnPrimary" disabled={busy} onClick={() => void start(item)}>
+                  <button type="button" className="btn btnPrimary" disabled={busy} onClick={() => void start(item.id)}>
                     开始演练
                   </button>
                 </article>
@@ -238,6 +254,16 @@ export function RoleplayPage() {
             </div>
             <span className="ys-roleplayTurn">第 {turn} / {maxTurns} 轮</span>
           </div>
+
+          {forged ? (
+            <div className="ys-simNote">
+              <Icon name="shieldCheck" size="sm" />
+              <span>
+                {forged.source === "model" ? "AI 定制剧本：" : "规则调度剧本："}
+                {forged.rationale}
+              </span>
+            </div>
+          ) : null}
 
           <div className="ys-roleplayList">
             {messages.map((message, index) => (

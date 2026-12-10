@@ -84,7 +84,7 @@ export async function createServer(options: CreateServerOptions = {}) {
     modelRouter,
     diet,
     helpHome,
-    healthTrend: createHealthTrendService(db)
+    healthTrend: createHealthTrendService(db, modelRouter)
   });
   const memoryProfile = createMemoryProfileService(db, modelRouter);
   const agentRuntime = createAgentRuntime({ db, modelRouter, toolRegistry });
