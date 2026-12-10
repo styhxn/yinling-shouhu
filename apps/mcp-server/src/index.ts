@@ -4,6 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { createServer } from "node:http";
+import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
@@ -11,7 +12,24 @@ const API_BASE_URL = (process.env.API_BASE_URL ?? "http://127.0.0.1:3100").repla
 const DEMO_ROLE = (process.env.MCP_DEMO_ROLE ?? "elder").trim() || "elder";
 const TIMEOUT_MS = Number(process.env.MCP_TIMEOUT_MS ?? 15_000) || 15_000;
 
-let sessionCookie: string | null = process.env.MCP_SESSION_COOKIE?.trim() || null;
+const COOKIE_FILE = process.env.MCP_SESSION_COOKIE_FILE?.trim();
+const explicitCookie = (): string | null => {
+  const inline = process.env.MCP_SESSION_COOKIE?.trim();
+  if (inline) return inline;
+  if (COOKIE_FILE) {
+    try {
+      const fromFile = fs.readFileSync(COOKIE_FILE, "utf8").trim();
+      if (fromFile) return fromFile;
+    } catch (err) {
+      throw new Error(
+        `无法读取 MCP_SESSION_COOKIE_FILE=${COOKIE_FILE}：${err instanceof Error ? err.message : String(err)}`
+      );
+    }
+  }
+  return null;
+};
+
+let sessionCookie: string | null = explicitCookie();
 
 function log(message: string) {
   process.stderr.write(`[mcp] ${message}\n`);
@@ -25,7 +43,11 @@ async function loginDemo(): Promise<string> {
     signal: AbortSignal.timeout(TIMEOUT_MS)
   });
   if (!res.ok) {
-    throw new Error(`演示登录失败（${res.status}）：请确认后端已启动且 DEMO_MODE=1`);
+    throw new Error(
+      res.status === 401 || res.status === 403
+        ? "演示登录被拒绝：后端未开启 DEMO_MODE，请改用 MCP_SESSION_COOKIE 或 MCP_SESSION_COOKIE_FILE 注入已登录会话"
+        : `演示登录失败（${res.status}）：请确认后端已启动且 DEMO_MODE=1`
+    );
   }
   const headers = res.headers as Headers & { getSetCookie?: () => string[] };
   const raw = headers.getSetCookie?.()[0] ?? res.headers.get("set-cookie") ?? "";
@@ -51,9 +73,14 @@ async function callApi<T = any>(path: string, init: { method?: string; body?: un
   };
 
   let res = await send();
-  if (res.status === 401 && !process.env.MCP_SESSION_COOKIE?.trim()) {
+  if (res.status === 401 && !explicitCookie()) {
     sessionCookie = await loginDemo();
     res = await send();
+  }
+  if (res.status === 401 && explicitCookie()) {
+    throw new Error(
+      `接口 ${path} 返回 401：注入的会话 Cookie 已过期，请更新 MCP_SESSION_COOKIE 或 MCP_SESSION_COOKIE_FILE`
+    );
   }
 
   const raw = await res.text();
