@@ -264,6 +264,22 @@ export function createHelpHomeService(input: {
             : family?.relation ?? null
     });
 
+    // 连点/网络重试不应产生多条求救：5 分钟内、同一位置附近复用仍在处理的求助；
+    // 位置明显变化时视为新的求助。
+    const recent = (await input.db.safetyAlerts.listByElder(elderId, "open")).find((item) => {
+      if (item.type !== "help_home" || now - item.createdAt >= 5 * 60 * 1000) return false;
+      const payload = item.payload as { lastLocation?: { lat?: number; lng?: number } | null } | null;
+      const previous = payload?.lastLocation;
+      if (!previous || typeof previous.lat !== "number" || typeof previous.lng !== "number") {
+        return !card.lastLocation;
+      }
+      if (!card.lastLocation) return false;
+      return distanceMeters(previous.lat, previous.lng, card.lastLocation.lat, card.lastLocation.lng) < 50;
+    });
+    if (recent) {
+      return { card, alertId: recent.id };
+    }
+
     const alert = await input.db.safetyAlerts.create({
       elderId,
       type: "help_home",

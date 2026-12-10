@@ -103,7 +103,8 @@ function rulesProfile(memories: DbMemory[], model: string): MemoryProfile {
 
 export function createMemoryProfileService(db: AppDb, modelRouter: ModelRouter) {
   async function refresh(elderId: string): Promise<MemoryProfile> {
-    const memories = await db.memories.listByElder(elderId);
+    // 画像会被家人端和陪伴 Agent 共用，只从“家人可见且已同意”的口述里提炼。
+    const memories = await db.memories.listByElder(elderId, { familyVisibleOnly: true });
     if (!memories.length) {
       const empty = rulesProfile([], modelRouter.mode);
       await db.memoryProfiles.upsert({ elderId, profile: empty, sourceCount: 0 });

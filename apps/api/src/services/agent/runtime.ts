@@ -139,7 +139,8 @@ const DECISION_SYSTEM_PROMPT = `你在为一个长辈守护系统生成结构化
 10. briefItems 的 href 只能用 /elder/meds、/elder/diet、/elder/safety、/elder/safety/help、/elder/story、/elder/today、/elder/chat，不要用 # 锚点或外部链接。
 11. context.localTime 是当前时间；已经过去的服药时间不要写成“记得吃/请服用”，改成“按计划吃药”或提示下一次服药；不确定剩余次数时不要编造。
 12. 用药事实：除非 facts 明确出现“已服用/已打卡/taken”，否则不得说长辈已经吃药；只能提醒“按计划吃药/记得打卡”。不要根据时间推断已经服过药。
-13. 时间说法用日常中文说：18 点写“晚上 6 点”，15 点写“下午 3 点”，不要说“下午 18 点”这种不自然的表达。`;
+13. 时间说法用日常中文说：18 点写“晚上 6 点”，15 点写“下午 3 点”，不要说“下午 18 点”这种不自然的表达。
+14. 安全告警任务必须给 1–3 条 actions，不能留空：低风险也要给一条可执行的下一步（如“按日常时间打个电话确认”“查看最后位置”“今晚留意，无需处理”）。`;
 
 function localDateKey(ts = Date.now()) {
   const date = new Date(ts);
@@ -635,7 +636,9 @@ export function createAgentRuntime(deps: { db: AppDb; modelRouter: ModelRouter; 
       }
 
       payload = guardBriefClaims(input, payload, facts);
-      const decision = normalizeDecision(input, payload, citations, usedModel, deps.modelRouter.mode);
+      // 如实标注来源：没走真实模型时标 "rules"，不要因为路由器 mode=live 就冒充真实模型。
+      const modelLabel = usedModel ? deps.modelRouter.mode : "rules";
+      const decision = normalizeDecision(input, payload, citations, usedModel, modelLabel);
       steps.push({
         index: steps.length,
         type: "decision",
@@ -654,7 +657,7 @@ export function createAgentRuntime(deps: { db: AppDb; modelRouter: ModelRouter; 
         decision,
         steps,
         citations,
-        model: deps.modelRouter.mode,
+        model: decision.model,
         latencyMs: Date.now() - started
       });
 
@@ -672,7 +675,7 @@ export function createAgentRuntime(deps: { db: AppDb; modelRouter: ModelRouter; 
         fallbackDecision(input, facts),
         citations,
         false,
-        deps.modelRouter.mode
+        "rules"
       );
       const trace = await deps.db.agentTraces.create({
         elderId: input.elderId,
@@ -684,7 +687,7 @@ export function createAgentRuntime(deps: { db: AppDb; modelRouter: ModelRouter; 
         decision,
         steps,
         citations,
-        model: deps.modelRouter.mode,
+        model: decision.model,
         latencyMs: Date.now() - started
       });
       return { decision, traceId: trace.id };

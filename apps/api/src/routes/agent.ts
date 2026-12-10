@@ -104,7 +104,12 @@ export const agentRoutes: FastifyPluginAsync = async (server) => {
     });
 
     const controller = new AbortController();
-    req.raw.on("close", () => controller.abort());
+    const onClose = () => {
+      // 请求体读取结束也会触发 req.close；只有响应还没写完才视为客户端断开。
+      if (!reply.raw.writableEnded) controller.abort();
+    };
+    reply.raw.on("close", onClose);
+    req.raw.on("aborted", onClose);
     const keepAlive = setInterval(() => {
       if (!reply.raw.writableEnded) reply.raw.write(": keep-alive\n\n");
     }, 15_000);
@@ -132,7 +137,9 @@ export const agentRoutes: FastifyPluginAsync = async (server) => {
       });
     } finally {
       clearInterval(keepAlive);
-      reply.raw.end();
+      reply.raw.off("close", onClose);
+      req.raw.off("aborted", onClose);
+      if (!reply.raw.writableEnded) reply.raw.end();
     }
 
     return reply;

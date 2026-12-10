@@ -9,6 +9,7 @@ import {
   FAMILY_CODE_TTL_MS,
   findOrCreateElderUser,
   findOrCreateFamilyUser,
+  generateSixDigitCode,
   hashCode,
   isValidPhone,
   listFamilyLinkViews,
@@ -17,6 +18,7 @@ import {
 } from "../services/auth/accounts.js";
 import { requireAuth, requireRole } from "../services/auth/rbac.js";
 import { clearSessionCookie } from "../services/auth/session.js";
+import { createSmsSender, isSmsConfigured } from "../services/auth/sms.js";
 
 const DemoLoginSchema = z.object({
   // 演示入口只面向长辈与家人；机构/管理员不能通过免密演示登录获得权限。
@@ -97,10 +99,32 @@ export const authRoutes: FastifyPluginAsync = async (server) => {
       return reply.code(400).send({ error: "invalid_phone", message: "手机号格式不正确" });
     }
     if (!server.config.demoMode) {
-      return reply.code(503).send({
-        error: "sms_not_configured",
-        message: "短信服务尚未配置，请联系管理员或使用演示入口"
+      if (!isSmsConfigured(server.config)) {
+        return reply.code(503).send({
+          error: "sms_not_configured",
+          message: "短信服务尚未配置，请联系管理员或使用演示入口"
+        });
+      }
+      // 真实环境：生成一次性验证码，经可插拔短信网关下发，只存 HMAC 哈希。
+      const code = generateSixDigitCode();
+      const sent = await createSmsSender(server.config)(phone, code);
+      if (!sent.ok) {
+        return reply.code(502).send({
+          error: "sms_failed",
+          message: "验证码发送失败，请稍后重试或联系管理员"
+        });
+      }
+      const timestamp = Date.now();
+      const expiresAt = timestamp + FAMILY_CODE_TTL_MS;
+      await server.db.authCodes.create({
+        id: `code_${randomUUID()}`,
+        phone,
+        codeHash: hashCode(code, server.config.sessionSecret),
+        expiresAt,
+        createdAt: timestamp
       });
+      // 不返回验证码，也不写日志。
+      return { ok: true, expiresAt };
     }
 
     const now = Date.now();

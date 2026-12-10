@@ -52,6 +52,16 @@ export type DbHealthProfile = {
   updatedAt: number;
 };
 
+export type DbVitalRecord = {
+  id: string;
+  elderId: string;
+  systolic: number | null;
+  diastolic: number | null;
+  glucose: number | null;
+  ts: number;
+  source: string;
+};
+
 export type DbFamilyLink = {
   id: string;
   familyUserId: string;
@@ -370,6 +380,7 @@ export type DbInterview = {
 
 export type GeofenceShape = {
   type: "circle";
+  /** GeoJSON 顺序：[经度, 纬度] */
   center: [number, number];
   radius: number;
 };
@@ -405,6 +416,7 @@ export type DbMissingPoster = {
   lastSeenTs: number | null;
   clothing: string | null;
   contact: string;
+  photoUploadId: string | null;
   shareToken: string;
   expiresAt: number;
   status: string;
@@ -475,6 +487,7 @@ export const DEMO_RESET_TABLES = [
   "elder_invites",
   "family_links",
   "health_profiles",
+  "vital_records",
   "privacy",
   "profiles",
   "consents",
@@ -898,9 +911,65 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
     }
   };
 
+  const vitals = {
+    async create(input: {
+      elderId: string;
+      systolic?: number | null;
+      diastolic?: number | null;
+      glucose?: number | null;
+      ts?: number;
+      source?: string;
+    }): Promise<DbVitalRecord> {
+      const id = `vt_${randomUUID()}`;
+      const ts = input.ts ?? Date.now();
+      await sql.prepare(
+        `INSERT INTO vital_records (id, elder_id, systolic, diastolic, glucose, ts, source)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      ).run(
+        id,
+        input.elderId,
+        input.systolic ?? null,
+        input.diastolic ?? null,
+        input.glucose ?? null,
+        ts,
+        input.source ?? "manual"
+      );
+      return {
+        id,
+        elderId: input.elderId,
+        systolic: input.systolic ?? null,
+        diastolic: input.diastolic ?? null,
+        glucose: input.glucose ?? null,
+        ts,
+        source: input.source ?? "manual"
+      };
+    },
+    async listByElder(elderId: string, from: number, to: number, limit = 100): Promise<DbVitalRecord[]> {
+      const rows = (await sql
+        .prepare(
+          `SELECT * FROM vital_records
+           WHERE elder_id = ? AND ts >= ? AND ts <= ?
+           ORDER BY ts DESC LIMIT ?`
+        )
+        .all(elderId, from, to, Math.max(1, Math.min(limit, 500)))) as any[];
+      return rows.map((row) => ({
+        id: String(row.id),
+        elderId: String(row.elder_id),
+        systolic: row.systolic === null ? null : Number(row.systolic),
+        diastolic: row.diastolic === null ? null : Number(row.diastolic),
+        glucose: row.glucose === null ? null : Number(row.glucose),
+        ts: Number(row.ts),
+        source: String(row.source ?? "manual")
+      }));
+    },
+    async latest(elderId: string): Promise<DbVitalRecord | null> {
+      const rows = await vitals.listByElder(elderId, 0, Date.now(), 1);
+      return rows[0] ?? null;
+    }
+  };
+
   const sessions = {
-    async get(id: string): Promise<DbSession | null> {
-      const row = await sql.prepare("SELECT * FROM sessions WHERE id = ?").get(id) as any;
+    async get(id: string): Promise<DbSession | null> {      const row = await sql.prepare("SELECT * FROM sessions WHERE id = ?").get(id) as any;
       if (!row) return null;
       return {
         id: String(row.id),
@@ -1057,6 +1126,12 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
         startedAt: Number(row.started_at),
         expiresAt: Number(row.expires_at)
       };
+    },
+    async getByFamilyConfirmId(familyConfirmId: string): Promise<DbCoolingOff | null> {
+      const row = await sql
+        .prepare("SELECT id FROM cooling_offs WHERE family_confirm_id = ? ORDER BY started_at DESC LIMIT 1")
+        .get(familyConfirmId) as any;
+      return row ? coolingOffs.get(String(row.id)) : null;
     },
     async setStatus(id: string, status: string, outcome?: string): Promise<void> {
       await sql.prepare("UPDATE cooling_offs SET status = ?, outcome = ? WHERE id = ?")
@@ -1469,6 +1544,7 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
       lastSeenTs: row.last_seen_ts === null ? null : Number(row.last_seen_ts),
       clothing: dec<string>(row.clothing_enc),
       contact: dec<string>(row.contact_enc) ?? "",
+      photoUploadId: row.photo_upload_id ? String(row.photo_upload_id) : null,
       shareToken: String(row.share_token),
       expiresAt: Number(row.expires_at),
       status: String(row.status),
@@ -1525,6 +1601,42 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
     async getById(id: string): Promise<DbUpload | null> {
       const row = await sql.prepare("SELECT * FROM uploads WHERE id = ?").get(id) as any;
       return row ? mapUpload(row) : null;
+    },
+    async listOlderThan(ts: number): Promise<DbUpload[]> {
+      const rows = (await sql
+        .prepare("SELECT * FROM uploads WHERE created_at < ? ORDER BY created_at ASC")
+        .all(ts)) as any[];
+      return rows.map(mapUpload);
+    },
+    async remove(id: string): Promise<void> {
+      await sql.prepare("DELETE FROM uploads WHERE id = ?").run(id);
+    },
+    /** 被业务数据引用到的上传 id（含记忆相册里的 JSON 数组），用于保留期清理时避免删掉在用文件 */
+    async referencedIds(): Promise<string[]> {
+      const ids = new Set<string>();
+      const memoryRows = (await sql
+        .prepare("SELECT photo_ids_json FROM memories WHERE photo_ids_json IS NOT NULL")
+        .all()) as any[];
+      for (const row of memoryRows) {
+        for (const id of parseJson<string[]>(row.photo_ids_json, [])) {
+          if (typeof id === "string" && id) ids.add(id);
+        }
+      }
+      const references: Array<[string, string]> = [
+        ["story_books", "cover_upload_id"],
+        ["medications", "photo_upload_id"],
+        ["scam_checks", "image_upload_id"],
+        ["missing_posters", "photo_upload_id"]
+      ];
+      for (const [table, column] of references) {
+        const rows = (await sql
+          .prepare(`SELECT ${column} AS ref_id FROM ${table} WHERE ${column} IS NOT NULL`)
+          .all()) as any[];
+        for (const row of rows) {
+          if (typeof row.ref_id === "string" && row.ref_id) ids.add(row.ref_id);
+        }
+      }
+      return [...ids];
     }
   };
 
@@ -1568,9 +1680,15 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
         );
       return (await memories.getById(id))!;
     },
-    async listByElder(elderId: string): Promise<DbMemory[]> {
+    async listByElder(
+      elderId: string,
+      options: { familyVisibleOnly?: boolean } = {}
+    ): Promise<DbMemory[]> {
+      const filter = options.familyVisibleOnly
+        ? " AND visibility <> 'private' AND consent = 1"
+        : "";
       const rows = await sql.prepare(
-          "SELECT * FROM memories WHERE elder_id = ? AND status = 'active' ORDER BY created_at DESC"
+          `SELECT * FROM memories WHERE elder_id = ? AND status = 'active'${filter} ORDER BY created_at DESC`
         )
         .all(elderId) as any[];
       return rows.map(mapMemory);
@@ -1772,6 +1890,12 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
   const geofences = {
     async listByElder(elderId: string): Promise<DbGeofence[]> {
       const rows = await sql.prepare("SELECT * FROM geofences WHERE elder_id = ? AND active = 1 ORDER BY created_at ASC")
+        .all(elderId) as any[];
+      return rows.map(mapGeofence);
+    },
+    /** 含已暂停的区域，供照护设置页管理使用 */
+    async listAllByElder(elderId: string): Promise<DbGeofence[]> {
+      const rows = await sql.prepare("SELECT * FROM geofences WHERE elder_id = ? ORDER BY created_at ASC")
         .all(elderId) as any[];
       return rows.map(mapGeofence);
     },
@@ -1991,6 +2115,38 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
         scheduledTime: input.scheduledTime ?? null,
         ts
       };
+    },
+    async upsert(input: {
+      medicationId: string;
+      elderId: string;
+      status: "taken" | "skipped" | "late";
+      scheduledTime?: string | null;
+      ts?: number;
+    }): Promise<DbMedicationLog> {
+      const ts = input.ts ?? Date.now();
+      const dayStart = new Date(ts);
+      dayStart.setHours(0, 0, 0, 0);
+      const existing = (await sql
+        .prepare(
+          `SELECT * FROM medication_logs
+           WHERE elder_id = ? AND medication_id = ? AND COALESCE(scheduled_time, '') = ? AND ts >= ?
+           ORDER BY ts DESC LIMIT 1`
+        )
+        .get(input.elderId, input.medicationId, input.scheduledTime ?? "", dayStart.getTime())) as any;
+      if (existing) {
+        await sql
+          .prepare("UPDATE medication_logs SET status = ?, ts = ? WHERE id = ?")
+          .run(input.status, ts, String(existing.id));
+        return {
+          id: String(existing.id),
+          medicationId: input.medicationId,
+          elderId: input.elderId,
+          status: input.status,
+          scheduledTime: input.scheduledTime ?? null,
+          ts
+        };
+      }
+      return medicationLogs.create(input);
     },
     async listByElder(elderId: string, from: number, to: number): Promise<DbMedicationLog[]> {
       const rows = await sql.prepare(
@@ -2277,6 +2433,10 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
         .get(elderId, briefDate) as any;
       return row ? mapAgentBrief(row) : null;
     },
+    async deleteByDate(elderId: string, briefDate: string): Promise<void> {
+      await sql.prepare("DELETE FROM agent_briefs WHERE elder_id = ? AND brief_date = ?")
+        .run(elderId, briefDate);
+    },
     async deleteBefore(date: string): Promise<number> {
       const result = await sql.prepare("DELETE FROM agent_briefs WHERE brief_date < ?").run(date);
       return Number(result.changes ?? 0);
@@ -2346,6 +2506,7 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
     users,
     elders,
     healthProfiles,
+    vitals,
     sessions,
     confirmations,
     coolingOffs,

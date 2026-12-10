@@ -55,6 +55,17 @@ export const SCHEMA_SQL = `
       updated_at INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS vital_records (
+      id TEXT PRIMARY KEY,
+      elder_id TEXT NOT NULL,
+      systolic INTEGER,
+      diastolic INTEGER,
+      glucose REAL,
+      ts INTEGER NOT NULL,
+      source TEXT NOT NULL DEFAULT 'manual'
+    );
+    CREATE INDEX IF NOT EXISTS idx_vital_records_elder ON vital_records(elder_id, ts DESC);
+
     CREATE TABLE IF NOT EXISTS family_links (
       id TEXT PRIMARY KEY,
       family_user_id TEXT NOT NULL,
@@ -490,6 +501,17 @@ export const MYSQL_SCHEMA_SQL = `
       diet_notes VARCHAR(255),
       home_address VARCHAR(255),
       updated_at BIGINT NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS vital_records (
+      id VARCHAR(64) PRIMARY KEY,
+      elder_id VARCHAR(64) NOT NULL,
+      systolic INT,
+      diastolic INT,
+      glucose DOUBLE,
+      ts BIGINT NOT NULL,
+      source VARCHAR(32) NOT NULL DEFAULT 'manual',
+      KEY idx_vital_records_elder (elder_id, ts DESC)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
     CREATE TABLE IF NOT EXISTS family_links (

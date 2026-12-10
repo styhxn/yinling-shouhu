@@ -19,7 +19,7 @@ export function testConfig(overrides: ConfigOverrides = {}): ConfigOverrides {
     dbPath: ":memory:",
     db: { driver: "sqlite", url: "", poolMax: 5, ssl: false },
     publicDir: path.join(dir, "public"),
-    uploadsDir: path.join(dir, "public", "uploads"),
+    uploadsDir: path.join(dir, "uploads"),
     demoMode: true,
     demoResetToken: "test-reset",
     sessionSecret: "test-session-secret",

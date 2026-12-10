@@ -35,6 +35,11 @@ const HIGH_RULES: Rule[] = [
   { pattern: /稳赚不赔|内幕消息|保本高息|高额回报|跟着老师做/, reason: "承诺稳赚/内幕消息是投资理财诈骗的典型话术", type: "investment" },
   { pattern: /提现.{0,8}(充值|保证金|解冻)|先充.{0,8}(才能|方可)提现/, reason: "先充值/交保证金才能提现，是虚假投资平台的常见套路", type: "investment" },
   { pattern: /刷单|做任务返利|垫付|连单/, reason: "刷单返利本身就是违法且高发的诈骗类型", type: "part_time" },
+  {
+    pattern: /(贷款|借款|无抵押|征信)[^。！？]{0,16}(手续费|保证金|解冻费|验证金|先交|先付|先汇)/,
+    reason: "放款前先收手续费或保证金，是虚假贷款类诈骗的典型特征",
+    type: "loan"
+  },
   { pattern: /神药|特效药|包治|根治|抗癌|降三高/, reason: "保健品/药品夸大疗效，可能既骗钱又耽误治疗", type: "health_product" },
   { pattern: /中奖|补贴|退税|领取.{0,6}(奖金|补助)/, reason: "先交钱/填银行卡才能领奖/领补贴，通常是诈骗", type: "prize" }
 ];
@@ -112,7 +117,7 @@ export function analyzeScam(input: {
       actions: ["先不要转账", "把截图发给家人一起看", "通过官方渠道核实"],
       questionsToAsk: ["对方是否要求你转账或提供验证码？", "对方是否让你不要告诉家人？"],
       sources: SOURCES,
-      disclaimer: "图片识别将在后续版本接入。当前请先人工核实，不要转账。"
+      disclaimer: "规则引擎不解析图片内容，请先人工核实，不要转账。"
     };
   }
 

@@ -133,12 +133,21 @@ function applyFidelity(input: {
 }
 
 export function createStoryService(db: AppDb, modelRouter: ModelRouter) {
-  async function generate(input: { elderId: string; memoryIds: string[]; style?: string }) {
+  async function generate(input: {
+    elderId: string;
+    memoryIds: string[];
+    style?: string;
+    includePrivate?: boolean;
+  }) {
     const ids = Array.from(new Set(input.memoryIds));
     const memories = (await Promise.all(ids.map((id) => db.memories.getById(id))))
       .filter(
         (memory): memory is DbMemory =>
-          Boolean(memory) && memory!.elderId === input.elderId && memory!.status === "active"
+          Boolean(memory) &&
+          memory!.elderId === input.elderId &&
+          memory!.status === "active" &&
+          (input.includePrivate === true ||
+            (memory!.visibility !== "private" && memory!.consent === true))
       );
 
     if (!memories.length) throw new Error("no_memories");

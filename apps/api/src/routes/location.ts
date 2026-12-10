@@ -1,14 +1,22 @@
 import type { FastifyPluginAsync } from "fastify";
 import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { z } from "zod";
 import { resolveElderId } from "../services/auth/elder.js";
-import { requireAuth } from "../services/auth/rbac.js";
+import { requireAuth, canAccessElder } from "../services/auth/rbac.js";
 import { distanceToGeofence, isInsideGeofence } from "../services/safety/geofence.js";
 
+// shape.center 统一使用 GeoJSON 顺序：[经度, 纬度]
 const CircleShapeSchema = z.object({
   type: z.literal("circle"),
-  center: z.tuple([z.number(), z.number()]),
+  center: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
   radius: z.number().min(50).max(10_000)
+});
+
+const GeofenceQuerySchema = z.object({
+  elderId: z.string().max(80).optional(),
+  all: z.enum(["1", "true"]).optional()
 });
 
 const GeofenceCreateSchema = z.object({
@@ -81,6 +89,14 @@ function formatTime(ts: number | null) {
   });
 }
 
+function maskPhoneNumbers(value: string) {
+  return value.replace(/\+?\d[\d\s-]{5,}\d/g, (raw) => {
+    const digits = raw.replace(/\D/g, "");
+    if (digits.length < 7) return raw;
+    return `${digits.slice(0, 3)}****${digits.slice(-4)}`;
+  });
+}
+
 function posterHtml(input: {
   name: string;
   age: number | null;
@@ -88,6 +104,7 @@ function posterHtml(input: {
   lastSeenTs: number | null;
   clothing: string | null;
   contact: string;
+  photoDataUrl: string | null;
 }) {
   const age = input.age === null ? "" : `${input.age} 岁`;
   return `<!doctype html>
@@ -103,6 +120,7 @@ function posterHtml(input: {
   .seal { display: inline-block; padding: 6px 10px; border: 1px solid #8C3B2E; color: #8C3B2E; font-size: 12px; letter-spacing: 0.2em; }
   h1 { margin: 18px 0 6px; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 38px; font-weight: 600; }
   .sub { color: #5C6B66; margin: 0 0 28px; }
+  .photo { display: block; width: 100%; max-height: 360px; object-fit: cover; margin: 0 0 24px; border: 1px solid #E7EBE4; }
   .row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 12px 0; border-top: 1px solid #E7EBE4; }
   .row dt { color: #7A8983; font-size: 13px; }
   .row dd { margin: 0; font-size: 16px; line-height: 1.6; }
@@ -115,11 +133,12 @@ function posterHtml(input: {
     <span class="seal">寻人</span>
     <h1>${escapeHtml(input.name)}</h1>
     <p class="sub">${age}${age ? " · " : ""}请帮忙留意，谢谢</p>
+    ${input.photoDataUrl ? `<img class="photo" src="${input.photoDataUrl}" alt="${escapeHtml(input.name)}的照片" />` : ""}
     <dl>
-      <div class="row"><dt>最后出现</dt><dd>${escapeHtml(input.lastSeenText)}</dd></div>
+      <div class="row"><dt>最后出现</dt><dd>${escapeHtml(maskPhoneNumbers(input.lastSeenText))}</dd></div>
       <div class="row"><dt>时间</dt><dd>${formatTime(input.lastSeenTs)}</dd></div>
       ${input.clothing ? `<div class="row"><dt>衣着</dt><dd>${escapeHtml(input.clothing)}</dd></div>` : ""}
-      <div class="row"><dt>联系人</dt><dd>${escapeHtml(input.contact)}</dd></div>
+      <div class="row"><dt>联系人</dt><dd>${escapeHtml(maskPhoneNumbers(input.contact))}</dd></div>
     </dl>
     <a class="call" href="tel:110">拨打 110</a>
     <p class="note">位置信息由家人提供，已做模糊处理。如见到相似长辈，请先确保安全，再联系家人或拨打 110。</p>
@@ -130,11 +149,14 @@ function posterHtml(input: {
 
 export const locationRoutes: FastifyPluginAsync = async (server) => {
   server.get("/geofence", { preHandler: requireAuth }, async (req, reply) => {
-    const query = TimeRangeSchema.safeParse(req.query);
+    const query = GeofenceQuerySchema.safeParse(req.query);
     if (!query.success) return reply.code(400).send({ error: "invalid_body" });
     const elderId = await resolveElderId(req, query.data.elderId);
     if (!elderId) return reply.code(403).send({ error: "forbidden" });
-    return { items: await server.db.geofences.listByElder(elderId) };
+    const items = query.data.all
+      ? await server.db.geofences.listAllByElder(elderId)
+      : await server.db.geofences.listByElder(elderId);
+    return { items };
   });
 
   server.post("/geofence", { preHandler: requireAuth }, async (req, reply) => {
@@ -199,6 +221,7 @@ export const locationRoutes: FastifyPluginAsync = async (server) => {
       source: parsed.data.source ?? "demo",
       ts: Date.now()
     };
+    const previous = await server.db.locations.latest(elderId);
     await server.db.locations.insert(point);
     server.eventBus.publish({
       type: "location.updated",
@@ -207,48 +230,83 @@ export const locationRoutes: FastifyPluginAsync = async (server) => {
     });
 
     const geofences = await server.db.geofences.listByElder(elderId);
-    const inside = geofences.every((geofence) => isInsideGeofence(point, geofence.shape));
+    const inside =
+      geofences.length === 0 ||
+      geofences.some((geofence) => isInsideGeofence(point, geofence.shape));
     const alerts = [];
     let exitAddress: string | null | undefined;
 
     for (const geofence of geofences) {
-      if (!geofence.notifyOn.includes("exit")) continue;
-      if (isInsideGeofence(point, geofence.shape)) continue;
-      if (await server.db.safetyAlerts.hasRecent(elderId, "geofence.exit", Date.now() - 5 * 60 * 1000)) {
+      const insideNow = isInsideGeofence(point, geofence.shape);
+      // 只有上一个点明确在围栏外才算「刚回来」，首个点不做判断。
+      const insidePrevious = previous ? isInsideGeofence(previous, geofence.shape) : null;
+
+      if (insideNow && geofence.notifyOn.includes("enter") && insidePrevious === false) {
+        if (
+          await server.db.safetyAlerts.hasRecent(elderId, "geofence.enter", Date.now() - 5 * 60 * 1000)
+        ) {
+          continue;
+        }
+        const alert = await server.db.safetyAlerts.create({
+          elderId,
+          type: "geofence.enter",
+          level: "info",
+          payload: {
+            geofenceId: geofence.id,
+            geofenceName: geofence.name,
+            lastPoint: { lat: point.lat, lng: point.lng, ts: point.ts },
+            accuracy: point.accuracy,
+            locationSource: point.source
+          }
+        });
+        alerts.push(alert);
+        server.eventBus.publish({
+          type: "safety.alert",
+          ts: Date.now(),
+          payload: { alert }
+        });
         continue;
       }
-      const distance = Math.round(distanceToGeofence(point, geofence.shape));
-      if (typeof exitAddress === "undefined") {
-        if (point.source === "demo") {
-          exitAddress = null;
-        } else {
-          try {
-            exitAddress = (await server.address.reverse(point))?.address ?? null;
-          } catch {
+
+      if (!insideNow && geofence.notifyOn.includes("exit")) {
+        if (
+          await server.db.safetyAlerts.hasRecent(elderId, "geofence.exit", Date.now() - 5 * 60 * 1000)
+        ) {
+          continue;
+        }
+        const distance = Math.round(distanceToGeofence(point, geofence.shape));
+        if (typeof exitAddress === "undefined") {
+          if (point.source === "demo") {
             exitAddress = null;
+          } else {
+            try {
+              exitAddress = (await server.address.reverse(point))?.address ?? null;
+            } catch {
+              exitAddress = null;
+            }
           }
         }
+        const alert = await server.db.safetyAlerts.create({
+          elderId,
+          type: "geofence.exit",
+          level: "critical",
+          payload: {
+            geofenceId: geofence.id,
+            geofenceName: geofence.name,
+            distanceMeters: distance,
+            address: exitAddress,
+            lastPoint: { lat: point.lat, lng: point.lng, ts: point.ts },
+            accuracy: point.accuracy,
+            locationSource: point.source
+          }
+        });
+        alerts.push(alert);
+        server.eventBus.publish({
+          type: "safety.alert",
+          ts: Date.now(),
+          payload: { alert }
+        });
       }
-      const alert = await server.db.safetyAlerts.create({
-        elderId,
-        type: "geofence.exit",
-        level: "critical",
-        payload: {
-          geofenceId: geofence.id,
-          geofenceName: geofence.name,
-          distanceMeters: distance,
-          address: exitAddress,
-          lastPoint: { lat: point.lat, lng: point.lng, ts: point.ts },
-          accuracy: point.accuracy,
-          locationSource: point.source
-        }
-      });
-      alerts.push(alert);
-      server.eventBus.publish({
-        type: "safety.alert",
-        ts: Date.now(),
-        payload: { alert }
-      });
     }
 
     return { ok: true, point, inside, alerts };
@@ -301,12 +359,12 @@ export const locationRoutes: FastifyPluginAsync = async (server) => {
     const params = z.object({ id: z.string().min(1).max(80) }).safeParse(req.params);
     const body = AlertUpdateSchema.safeParse(req.body);
     if (!params.success || !body.success) return reply.code(400).send({ error: "invalid_body" });
-    const elderId = await resolveElderId(req);
-    if (!elderId) return reply.code(403).send({ error: "forbidden" });
-    const alerts = await server.db.safetyAlerts.listByElder(elderId);
-    const current = alerts.find((alert) => alert.id === params.data.id);
+    const current = await server.db.safetyAlerts.getById(params.data.id);
     if (!current) {
       return reply.code(404).send({ error: "not_found" });
+    }
+    if (!(await canAccessElder(req, current.elderId))) {
+      return reply.code(403).send({ error: "forbidden" });
     }
     await server.db.safetyAlerts.ack(params.data.id, body.data.status);
     server.eventBus.publish({
@@ -363,6 +421,18 @@ export const locationRoutes: FastifyPluginAsync = async (server) => {
         .send("<h1>链接已过期或不存在</h1>");
     }
     const age = poster.birthYear ? new Date().getFullYear() - poster.birthYear : null;
+    let photoDataUrl: string | null = null;
+    if (poster.photoUploadId) {
+      const upload = await server.db.uploads.getById(poster.photoUploadId);
+      if (upload && upload.size <= 3 * 1024 * 1024) {
+        try {
+          const buffer = await fs.readFile(path.join(server.config.uploadsDir, upload.path));
+          photoDataUrl = `data:${upload.mime};base64,${buffer.toString("base64")}`;
+        } catch {
+          photoDataUrl = null;
+        }
+      }
+    }
     return reply.type("text/html; charset=utf-8").send(
       posterHtml({
         name: poster.elderName,
@@ -370,7 +440,8 @@ export const locationRoutes: FastifyPluginAsync = async (server) => {
         lastSeenText: poster.lastSeenText,
         lastSeenTs: poster.lastSeenTs,
         clothing: poster.clothing,
-        contact: poster.contact
+        contact: poster.contact,
+        photoDataUrl
       })
     );
   });

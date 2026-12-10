@@ -63,6 +63,14 @@ function greetingFor(name: string, now = new Date()) {
   return `${name}，${prefix}`;
 }
 
+function timeSlot(ts = Date.now()) {
+  const hour = new Date(ts).getHours();
+  if (hour < 11) return "morning";
+  if (hour < 14) return "noon";
+  if (hour < 18) return "afternoon";
+  return "evening";
+}
+
 function viewFromContent(
   date: string,
   content: AgentBriefContent,
@@ -129,11 +137,19 @@ export function createBriefService(deps: {
       latest && circle ? Math.round(distanceToGeofence(latest, circle.shape)) : null;
     if (!input.refresh) {
       const existing = await deps.db.agentBriefs.getByDate(input.elderId, date);
-      if (existing && !locationOutdatesBrief(existing.content, latest, outside)) {
+      const cacheFresh =
+        existing &&
+        Date.now() - existing.updatedAt < 6 * 60 * 60 * 1000 &&
+        timeSlot(existing.updatedAt) === timeSlot();
+      if (existing && cacheFresh && !locationOutdatesBrief(existing.content, latest, outside)) {
         return {
           brief: viewFromContent(
             date,
-            existing.content,
+            {
+              ...existing.content,
+              // 问候语随当前时段更新，避免晚上还显示“早上好”。
+              greeting: greetingFor(await nameOf(input.elderId))
+            },
             existing.content.traceId ?? null,
             existing.updatedAt
           ),
@@ -228,7 +244,7 @@ export function createBriefService(deps: {
     return {
       brief: viewFromContent(
         date,
-        existing.content,
+        { ...existing.content, greeting: greetingFor(await nameOf(elderId)) },
         existing.content.traceId ?? null,
         existing.updatedAt
       ),
@@ -236,7 +252,11 @@ export function createBriefService(deps: {
     };
   }
 
-  return { generate, getCached };
+  async function invalidate(elderId: string): Promise<void> {
+    await deps.db.agentBriefs.deleteByDate(elderId, todayKey());
+  }
+
+  return { generate, getCached, invalidate };
 }
 
 export type BriefService = ReturnType<typeof createBriefService>;

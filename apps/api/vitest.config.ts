@@ -16,6 +16,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // 串行跑文件：避免多 worker 同时写 SSR 临时缓存时的权限冲突，CI 与本地结果一致。
+    fileParallelism: false,
     server: {
       deps: {
         external: ["node:sqlite"]

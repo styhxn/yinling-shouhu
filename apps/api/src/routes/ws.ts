@@ -35,7 +35,8 @@ export function canReceiveEvent(
   if (!user) return false;
   if (user.role === "admin") return true;
   const elderId = eventElderId(event);
-  if (!elderId) return true;
+  // 没有长辈归属的事件（旧版 qa/profile 广播）一律不下发，避免跨账号泄露。
+  if (!elderId) return false;
   if (user.role === "elder") return user.elderId === elderId;
   if (user.role === "family") return familyElderIds.includes(elderId);
   return false;

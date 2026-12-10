@@ -5,6 +5,7 @@ const LIVE_WINDOW_MS = 10 * 60 * 1000;
 
 const ALERT_LABELS: Record<string, string> = {
   "geofence.exit": "离开安全范围",
+  "geofence.enter": "回到安全范围",
   "location.stale": "位置长时间未更新",
   help_home: "找不到家求助",
   cooling_off: "转账冷静期",
@@ -38,10 +39,18 @@ export function createFamilyService(db: AppDb, address: AddressService) {
     const medications = await db.medications.listByElder(elderId);
     const logs = await db.medicationLogs.listByElder(elderId, startOfToday(), Date.now());
     const dueToday = medications.reduce((count, med) => count + med.schedule.length, 0);
-    const taken = logs.filter((log) => log.status === "taken").length;
-    const logged = logs.length;
+    const takenKeys = new Set(
+      logs
+        .filter((log) => log.status === "taken")
+        .map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}`)
+    );
+    const loggedKeys = new Set(
+      logs.map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}`)
+    );
+    const taken = Math.min(takenKeys.size, dueToday);
+    const logged = Math.min(loggedKeys.size, dueToday);
     const adherencePct =
-      dueToday > 0 && logged > 0 ? Math.round((taken / dueToday) * 100) : null;
+      dueToday > 0 && logged > 0 ? Math.min(100, Math.round((taken / dueToday) * 100)) : null;
     const alerts = await db.safetyAlerts.listByElder(elderId, "open");
     const pending = await db.familyConfirms.listPending(elderId);
     const memoryCount = await db.memories.countByElder(elderId);
@@ -96,12 +105,29 @@ export function createFamilyService(db: AppDb, address: AddressService) {
     const pending = await db.familyConfirms.listPending(elderId);
 
     const scheduled = medications.reduce((count, med) => count + med.schedule.length, 0) * 7;
-    const taken = logs.filter((log) => log.status === "taken").length;
-    const skipped = logs.filter((log) => log.status === "skipped").length;
-    const late = logs.filter((log) => log.status === "late").length;
-    const logged = logs.length;
+    const takenKeys = new Set(
+      logs
+        .filter((log) => log.status === "taken")
+        .map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}|${new Date(log.ts).toDateString()}`)
+    );
+    const skippedKeys = new Set(
+      logs
+        .filter((log) => log.status === "skipped")
+        .map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}|${new Date(log.ts).toDateString()}`)
+    );
+    const lateKeys = new Set(
+      logs
+        .filter((log) => log.status === "late")
+        .map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}|${new Date(log.ts).toDateString()}`)
+    );
+    const logged = new Set(
+      logs.map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}|${new Date(log.ts).toDateString()}`)
+    ).size;
+    const taken = Math.min(takenKeys.size, scheduled);
+    const skipped = skippedKeys.size;
+    const late = lateKeys.size;
     const adherencePct =
-      scheduled > 0 && logged > 0 ? Math.round((taken / scheduled) * 100) : null;
+      scheduled > 0 && logged > 0 ? Math.min(100, Math.round((taken / scheduled) * 100)) : null;
 
     const sections = [
       {

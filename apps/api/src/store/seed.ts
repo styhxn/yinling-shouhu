@@ -32,6 +32,15 @@ export async function seedDemo(db: SqlClient, masterKey: Buffer) {
     now
   );
 
+  const vital = db.prepare(
+    `INSERT INTO vital_records (id, elder_id, systolic, diastolic, glucose, ts, source)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ${ignoreExisting}`
+  );
+  await vital.run("vt_seed_1", "e_li", 132, 84, 6.6, now - 2 * 24 * 60 * 60 * 1000, "demo");
+  await vital.run("vt_seed_2", "e_li", 128, 80, 6.2, now - 24 * 60 * 60 * 1000, "demo");
+  await vital.run("vt_seed_3", "e_li", 126, 78, 6.0, now - 3 * 60 * 60 * 1000, "demo");
+
   const user = db.prepare(
     `INSERT INTO users (id, role, display_name, elder_id, created_at)
      VALUES (?, ?, ?, ?, ?)
@@ -217,7 +226,8 @@ export async function seedDemo(db: SqlClient, masterKey: Buffer) {
     now
   );
 
-  // 两条安全记录：一条待家人查看的越界提醒，一条已处理的回家求助，演示列表不再空白。
+  // 安全历史：一次已处理的越界和一次已处理的回家求助。
+  // 默认保持“当前位置在家附近”，让首页是平静状态；现场演示越界时用“模拟走出围栏”。
   const alert = db.prepare(
     `INSERT INTO safety_alerts
       (id, elder_id, type, level, payload_json, status, created_at, handled_by, handled_at)
@@ -232,12 +242,13 @@ export async function seedDemo(db: SqlClient, masterKey: Buffer) {
     JSON.stringify({
       geofenceName: "家附近",
       distanceMeters: 1200,
-      address: "湖南路与云南路交叉口"
+      address: "湖南路与云南路交叉口",
+      note: "去菜场买菜，已电话确认"
     }),
-    "open",
-    now - 38 * 60 * 1000,
-    null,
-    null
+    "resolved",
+    now - 3 * 24 * 60 * 60 * 1000,
+    "u_family",
+    now - 3 * 24 * 60 * 60 * 1000 + 12 * 60 * 1000
   );
   await alert.run(
     "al_seed_help",
@@ -262,10 +273,26 @@ export async function seedDemo(db: SqlClient, masterKey: Buffer) {
     "u_family",
     now - 2 * 24 * 60 * 60 * 1000 + 15 * 60 * 1000
   );
-  // 每次启动刷新未处理提醒的时间，演示时不会显示成几天前的旧消息。
-  await db
-    .prepare("UPDATE safety_alerts SET created_at = ? WHERE id = 'al_seed_geofence' AND status = 'open'")
-    .run(now - 38 * 60 * 1000);
+
+  // 家人端保留一条待确认的转账风险，演示“冷静期 -> 家人确认”的闭环。
+  // 默认不产生打开的安全告警，首页仍保持平静。
+  const confirm = db.prepare(
+    `INSERT INTO family_confirms (id, elder_id, type, payload_json, status, created_at)
+     VALUES (?, ?, ?, ?, 'pending', ?)
+     ${ignoreExisting}`
+  );
+  await confirm.run(
+    "fc_seed_transfer",
+    "e_li",
+    "transfer",
+    JSON.stringify({
+      amount: 3800,
+      counterparty: "康养中心客服",
+      reason: "对方称可以领取免费体检名额，要求先转保证金",
+      requestedBy: "u_elder"
+    }),
+    now - 25 * 60 * 1000
+  );
 
   const memory = db.prepare(
     `INSERT INTO memories

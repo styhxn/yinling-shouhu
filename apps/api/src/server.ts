@@ -110,7 +110,17 @@ export async function createServer(options: CreateServerOptions = {}) {
     }
   });
 
+  /** 健康档案 / 用药变更后统一失效下游缓存：AI 简报 + 饮食计划。
+   *  二者都依赖健康与用药数据；集中到这里可避免新增写入点时漏掉某一个。 */
+  async function invalidateElderCaches(elderId: string): Promise<void> {
+    await Promise.allSettled([
+      brief.invalidate(elderId),
+      Promise.resolve().then(() => diet.invalidate(elderId))
+    ]);
+  }
+
   server.decorateRequest("user", null);
+  server.decorate("invalidateElderCaches", invalidateElderCaches);
   server.decorate("config", config);
   server.decorate("db", db);
   server.decorate("eventBus", eventBus);
@@ -156,7 +166,12 @@ export async function createServer(options: CreateServerOptions = {}) {
       pathname.startsWith("/dh-live-api") ||
       pathname.startsWith("/api/memory/interview") ||
       pathname === "/api/memory/story/generate" ||
+      pathname === "/api/memory/profile" ||
       pathname === "/api/safety/scam/check" ||
+      pathname === "/api/safety/anti-fraud/search" ||
+      pathname === "/api/medications/scan" ||
+      pathname === "/api/family/report/weekly" ||
+      pathname === "/api/weather/today" ||
       pathname.startsWith("/api/safety/roleplay") ||
       pathname.startsWith("/api/diet");
     const isAuthPath =
@@ -331,6 +346,7 @@ declare module "fastify" {
   }
 
   interface FastifyInstance {
+    invalidateElderCaches: (elderId: string) => Promise<void>;
     config: AppConfig;
     db: AppDb;
     eventBus: ReturnType<typeof createEventBus>;

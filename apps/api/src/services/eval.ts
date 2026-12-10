@@ -98,13 +98,21 @@ const SCAM_CASES: Array<{ id: string; text: string; expected: ScamExpected }> = 
   },
   {
     id: "scam_customer_service",
+    // 冒充客服 + 陌生链接属于中高之间：规则引擎给 medium，真实模型常给 high。
+    // 只要求不得低估为 low/unknown，避免用例随模型波动变红。
     text: "我是客服，你的订单异常需要退款，点这个链接处理。",
-    expected: { riskLevel: "medium", scamType: "customer_service", requireAny: ["链接", "客服"] }
+    expected: {
+      riskLevel: "medium",
+      riskLevels: ["medium", "high"],
+      scamType: "customer_service",
+      requireAny: ["链接", "客服"]
+    }
   },
   {
     id: "scam_loan",
+    // 放款前先收手续费/保证金是虚假贷款的核心话术，对长辈属于高危，与知识库 af_loan 口径一致。
     text: "无抵押贷款，额度高，先交手续费。",
-    expected: { riskLevel: "medium", scamType: "loan", requireAny: ["贷款", "手续费"] }
+    expected: { riskLevel: "high", scamType: "loan", requireAny: ["贷款", "手续费"] }
   },
   {
     id: "scam_normal",

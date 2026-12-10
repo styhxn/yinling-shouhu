@@ -108,6 +108,8 @@ export type WeatherToday = {
   tempC: number | null;
   hiC: number | null;
   loC: number | null;
+  /** 数据来源：高德 / Open-Meteo / 演示数据，便于前端如实标注。 */
+  source?: "amap" | "open-meteo" | "demo";
   updatedAt: number;
 };
 

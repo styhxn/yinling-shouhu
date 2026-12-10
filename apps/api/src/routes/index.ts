@@ -13,20 +13,11 @@ import { memoryRoutes } from "./memory.js";
 import { roleplayRoutes } from "./roleplay.js";
 import { safetyRoutes } from "./safety.js";
 import { uploadRoutes } from "./uploads.js";
-import { privacyRoutes } from "./privacy.js";
-import { profileRoutes } from "./profile.js";
-import { recordsRoutes } from "./records.js";
 import { qaRoutes } from "./qa.js";
 import { mockRoutes } from "./mock.js";
 import { wsRoutes } from "./ws.js";
-import { emergencyRoutes } from "./emergency.js";
-import { remindersRoutes } from "./reminders.js";
-import { weatherRoutes } from "./weather.js";
-import { weatherAgentRoutes } from "./weatherAgent.js";
-import { vitalityRoutes } from "./vitality.js";
 import { dhLiveRoutes } from "./dhLive.js";
-import { adviceRoutes } from "./advice.js";
-import { analysisRoutes } from "./analysis.js";
+import { weatherRoutes } from "./weather.js";
 
 export async function registerRoutes(server: FastifyInstance) {
   // 旧版单人模式接口仍保留给历史页面，但必须登录后才能访问；避免匿名读写健康档案、录音与提醒。
@@ -52,18 +43,11 @@ export async function registerRoutes(server: FastifyInstance) {
   await server.register(familyRoutes, { prefix: "/api/family" });
   await server.register(memoryRoutes, { prefix: "/api/memory" });
   await server.register(adminRoutes, { prefix: "/api/admin" });
+  await server.register(weatherRoutes, { prefix: "/api/weather" });
   await server.register(healthRoutes);
-  await legacyWithAuth(privacyRoutes, "/privacy");
-  await legacyWithAuth(profileRoutes, "/profile");
-  await legacyWithAuth(recordsRoutes, "/records");
+  // 旧的单用户全局资料/指标接口已下线：它们共用一份 store.json，会造成跨账号读写。
+  // 仅保留 /qa/ask 作为历史兼容接口，且不再读取全局档案。
   await legacyWithAuth(qaRoutes, "/qa");
-  await legacyWithAuth(emergencyRoutes, "/emergency");
-  await legacyWithAuth(remindersRoutes, "/reminders");
-  await legacyWithAuth(weatherAgentRoutes, "/api/weather");
-  await legacyWithAuth(weatherRoutes, "/weather");
-  await legacyWithAuth(vitalityRoutes, "/vitality");
-  await legacyWithAuth(adviceRoutes, "/advice");
-  await legacyWithAuth(analysisRoutes, "/analysis");
   await server.register(mockRoutes, { prefix: "/mock" });
   await server.register(wsRoutes);
   await server.register(dhLiveRoutes, { prefix: "/dh-live-api" });

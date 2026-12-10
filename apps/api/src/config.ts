@@ -38,6 +38,17 @@ export type AppConfig = {
   sessionTtlMs: number;
   masterKeyB64: string;
   amapWebKey: string;
+  /** 无高德 Key 时是否允许访问免密钥的 Open-Meteo 公共天气接口。 */
+  weatherPublicFallback: boolean;
+  sms: {
+    /** 目前支持通用 webhook；留空表示未配置，非演示模式返回 503。 */
+    provider: string;
+    webhookUrl: string;
+    webhookToken: string;
+    signName: string;
+    templateCode: string;
+    timeoutMs: number;
+  };
   corsOrigins: string[];
   trustProxy: boolean;
   rateLimit: {
@@ -55,6 +66,7 @@ export type AppConfig = {
     auditDays: number;
     alertDays: number;
     posterDays: number;
+    uploadDays: number;
   };
   llm: {
     mode: LlmMode;
@@ -224,7 +236,9 @@ export function loadConfig(overrides: ConfigOverrides = {}): AppConfig {
     },
     publicDir,
     webDistDir,
-    uploadsDir: overrides.uploadsDir ?? path.join(publicDir, "uploads"),
+    uploadsDir:
+      overrides.uploadsDir ??
+      path.resolve(process.cwd(), env("UPLOAD_DIR") || path.join(dataDir, "uploads")),
     demoMode: overrides.demoMode ?? (env("DEMO_MODE") === "1" || envName === "test"),
     demoResetToken: overrides.demoResetToken ?? (env("DEMO_RESET_TOKEN") || "change-me"),
     cookieName: overrides.cookieName ?? "yl_session",
@@ -233,6 +247,20 @@ export function loadConfig(overrides: ConfigOverrides = {}): AppConfig {
     sessionTtlMs: overrides.sessionTtlMs ?? num("SESSION_TTL_MS", 7 * 24 * 60 * 60 * 1000),
     masterKeyB64: overrides.masterKeyB64 ?? (env("MASTER_KEY") || env("APP_MASTER_KEY_B64")),
     amapWebKey: overrides.amapWebKey ?? (env("AMAP_WEB_KEY") || env("AMAP_API_KEY")),
+    // 测试环境默认不访问外部天气接口，保证 CI 稳定；需要验证该链路的用例可显式打开。
+    weatherPublicFallback:
+      overrides.weatherPublicFallback ??
+      (envName === "test" ? false : bool("WEATHER_PUBLIC_FALLBACK", true)),
+    sms:
+      overrides.sms ??
+      {
+        provider: env("SMS_PROVIDER").toLowerCase(),
+        webhookUrl: env("SMS_WEBHOOK_URL"),
+        webhookToken: env("SMS_WEBHOOK_TOKEN"),
+        signName: env("SMS_SIGN_NAME"),
+        templateCode: env("SMS_TEMPLATE_CODE"),
+        timeoutMs: num("SMS_TIMEOUT_MS", 5_000)
+      },
     corsOrigins,
     trustProxy: overrides.trustProxy ?? bool("TRUST_PROXY", false),
     rateLimit: {
@@ -249,7 +277,8 @@ export function loadConfig(overrides: ConfigOverrides = {}): AppConfig {
       toolLogDays: overrides.retention?.toolLogDays ?? num("RETENTION_TOOL_LOG_DAYS", 30),
       auditDays: overrides.retention?.auditDays ?? num("RETENTION_AUDIT_DAYS", 180),
       alertDays: overrides.retention?.alertDays ?? num("RETENTION_ALERT_DAYS", 180),
-      posterDays: overrides.retention?.posterDays ?? num("RETENTION_POSTER_DAYS", 7)
+      posterDays: overrides.retention?.posterDays ?? num("RETENTION_POSTER_DAYS", 7),
+      uploadDays: overrides.retention?.uploadDays ?? num("RETENTION_UPLOAD_DAYS", 30)
     },
     llm: {
       mode: overrides.llm?.mode ?? (shouldMock ? "mock" : "live"),

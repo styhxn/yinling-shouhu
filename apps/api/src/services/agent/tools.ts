@@ -79,6 +79,16 @@ function formatMedications(items: Awaited<ReturnType<AppDb["medications"]["listB
     .join("\n");
 }
 
+function startOfToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function currentClock() {
+  return new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+}
+
 export function createToolRegistry(deps: ToolDeps): ToolRegistry {
   const tools: ToolDef[] = [
     {
@@ -106,31 +116,8 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
     },
     {
       name: "get_health_records",
-      description: "读取长辈近期的步数、睡眠、活动、心情等记录，用于健康建议。",
-      parameters: z.object({}),
-      jsonSchema: { type: "object", properties: {} },
-      risk: "read",
-      roles: ["elder", "family"],
-      requiresConfirmation: false,
-      async handler(_args, ctx) {
-        requireElder(ctx);
-        const metrics = await deps.store.getRecentMetrics();
-        const latest: Record<string, number> = {};
-        for (const metric of metrics) {
-          if (!(metric.type in latest)) latest[metric.type] = metric.value;
-        }
-        const parts = Object.entries(latest)
-          .slice(0, 5)
-          .map(([key, value]) => `${key}=${value}`);
-        return {
-          summary: parts.length ? `最近记录：${parts.join("，")}` : "还没有健康记录。",
-          data: latest
-        };
-      }
-    },
-    {
-      name: "get_medications",
-      description: "读取长辈当前的用药计划和服药时间。",
+      description:
+        "读取长辈的健康档案（慢病、过敏、饮食备注）、最近血压血糖和今天的用药打卡情况，用于健康建议。",
       parameters: z.object({}),
       jsonSchema: { type: "object", properties: {} },
       risk: "read",
@@ -138,10 +125,157 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
       requiresConfirmation: false,
       async handler(_args, ctx) {
         const elderId = requireElder(ctx);
-        const items = await deps.db.medications.listByElder(elderId);
+        const [health, medications, logs, latestVital] = await Promise.all([
+          deps.db.healthProfiles.getByElder(elderId),
+          deps.db.medications.listByElder(elderId),
+          deps.db.medicationLogs.listByElder(elderId, startOfToday(), Date.now()),
+          deps.db.vitals.latest(elderId)
+        ]);
+        const dueToday = medications.reduce((count, med) => count + med.schedule.length, 0);
+        const takenToday = new Set(
+          logs
+            .filter((log) => log.status === "taken")
+            .map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}`)
+        ).size;
+        const parts: string[] = [];
+        if (health?.conditions.length) parts.push(`慢病：${health.conditions.join("、")}`);
+        if (health?.allergies.length) parts.push(`过敏：${health.allergies.join("、")}`);
+        if (health?.dietNotes) parts.push(`饮食备注：${health.dietNotes}`);
+        if (dueToday > 0) parts.push(`今日用药：已打卡 ${takenToday}/${dueToday} 次`);
+        if (latestVital) {
+          const readAt = new Date(latestVital.ts).toLocaleString("zh-CN", {
+            month: "numeric",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+          const bits: string[] = [];
+          if (latestVital.systolic !== null && latestVital.diastolic !== null) {
+            bits.push(`血压 ${latestVital.systolic}/${latestVital.diastolic} mmHg`);
+          }
+          if (latestVital.glucose !== null) bits.push(`血糖 ${latestVital.glucose} mmol/L`);
+          if (bits.length) parts.push(`最近记录（${readAt}）：${bits.join("，")}`);
+        }
         return {
-          summary: formatMedications(items),
-          data: items
+          summary: parts.length ? parts.join("；") : "还没有健康档案，建议家人先在健康档案里补充慢病和过敏信息。",
+          data: {
+            health: health
+              ? {
+                  conditions: health.conditions,
+                  allergies: health.allergies,
+                  dietNotes: health.dietNotes
+                }
+              : null,
+            medications: { dueToday, takenToday },
+            vitals: latestVital,
+            citations: []
+          }
+        };
+      }
+    },
+    {
+      name: "get_family_messages",
+      description:
+        "读取家人和长辈最近的站内留言（谁说的、说了什么、什么时候）。回答家人说了什么、有没有留言时先调用。",
+      parameters: z.object({
+        limit: z.number().int().min(1).max(10).optional()
+      }),
+      jsonSchema: {
+        type: "object",
+        properties: {
+          limit: { type: "number", description: "返回条数，默认 5" }
+        }
+      },
+      risk: "read",
+      roles: ["elder", "family"],
+      requiresConfirmation: false,
+      async handler(args, ctx) {
+        const elderId = requireElder(ctx);
+        const limit = typeof args.limit === "number" ? args.limit : 5;
+        const items = await deps.db.familyMessages.listByElder(elderId, limit);
+        if (!items.length) {
+          return { summary: "还没有家人留言。", data: { items: [], citations: [] } };
+        }
+        const lines = items.map((item) => {
+          const who = item.fromRole === "family" ? "家人" : "长辈";
+          const when = new Date(item.createdAt).toLocaleString("zh-CN", {
+            month: "numeric",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+          return `${when} ${who}：${item.content.slice(0, 120)}`;
+        });
+        return {
+          summary: `最近 ${items.length} 条留言：\n${lines.join("\n")}`,
+          data: {
+            items: items.map((item) => ({
+              fromRole: item.fromRole,
+              content: item.content,
+              createdAt: item.createdAt,
+              read: item.read
+            })),
+            citations: []
+          }
+        };
+      }
+    },
+    {
+      name: "get_medications",
+      description:
+        "读取长辈当前的用药计划、今天的服药打卡和剩余次数，并给出下一次该吃的药。回答今天吃没吃药、还有几次时先调用。",
+      parameters: z.object({}),
+      jsonSchema: { type: "object", properties: {} },
+      risk: "read",
+      roles: ["elder", "family"],
+      requiresConfirmation: false,
+      async handler(_args, ctx) {
+        const elderId = requireElder(ctx);
+        const [items, logs] = await Promise.all([
+          deps.db.medications.listByElder(elderId),
+          deps.db.medicationLogs.listByElder(elderId, startOfToday(), Date.now())
+        ]);
+        const takenKeys = new Set(
+          logs
+            .filter((log) => log.status === "taken")
+            .map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}`)
+        );
+        const skippedKeys = new Set(
+          logs
+            .filter((log) => log.status === "skipped")
+            .map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}`)
+        );
+        const dueToday = items.reduce((count, med) => count + med.schedule.length, 0);
+        const takenToday = takenKeys.size;
+        const doses = items.flatMap((med) =>
+          med.schedule.map((slot) => {
+            const key = `${med.id}|${slot.time}`;
+            return {
+              medicationId: med.id,
+              name: med.name,
+              spec: med.spec,
+              dosage: med.dosage,
+              time: slot.time,
+              taken: takenKeys.has(key),
+              skipped: skippedKeys.has(key)
+            };
+          })
+        );
+        const nowClock = currentClock();
+        const remaining = doses
+          .filter((dose) => !dose.taken && !dose.skipped)
+          .sort((a, b) => a.time.localeCompare(b.time));
+        const next =
+          remaining.find((dose) => dose.time >= nowClock) ?? remaining[0] ?? null;
+        const plan = formatMedications(items);
+        const adherence =
+          dueToday > 0 ? `今天计划 ${dueToday} 次，已打卡 ${takenToday} 次，剩余 ${remaining.length} 次。` : "今天还没有用药计划。";
+        const nextLine = next
+          ? `下一次：${next.time} ${next.name}${next.spec ? ` ${next.spec}` : ""}${next.dosage ? `，${next.dosage}` : ""}。`
+          : "今天的计划都已经打卡或跳过。";
+        return {
+          summary: `当前时间 ${nowClock}。${adherence}${nextLine}\n计划：${plan}`,
+          data: { items, logs, dueToday, takenToday, remaining, next, citations: [] }
         };
       }
     },
@@ -269,7 +403,9 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
         const elderId = requireElder(ctx);
         const query: string = typeof args.query === "string" ? args.query.trim() : "";
         const limit: number = typeof args.limit === "number" ? args.limit : 3;
-        const items = await deps.db.memories.listByElder(elderId);
+        const items = await deps.db.memories.listByElder(elderId, {
+          familyVisibleOnly: ctx.user.role === "family"
+        });
         const compact = query.replace(/\s+/g, "").toLowerCase();
         const terms = new Set<string>();
         if (compact.length <= 8) terms.add(compact);
@@ -430,10 +566,7 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
       parameters: z.object({
         amount: z.number().positive().optional(),
         counterparty: z.string().max(100).optional(),
-        reason: z.string().max(500).optional(),
-        familyConfirmId: z.string().max(80).optional(),
-        coolingOffId: z.string().max(80).optional(),
-        expiresAt: z.number().optional()
+        reason: z.string().max(500).optional()
       }),
       jsonSchema: {
         type: "object",
@@ -455,17 +588,6 @@ export function createToolRegistry(deps: ToolDeps): ToolRegistry {
         };
       },
       async handler(args, ctx) {
-        if (typeof args.coolingOffId === "string" && typeof args.familyConfirmId === "string") {
-          return {
-            summary:
-              "冷静期已经启动，并已通知家人确认。请先不要转账；如对方催促、让你保密或共享屏幕，立即停止。",
-            data: {
-              coolingOffId: args.coolingOffId,
-              familyConfirmId: args.familyConfirmId,
-              expiresAt: typeof args.expiresAt === "number" ? args.expiresAt : null
-            }
-          };
-        }
         const elderId = requireElder(ctx);
         const created = await deps.coolingOff.start({
           elderId,

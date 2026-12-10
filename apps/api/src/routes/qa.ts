@@ -11,7 +11,7 @@ export const qaRoutes: FastifyPluginAsync = async (server) => {
       return reply.status(400).send({ error: "invalid_body" });
     }
 
-    const profile = await server.store.getProfile();
+    const current = req.user ? await server.db.users.getById(req.user.userId) : null;
     const messages: ChatMessage[] = [
       {
         role: "system",
@@ -21,7 +21,7 @@ export const qaRoutes: FastifyPluginAsync = async (server) => {
       {
         role: "user",
         content: JSON.stringify({
-          profile: profile ?? { displayName: "用户", gender: "other", age: 30 },
+          profile: { displayName: current?.displayName ?? "用户" },
           question: parsed.data.question
         })
       }

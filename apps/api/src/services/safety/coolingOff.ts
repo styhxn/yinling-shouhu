@@ -68,6 +68,10 @@ export function createCoolingOffService(deps: CoolingOffDeps) {
     if (coolingOff.status !== "pending") {
       throw new Error("already_responded");
     }
+    if (Date.now() > coolingOff.expiresAt) {
+      await deps.db.coolingOffs.setStatus(input.id, "expired", "expired");
+      throw new Error("expired");
+    }
     if (input.action === "cancel") {
       await deps.db.coolingOffs.setStatus(input.id, "cancelled", "elder_cancelled");
     } else {

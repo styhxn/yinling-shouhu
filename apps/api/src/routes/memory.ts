@@ -191,7 +191,9 @@ export const memoryRoutes: FastifyPluginAsync = async (server) => {
     const elderId = await resolveElderId(req, query.data.elderId);
     if (!elderId) return reply.code(403).send({ error: "forbidden" });
 
-    let items = await server.db.memories.listByElder(elderId);
+    let items = await server.db.memories.listByElder(elderId, {
+      familyVisibleOnly: req.user?.role === "family"
+    });
     const keyword = query.data.q?.trim();
     if (keyword) {
       const lower = keyword.toLowerCase();
@@ -243,6 +245,12 @@ export const memoryRoutes: FastifyPluginAsync = async (server) => {
     if (!(await canAccessElder(req, current.elderId))) {
       return reply.code(403).send({ error: "forbidden" });
     }
+    if (
+      req.user?.role === "family" &&
+      (current.visibility === "private" || !current.consent)
+    ) {
+      return reply.code(403).send({ error: "forbidden", message: "这段回忆未向家人开放" });
+    }
     const patch = Object.fromEntries(
       Object.entries(body.data).filter(([, value]) => value !== undefined)
     ) as Parameters<typeof server.db.memories.update>[1];
@@ -260,6 +268,12 @@ export const memoryRoutes: FastifyPluginAsync = async (server) => {
     }
     if (!(await canAccessElder(req, current.elderId))) {
       return reply.code(403).send({ error: "forbidden" });
+    }
+    if (
+      req.user?.role === "family" &&
+      (current.visibility === "private" || !current.consent)
+    ) {
+      return reply.code(403).send({ error: "forbidden", message: "这段回忆未向家人开放" });
     }
     await server.db.memories.softDelete(current.id);
     void server.memoryProfile.refresh(current.elderId).catch(() => undefined);
@@ -338,6 +352,7 @@ export const memoryRoutes: FastifyPluginAsync = async (server) => {
       const result = await server.story.generate({
         elderId,
         memoryIds: parsed.data.memoryIds,
+        includePrivate: req.user?.role === "elder",
         ...(parsed.data.style ? { style: parsed.data.style } : {})
       });
       return { ok: true, ...result };

@@ -28,13 +28,13 @@ try {
 }
 
 const maintenance = createMaintenance(server.db, server.config);
-function runRetention() {
+async function runRetention() {
   try {
-    server.log.info(maintenance.prune(), "retention pruned");
+    server.log.info(await maintenance.prune(), "retention pruned");
   } catch (err) {
     server.log.error(err, "retention failed");
   }
 }
-runRetention();
-const retentionTimer = setInterval(runRetention, 24 * 60 * 60 * 1000);
+void runRetention();
+const retentionTimer = setInterval(() => void runRetention(), 24 * 60 * 60 * 1000);
 retentionTimer.unref();

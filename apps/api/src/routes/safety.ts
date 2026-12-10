@@ -211,6 +211,9 @@ export const safetyRoutes: FastifyPluginAsync = async (server) => {
         if (code === "already_responded") {
           return reply.code(409).send({ error: "already_responded" });
         }
+        if (code === "expired") {
+          return reply.code(409).send({ error: "expired", message: "冷静期已结束，请重新发起" });
+        }
         return reply.code(400).send({ error: "invalid_request" });
       }
     }
@@ -253,6 +256,14 @@ export const safetyRoutes: FastifyPluginAsync = async (server) => {
         user.userId,
         body.data.note
       );
+      const coolingOff = await server.db.coolingOffs.getByFamilyConfirmId(confirm.id);
+      if (coolingOff && coolingOff.status !== "cancelled" && coolingOff.status !== "expired") {
+        await server.db.coolingOffs.setStatus(
+          coolingOff.id,
+          body.data.decision === "approved" ? "approved" : "denied",
+          `family_${body.data.decision}`
+        );
+      }
       await server.db.auditLogs.insert({
         userId: user.userId,
         action: "family.confirm.respond",

@@ -35,6 +35,8 @@ export type AgentEvent =
       citations: AgentCitation[];
       traceId: string;
       usage?: Usage;
+      /** 真实模型全部不可用、本次由本地兜底时为 true。前端据此如实标注来源。 */
+      fallback?: boolean;
     }
   | { type: "error"; code: string; message: string };
 
@@ -211,7 +213,16 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
         ? `\n已知记忆画像（只用于个性化陪伴，不要逐条复述）：${profile.summary}` +
           (profile.sensitivities.length ? ` 沟通注意：${profile.sensitivities.join("；")}` : "")
         : "";
-    return `${AGENT_SYSTEM_PROMPT}\n当前用户：${name}（${user.role}）。${profileLine}`;
+    const now = new Date();
+    const timeLine = `\n当前时间：${now.toLocaleString("zh-CN", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long",
+      hour: "2-digit",
+      minute: "2-digit"
+    })}。判断“早上/中午/晚上”“今天吃没吃药”时必须以此时间为准。`;
+    return `${AGENT_SYSTEM_PROMPT}${timeLine}\n当前用户：${name}（${user.role}）。${profileLine}`;
   }
 
   async function persistTrace(input: {
@@ -220,7 +231,10 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
     status: "ok" | "needs_confirmation" | "error";
     decision: AgentDecision;
     recorder: TraceRecorder;
+    /** 本次实际来源：真实模型为 "live"，本地兜底为 "mock"。缺省回退到路由器 mode。 */
+    model?: string;
   }): Promise<string> {
+    const modelLabel = input.model ?? deps.modelRouter.mode;
     const elderId = input.ctx.elderId ?? input.ctx.user.elderId ?? input.ctx.user.userId;
     const trace = await deps.db.agentTraces.create({
       elderId,
@@ -232,11 +246,11 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
       decision: {
         ...input.decision,
         citations: input.recorder.citations,
-        model: deps.modelRouter.mode
+        model: modelLabel
       },
       steps: input.recorder.steps,
       citations: input.recorder.citations,
-      model: deps.modelRouter.mode,
+      model: modelLabel,
       latencyMs: Date.now() - input.recorder.startedAt
     });
     return trace.id;
@@ -313,6 +327,8 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
     }
     const citations = recorder.citations;
     let fallbackNoted = false;
+    // 真实模型全部不可用时，chatStream 的 done 事件会带 fallback；本轮来源据此如实标注。
+    const usedModelLabel = () => (fallbackNoted ? "mock" : deps.modelRouter.mode);
 
     for (let step = 0; step < 4; step += 1) {
       const toolSchemas = deps.toolRegistry.schemas(ctx.user.role);
@@ -322,6 +338,7 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
       ];
 
       let text = "";
+      let streamedAny = false;
       const calls: ToolCall[] = [];
       try {
         for await (const event of deps.modelRouter.chatStream({
@@ -331,8 +348,12 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
           maxTokens: 800,
           ...(signal ? { signal } : {})
         })) {
-          if (event.type === "token") text += event.text;
-          else if (event.type === "tool_call") {
+          if (event.type === "token" && event.text) {
+            text += event.text;
+            streamedAny = true;
+            // 收到即下发，避免“先等整段生成、再假装逐字输出”。
+            yield { type: "token", text: event.text };
+          } else if (event.type === "tool_call") {
             calls.push({ id: event.id, name: event.name, args: event.args });
           } else if (event.type === "done") {
             lastUsage = event.usage;
@@ -360,7 +381,8 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
           goal: input.goal,
           status: "error",
           decision: traceDecision({ summary: message, riskLevel, citations, engine: "rules" }),
-          recorder
+          recorder,
+          model: usedModelLabel()
         });
         yield {
           type: "error",
@@ -372,7 +394,9 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
 
       if (!calls.length) {
         const answer = text.trim() || "我在呢，您可以慢慢说。";
-        for (const piece of chunkText(answer)) yield { type: "token", text: piece };
+        if (!streamedAny) {
+          yield { type: "token", text: answer };
+        }
         messages.push({ role: "assistant", content: answer });
         await saveSession(session, messages);
         pushStep(recorder, {
@@ -386,7 +410,8 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
           goal: input.goal,
           status: "ok",
           decision: traceDecision({ summary: answer, riskLevel, citations }),
-          recorder
+          recorder,
+          model: usedModelLabel()
         });
         yield {
           type: "done",
@@ -394,7 +419,8 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
           riskLevel,
           citations,
           traceId,
-          ...(lastUsage ? { usage: lastUsage } : {})
+          ...(lastUsage ? { usage: lastUsage } : {}),
+          ...(fallbackNoted ? { fallback: true } : {})
         };
         return;
       }
@@ -490,7 +516,8 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
               needsConfirmation: true,
               escalation: call.name === "start_cooling_off" ? "family" : "none"
             }),
-            recorder
+            recorder,
+            model: usedModelLabel()
           });
           yield {
             type: "confirmation_required",
@@ -549,9 +576,17 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
       goal: input.goal,
       status: "ok",
       decision: traceDecision({ summary: fallback, riskLevel, citations }),
-      recorder
+      recorder,
+      model: usedModelLabel()
     });
-    yield { type: "done", sessionId: session.id, riskLevel, citations, traceId };
+    yield {
+      type: "done",
+      sessionId: session.id,
+      riskLevel,
+      citations,
+      traceId,
+      ...(fallbackNoted ? { fallback: true } : {})
+    };
   }
 
   async function* resumeConfirmation(
@@ -716,6 +751,14 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
     if (session && session.userId !== input.user.userId) {
       yield { type: "error", code: "forbidden", message: "会话不属于当前用户" };
       return;
+    }
+    if (session && session.elderId && elderId && session.elderId !== elderId) {
+      if (input.confirmationId) {
+        yield { type: "error", code: "forbidden", message: "会话不属于当前长辈" };
+        return;
+      }
+      // 家人切换长辈后，旧会话不能带入新长辈；直接开一段新会话。
+      session = null;
     }
     if (!session) {
       session = await deps.db.sessions.create(input.user.userId, elderId ?? null);

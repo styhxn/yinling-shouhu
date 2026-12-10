@@ -233,7 +233,15 @@ export function createDietService(input: { db: AppDb; modelRouter: ModelRouter }
     }
   }
 
-  return { dailyPlan, checkFood, loadContext };
+  /** 清除某长辈的全部饮食计划缓存。健康档案或用药变更后必须调用，
+   *  否则最长 10 分钟内仍会返回基于旧数据的食谱（医疗建议陈旧风险）。 */
+  function invalidate(elderId: string): void {
+    for (const key of cache.keys()) {
+      if (key.startsWith(`${elderId}:`)) cache.delete(key);
+    }
+  }
+
+  return { dailyPlan, checkFood, loadContext, invalidate };
 }
 
 export type DietService = ReturnType<typeof createDietService>;

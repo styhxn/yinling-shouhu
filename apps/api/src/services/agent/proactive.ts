@@ -49,16 +49,15 @@ function alertContext(alert: DbSafetyAlert) {
     occurredAt: alert.createdAt,
     geofenceName: typeof payload.geofenceName === "string" ? payload.geofenceName : undefined,
     homeName: typeof payload.homeName === "string" ? payload.homeName : undefined,
-    homeAddress: typeof payload.homeAddress === "string" ? payload.homeAddress : undefined,
     distanceMeters:
       typeof payload.distanceMeters === "number" ? Math.round(payload.distanceMeters) : undefined,
     direction: typeof payload.direction === "string" ? payload.direction : undefined,
-    familyPhone: typeof payload.familyPhone === "string" ? payload.familyPhone : undefined,
     amount: typeof payload.amount === "number" ? payload.amount : undefined,
+    // 坐标只保留到约 1 公里精度，电话和详细住址不进入模型上下文。
     lastLocation: lastLocation
       ? {
-          lat: typeof lastLocation.lat === "number" ? lastLocation.lat : undefined,
-          lng: typeof lastLocation.lng === "number" ? lastLocation.lng : undefined,
+          lat: typeof lastLocation.lat === "number" ? Math.round(lastLocation.lat * 100) / 100 : undefined,
+          lng: typeof lastLocation.lng === "number" ? Math.round(lastLocation.lng * 100) / 100 : undefined,
           ts: typeof lastLocation.ts === "number" ? lastLocation.ts : undefined
         }
       : undefined,

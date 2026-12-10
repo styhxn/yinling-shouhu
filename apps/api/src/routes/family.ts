@@ -92,8 +92,18 @@ export const familyRoutes: FastifyPluginAsync = async (server) => {
 
   // 家人读取长辈发来的站内消息（按当前家人账号聚合，含长辈姓名；未读自动标记已读）
   server.get("/messages", { preHandler: requireRole("family") }, async (req, reply) => {
+    const query = QuerySchema.safeParse(req.query);
+    if (!query.success) return reply.code(400).send({ error: "invalid_body" });
     const familyUserId = req.user!.userId;
-    const items = await server.db.familyMessages.listByFamily(familyUserId);
+    const all = await server.db.familyMessages.listByFamily(familyUserId);
+    let items = all;
+    if (query.data.elderId) {
+      const links = await server.db.users.listFamilyLinks(familyUserId);
+      if (!links.some((link) => link.elderId === query.data.elderId)) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      items = all.filter((item) => item.elderId === query.data.elderId);
+    }
     const elderIds = [...new Set(items.map((item) => item.elderId))];
     const names = new Map<string, string>();
     await Promise.all(
@@ -109,6 +119,7 @@ export const familyRoutes: FastifyPluginAsync = async (server) => {
     if (unreadIds.length > 0) {
       await server.db.familyMessages.markRead(familyUserId, unreadIds);
     }
+    const readIds = new Set(unreadIds);
     return {
       ok: true,
       items: items.map((item) => ({
@@ -118,7 +129,7 @@ export const familyRoutes: FastifyPluginAsync = async (server) => {
         fromRole: item.fromRole,
         content: item.content,
         kind: item.kind,
-        read: item.read,
+        read: item.read || readIds.has(item.id),
         createdAt: item.createdAt
       }))
     };
@@ -179,6 +190,7 @@ export const familyRoutes: FastifyPluginAsync = async (server) => {
     if (!peek && unreadIds.length > 0) {
       await server.db.familyMessages.markReadElder(elderId, unreadIds);
     }
+    const readIds = new Set(unreadIds);
     return {
       ok: true,
       unreadCount: unreadIds.length,
@@ -189,7 +201,7 @@ export const familyRoutes: FastifyPluginAsync = async (server) => {
         fromRole: item.fromRole,
         content: item.content,
         kind: item.kind,
-        read: item.read,
+        read: item.read || readIds.has(item.id),
         createdAt: item.createdAt
       }))
     };

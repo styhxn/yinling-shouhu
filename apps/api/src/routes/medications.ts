@@ -61,9 +61,17 @@ export const medicationRoutes: FastifyPluginAsync = async (server) => {
     const items = await server.db.medications.listByElder(elderId);
     const logs = await server.db.medicationLogs.listByElder(elderId, startOfToday(), Date.now());
     const due = items.reduce((count, med) => count + med.schedule.length, 0);
-    const taken = logs.filter((log) => log.status === "taken").length;
-    const logged = logs.length;
-    const adherencePct = due > 0 && logged > 0 ? Math.round((taken / due) * 100) : null;
+    const takenKeys = new Set(
+      logs
+        .filter((log) => log.status === "taken")
+        .map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}`)
+    );
+    const taken = Math.min(takenKeys.size, due);
+    const logged = Math.min(
+      new Set(logs.map((log) => `${log.medicationId}|${log.scheduledTime ?? ""}`)).size,
+      due
+    );
+    const adherencePct = due > 0 && logged > 0 ? Math.min(100, Math.round((taken / due) * 100)) : null;
     return {
       items,
       logs,
@@ -92,6 +100,7 @@ export const medicationRoutes: FastifyPluginAsync = async (server) => {
       schedule: parsed.data.schedule,
       ...(parsed.data.notes ? { notes: parsed.data.notes } : {})
     });
+    await server.invalidateElderCaches(elderId);
     return { ok: true, medication };
   });
 
@@ -107,6 +116,7 @@ export const medicationRoutes: FastifyPluginAsync = async (server) => {
       current.id,
       body.data as Parameters<typeof server.db.medications.update>[1]
     );
+    await server.invalidateElderCaches(current.elderId);
     return { ok: true, medication };
   });
 
@@ -118,6 +128,7 @@ export const medicationRoutes: FastifyPluginAsync = async (server) => {
     const elderId = await resolveElderId(req, current.elderId);
     if (elderId !== current.elderId) return reply.code(403).send({ error: "forbidden" });
     await server.db.medications.remove(current.id);
+    await server.invalidateElderCaches(current.elderId);
     return { ok: true };
   });
 
@@ -156,12 +167,13 @@ export const medicationRoutes: FastifyPluginAsync = async (server) => {
     const medication = await server.db.medications.getById(parsed.data.medicationId);
     if (!medication) return reply.code(404).send({ error: "not_found" });
     if (medication.elderId !== elderId) return reply.code(403).send({ error: "forbidden" });
-    const log = await server.db.medicationLogs.create({
+    const log = await server.db.medicationLogs.upsert({
       medicationId: medication.id,
       elderId,
       status: parsed.data.status,
       ...(parsed.data.time ? { scheduledTime: parsed.data.time } : {})
     });
+    await server.invalidateElderCaches(elderId);
     return { ok: true, log };
   });
 

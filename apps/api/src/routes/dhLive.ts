@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
+import { requireAuth } from "../services/auth/rbac.js";
 import type { ChatMessage } from "../services/llm/types.js";
 import { ModelError } from "../services/llm/types.js";
 
@@ -15,18 +16,14 @@ const EbStreamSchema = z
 export const dhLiveRoutes: FastifyPluginAsync = async (server) => {
   server.get("/health", async () => ({ ok: true }));
 
-  server.post("/eb_stream", async (req, reply) => {
+  server.post("/eb_stream", { preHandler: requireAuth }, async (req, reply) => {
     const parsed = EbStreamSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: "invalid_body" });
 
     const prompt = parsed.data.prompt.trim();
     if (!prompt) return reply.status(400).send({ error: "empty_prompt" });
 
-    const profile = await server.store.getProfile().catch(() => null);
-    const displayName =
-      typeof profile?.displayName === "string" && profile.displayName.trim()
-        ? profile.displayName.trim()
-        : "用户";
+    const displayName = req.user?.role === "elder" ? "长辈" : "家人";
 
     const messages: ChatMessage[] = [
       {
@@ -46,9 +43,12 @@ export const dhLiveRoutes: FastifyPluginAsync = async (server) => {
     });
 
     let aborted = false;
-    req.raw.on("close", () => {
-      aborted = true;
-    });
+    const onClose = () => {
+      if (!reply.raw.writableEnded) aborted = true;
+    };
+    // 监听响应流关闭，而不是请求体 close；后者在请求读完时就会触发。
+    reply.raw.on("close", onClose);
+    req.raw.on("aborted", onClose);
 
     const write = (payload: { text: string; audio: string; endpoint: boolean }) => {
       if (!aborted && !reply.raw.writableEnded) {
