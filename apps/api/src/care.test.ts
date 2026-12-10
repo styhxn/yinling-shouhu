@@ -134,6 +134,14 @@ class LiveStubRouter implements ModelRouter {
   }
 }
 
+class CountingRouter extends LiveStubRouter {
+  jsonCalls = 0;
+  async chatJSON<T>(req: ChatJSONRequest<T>): Promise<T> {
+    this.jsonCalls += 1;
+    return super.chatJSON(req);
+  }
+}
+
 let server: Awaited<ReturnType<typeof createServer>>;
 let familyCookie: string;
 let elderCookie: string;
@@ -301,6 +309,22 @@ describe("diet api", () => {
     const plan = await service.dailyPlan("e_li", { refresh: true });
     expect(plan.engine).toBe("rules");
     expect(plan.meals).toHaveLength(3);
+  });
+
+  it("reuses the cached plan but rebuilds after invalidate", async () => {
+    const router = new CountingRouter({ diet_plan: new Error("timeout") });
+    const service = createDietService({ db: server.db, modelRouter: router });
+    await service.dailyPlan("e_li");
+    const callsAfterFirst = router.jsonCalls;
+    expect(callsAfterFirst).toBeGreaterThan(0);
+
+    const cached = await service.dailyPlan("e_li");
+    expect(router.jsonCalls).toBe(callsAfterFirst);
+    expect(cached.engine).toBe("rules");
+
+    service.invalidate("e_li");
+    await service.dailyPlan("e_li");
+    expect(router.jsonCalls).toBeGreaterThan(callsAfterFirst);
   });
 
   it("surfaces remembered preferences as a gentle note", async () => {

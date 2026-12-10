@@ -80,9 +80,11 @@ describe("websocket event filtering", () => {
     expect(canReceiveEvent(null, generic(), [])).toBe(false);
   });
 
-  it("lets authenticated users receive generic events without elderId", () => {
-    expect(canReceiveEvent(elder, generic(), [])).toBe(true);
-    expect(canReceiveEvent(family, generic(), ["e_li"])).toBe(true);
+  it("drops generic events without elderId for non-admin users", () => {
+    // qa.answered / profile.updated 等旧全局事件不再广播，避免跨账号泄露。
+    expect(canReceiveEvent(elder, generic(), [])).toBe(false);
+    expect(canReceiveEvent(family, generic(), ["e_li"])).toBe(false);
+    expect(canReceiveEvent(admin, generic(), [])).toBe(true);
   });
 
   it("scopes location updates and alert updates to the linked elder", () => {

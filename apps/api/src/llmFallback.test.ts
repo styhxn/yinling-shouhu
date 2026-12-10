@@ -48,6 +48,9 @@ describe("model fallback", () => {
     const done = events.find((event) => event.type === "done");
     expect(text.length).toBeGreaterThan(0);
     expect(done && "fallback" in done ? done.fallback : false).toBe(true);
+    // fallback 标记只应落在 done 事件上：runner 据此如实标注轨迹来源并下发给前端，
+    // token 事件不得携带，否则前端会把整段回答误判为兜底。
+    expect(events.some((event) => event.type !== "done" && "fallback" in event)).toBe(false);
   });
 
   it("does not restart mid-answer when a provider fails after partial output", async () => {

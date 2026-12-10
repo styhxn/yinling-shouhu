@@ -65,9 +65,9 @@ describe("agent", () => {
     expect(confirmations).toHaveLength(1);
     expect(confirmations[0]?.tool).toBe("start_cooling_off");
 
-    // 确认前不产生副作用：冷静期与家人确认都应在长辈点“确认”之后才创建。
+    // 确认前不产生副作用：演示种子里那条待确认转账之外，不应新增任何确认请求。
     const pendingBefore = await server.db.familyConfirms.listPending("e_li");
-    expect(pendingBefore).toHaveLength(0);
+    expect(pendingBefore.map((item) => item.id)).toEqual(["fc_seed_transfer"]);
 
     const second = await server.inject({
       method: "POST",
@@ -86,7 +86,8 @@ describe("agent", () => {
     expect(second.body).toContain("event: tool_result");
     expect(second.body).toContain("event: done");
     const pendingAfter = await server.db.familyConfirms.listPending("e_li");
-    expect(pendingAfter).toHaveLength(1);
+    const beforeIds = new Set(pendingBefore.map((item) => item.id));
+    expect(pendingAfter.filter((item) => !beforeIds.has(item.id))).toHaveLength(1);
   });
 
 
