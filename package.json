@@ -21,6 +21,7 @@
     "typecheck": "npm run typecheck:packages && npm run typecheck:apps",
     "verify": "npm run build:packages && npm run typecheck:packages && npm run typecheck:apps && npm run build:apps && npm run test",
     "eval": "tsx scripts/eval.ts",
+    "eval:rag": "tsx scripts/rag-eval.ts",
     "reset:demo": "tsx scripts/reset-demo.ts"
   },
   "devDependencies": {
