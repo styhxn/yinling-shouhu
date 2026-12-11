@@ -222,8 +222,8 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 
 <h2>6.1 三层验证</h2>
 <ol>
-<li><strong>评测 CLI</strong>：反诈 8 + 故事 3 + Agent 轨迹 4，共 15 个固定用例，结果写入 <code>eval_cases</code> / <code>eval_runs</code> 可复现。</li>
-<li><strong>自动化测试</strong>：后端 142 项断言覆盖共享迁移、演示种子、仓储、重复执行、生命体征、用药日志去重、围栏顺序与暂停、上传鉴权、保留期清理、天气契约、冷静期到期、反诈混合检索排序等；前端覆盖语音识别、播报与 SSE 解析。</li>
+<li><strong>评测 CLI</strong>：反诈 8 + 故事 3 + Agent 轨迹 4 + 照护洞察 3，共 18 个固定用例，结果写入 <code>eval_cases</code> / <code>eval_runs</code> 可复现。</li>
+<li><strong>自动化测试</strong>：后端 175 项断言覆盖共享迁移、演示种子、仓储、重复执行、生命体征、用药日志去重、围栏顺序与暂停、上传鉴权、保留期清理、天气契约、冷静期到期、反诈混合检索排序等；前端覆盖语音识别、播报与 SSE 解析。</li>
 <li><strong>端到端走查</strong>：无头浏览器逐屏截图比对，配合真实定位与断网 / 模型失败预案彩排。</li>
 </ol>
 <p class="small">W13 起新增 GitHub Actions CI：每次 push / PR 执行 typecheck、build、test 与 Mock 评测基线；单元测试统一走确定性 Mock，不依赖任何模型 Key 或外部天气接口。SSE 解析已针对多行 data、CRLF、注释心跳与流末尾无空行补齐 11 项测试；短信通道、天气三级降级、反诈口语召回与 BM25 重排另有 22 项测试。</p>
@@ -237,7 +237,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <tr><td>Agent</td><td>4 / 4</td><td>100%</td><td>任务完成 / 工具覆盖 / 风险 / 升级 / 轨迹完整度均 100%，平均 4 次工具、10 步轨迹</td></tr>
 <tr><td>总体</td><td>15 / 15</td><td>100%</td><td>平均耗时：反诈 28.5s / 故事 18.0s / Agent 30.5s</td></tr>
 </table>
-<div class="note">Mock 模式同样为 15/15，用于 CI 验证链路、Schema、护栏与轨迹可复现，<strong>不代表真实模型的语义能力</strong>；真实模型输出存在波动，复现时以当次报告为准。校验证据：<code>npm run typecheck</code> 全绿；<code>npm run test</code> 业务断言全部通过。</div>
+<div class="note">上表为 2026-11-01 旧模型实测基线（当时 15 题）。2026-12-10 新增照护洞察 3 题，为纯规则、不依赖模型 Key，详见评测报告 4.2 节。Mock 模式全量 18/18，用于 CI 验证链路、Schema、护栏与轨迹可复现，<strong>不代表真实模型的语义能力</strong>；真实模型输出存在波动，复现时以当次报告为准。当前环境模型 Key 失效，线上以规则与关键词兜底运行，相关边界见 7.2。校验证据：<code>npm run typecheck</code> 全绿；<code>npm run test</code> 业务断言全部通过。</div>
 
 <h2>6.3 部署与在线演示</h2>
 <table>

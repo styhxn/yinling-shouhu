@@ -1222,3 +1222,27 @@ body.kiosk-mode .yl-a11y--collapsed {
     height: clamp(230px, 20vw, 290px);
   }
 }
+
+/* -----------------------------------------------------------------------------
+ * 手机端陪伴屏：四张卡不要出现下半空腔。
+ * 原因是窄屏 grid 用 flex:1 + 1fr 把每行拉到约 200px，而内容只有约 90px。
+ * 这里让内容沿卡片高度均匀铺开（图标在上、文字在下），把空间变成呼吸感而不是空白。
+ * 放在文件末尾以确保覆盖前面多套重复的 tile 规则。
+ * -------------------------------------------------------------------------- */
+@media (max-width: 620px) {
+  .ys-kioskGrid {
+    align-content: stretch;
+  }
+
+  .ys-kioskTile {
+    justify-content: space-evenly !important;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .ys-kioskTileIcon {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 0;
+  }
+}

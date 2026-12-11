@@ -805,8 +805,27 @@ export function ChatPanel({
           multiple
           className="yl-fileInput"
           onChange={(e) => {
-            const files = Array.from(e.target.files ?? []).slice(0, 4);
-            if (files.length) setPendingImages(files);
+            const picked = Array.from(e.target.files ?? []);
+            if (picked.length > 4) {
+              toast.push({
+                kind: "normal",
+                title: "一次最多发 4 张",
+                detail: "已经为您选好前 4 张，其他的没有加进来。"
+              });
+            }
+            setPendingImages((prev) => {
+              // 分多次选择时累加，按文件标识去重，总数封顶 4 张。
+              const key = (f: File) => `${f.name}_${f.size}_${f.lastModified}`;
+              const seen = new Set(prev.map(key));
+              const merged = [...prev];
+              for (const f of picked) {
+                if (merged.length >= 4) break;
+                if (seen.has(key(f))) continue;
+                seen.add(key(f));
+                merged.push(f);
+              }
+              return merged;
+            });
           }}
         />
         <button

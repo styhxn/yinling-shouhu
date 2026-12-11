@@ -123,9 +123,8 @@ export function ScamCheckPage() {
   const toast = useToast();
   const resultRef = React.useRef<HTMLDivElement | null>(null);
 
-  const [tab, setTab] = React.useState<"text" | "image" | "url">(
-    transferMode ? "text" : "text"
-  );
+  // 转账模式默认停在文字页，让用户先把对方的话贴进来。
+  const [tab, setTab] = React.useState<"text" | "image" | "url">("text");
   const [text, setText] = React.useState(
     transferMode ? "对方让我把钱转到安全账户，还让我不要告诉家里人。" : ""
   );
