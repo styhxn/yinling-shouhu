@@ -1,9 +1,9 @@
 -- 银龄守护 MySQL 8 schema
--- 由 apps/api/src/store/migrations.ts 生成，请勿手工修改。
+-- 由 server/api/src/store/migrations.ts 生成，请勿手工修改。
 -- 重新生成：npm run db:schema
 --
 -- 说明：后端启动时会自动执行同一份迁移；本文件用于 DBA 审计或手动建库。
--- 手动初始化：mysql -u root -p yinling < docs/schema.mysql.sql
+-- 手动初始化：mysql -u root -p yinling < docs/技术/schema.mysql.sql
 -- 需要 MySQL 8.0+；业务时间戳统一为 BIGINT（毫秒），字符集 utf8mb4。
 
 SET NAMES utf8mb4;

@@ -19,13 +19,13 @@
 
 ```bash
 # 1. 启动后端（演示模式，无需真实模型密钥）
-DEMO_MODE=1 LLM_MOCK=1 npm run dev -w apps/api
+DEMO_MODE=1 LLM_MOCK=1 npm run dev -w server/api
 
 # 2a. 启动 MCP Server（stdio，本地工具接入）
-npm run dev -w apps/mcp-server
+npm run dev -w server/mcp
 
 # 2b. 或启动 MCP Server（Streamable HTTP，支持 SSE 流式响应）
-npm run dev:http -w apps/mcp-server
+npm run dev:http -w server/mcp
 # 默认端点：http://127.0.0.1:3300/mcp；健康检查：http://127.0.0.1:3300/healthz
 ```
 
@@ -63,7 +63,7 @@ export MCP_SESSION_COOKIE_FILE=/etc/yinling/mcp_cookie.txt
   "mcpServers": {
     "yinling-shouhu": {
       "command": "npx",
-      "args": ["tsx", "D:/传智杯AI web/work/apps/mcp-server/src/index.ts"],
+      "args": ["tsx", "D:/传智杯AI web/work/server/mcp/src/index.ts"],
       "env": {
         "API_BASE_URL": "http://127.0.0.1:3100",
         "MCP_DEMO_ROLE": "elder"
@@ -80,7 +80,7 @@ export MCP_SESSION_COOKIE_FILE=/etc/yinling/mcp_cookie.txt
   "mcpServers": {
     "yinling-shouhu": {
       "command": "npx",
-      "args": ["tsx", "D:/传智杯AI web/work/apps/mcp-server/src/index.ts"],
+      "args": ["tsx", "D:/传智杯AI web/work/server/mcp/src/index.ts"],
       "env": {
         "API_BASE_URL": "https://your-domain.example",
         "MCP_SESSION_COOKIE_FILE": "/etc/yinling/mcp_cookie.txt"
@@ -108,11 +108,11 @@ Streamable HTTP 客户端示例：
 需先启动后端：
 
 ```bash
-npm run smoke -w apps/mcp-server
+npm run smoke -w server/mcp
 ```
 
-stdio 脚本会依次调用只读工具并打印结果，不会创建电子围栏。HTTP 模式先启动 `npm run dev:http -w apps/mcp-server`，再执行：
+stdio 脚本会依次调用只读工具并打印结果，不会创建电子围栏。HTTP 模式先启动 `npm run dev:http -w server/mcp`，再执行：
 
 ```bash
-npm run smoke:http -w apps/mcp-server
+npm run smoke:http -w server/mcp
 ```

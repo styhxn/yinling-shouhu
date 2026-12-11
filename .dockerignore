@@ -7,14 +7,14 @@ node_modules
 .env
 .env.*
 !.env.example
-apps/api/data
-apps/api/public/uploads
+server/api/data
+server/api/public/uploads
 coverage
 .vite
 .shots
 .venv
 **/__pycache__
-vendor/dh-live
+frontend/third-party/dh-live
 手表.jpg
 *.log
 tmp_*.json

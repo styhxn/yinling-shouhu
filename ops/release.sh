@@ -6,14 +6,14 @@
 # 本脚本不重复造轮子，只负责把改动安全、可回滚地送上线，并提供常用的远程操作。
 #
 # 前置条件：
-#   1. 本机已安装 ssh / scp；建议先跑 `bash release.sh copy-key` 配好免密登录。
+#   1. 本机已安装 ssh / scp；建议先跑 `bash ops/release.sh copy-key` 配好免密登录。
 #   2. 服务器上已用 deploy.sh 完成过首次部署（/etc/yinling/yinling.env 已存在）。
 #   3. 服务器已放行 APP_PORT（默认 3200）与 SSH 端口。
 #
-# 用法见：bash release.sh --help
+# 用法见：bash ops/release.sh --help
 set -Eeuo pipefail
 
-SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
 # ---------------------------- 可配置项（可用环境变量覆盖） ----------------------------
 DEPLOY_HOST="${DEPLOY_HOST:-118.31.106.211}"   # 服务器 IP / 域名
@@ -40,7 +40,7 @@ EXEC_ARGS=()
 
 usage() {
   cat <<'EOF'
-用法: bash release.sh [命令] [选项]
+用法: bash ops/release.sh [命令] [选项]
 
 ── 本地操作 ──────────────────────────────────────
   check       本地前置检查：类型检查 + 前端测试（不改任何东西）
@@ -63,7 +63,7 @@ usage() {
   backup      立即备份 MySQL、数据目录与配置
   envcheck    检查服务器环境（系统/内存/磁盘/Node/MySQL/端口），不修改
   ai          交互式配置真实模型（Qwen/DeepSeek/Ark）
-  exec <cmd>  在服务器上执行任意命令，如 bash release.sh exec "uptime"
+  exec <cmd>  在服务器上执行任意命令，如 bash ops/release.sh exec "uptime"
 
 选项:
   --no-check      all/deploy 时跳过本地检查（赶时间用）
@@ -85,21 +85,21 @@ usage() {
 
 典型用法:
   # 首次：先配免密，再一条命令上线
-  bash release.sh copy-key
-  bash release.sh all
+  bash ops/release.sh copy-key
+  bash ops/release.sh all
 
   # 日常更新部署（没有免密时用本地密码文件，不落仓库）
-  set -a; . ./.env.release; set +a; bash release.sh all -y
+  set -a; . ./.env.release; set +a; bash ops/release.sh all -y
 
   # 只打包、只上传、只部署（分步）
-  bash release.sh pack
-  bash release.sh upload
-  bash release.sh deploy
+  bash ops/release.sh pack
+  bash ops/release.sh upload
+  bash ops/release.sh deploy
 
   # 登录服务器排查 / 看日志 / 重启
-  bash release.sh login
-  bash release.sh logs
-  bash release.sh restart
+  bash ops/release.sh login
+  bash ops/release.sh logs
+  bash ops/release.sh restart
 EOF
 }
 
@@ -181,7 +181,7 @@ ssh_interactive() {
 # 检查服务器连通性
 ensure_reachable() {
   remote_run "echo ok" >/dev/null 2>&1 \
-    || die "无法连接 ${DEPLOY_USER}@${DEPLOY_HOST}:${SSH_PORT}；先跑 bash release.sh copy-key，或检查端口与安全组"
+    || die "无法连接 ${DEPLOY_USER}@${DEPLOY_HOST}:${SSH_PORT}；先跑 bash ops/release.sh copy-key，或检查端口与安全组"
 }
 
 local_check() {
@@ -197,7 +197,7 @@ local_check() {
 # 打包：复用已有 deploy.sh pack，把产物路径写入全局变量 PACKAGE
 do_pack_local() {
   cd "$SOURCE_DIR" || die "无法进入 $SOURCE_DIR"
-  [[ -f deploy.sh ]] || die "未找到 deploy.sh"
+  [[ -f ops/deploy.sh ]] || die "未找到 ops/deploy.sh"
   mkdir -p "$(dirname "$PACK_OUT")" || die "无法创建打包输出目录"
 
   log "打包干净源码（排除 node_modules/.env/数据/截图）..."
@@ -207,10 +207,10 @@ do_pack_local() {
   # Windows/Git-Bash 下 TMPDIR 可能是 C:\...，deploy.sh 的 mktemp+rm 会失败；
   # 强制 POSIX 风格 /tmp，Linux 服务器上无影响。
   if [[ -n "$PACK_OUT" ]]; then
-    TMPDIR=/tmp env PACK_OUT="$PACK_OUT" bash deploy.sh pack || die "打包失败"
+    TMPDIR=/tmp env PACK_OUT="$PACK_OUT" bash ops/deploy.sh pack || die "打包失败"
     PACKAGE="$PACK_OUT"
   else
-    TMPDIR=/tmp bash deploy.sh pack || die "打包失败"
+    TMPDIR=/tmp bash ops/deploy.sh pack || die "打包失败"
     after="$(find "$SOURCE_DIR/.." -maxdepth 1 -name 'yinling-shouhu-src-*.tar.gz' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2- || true)"
     PACKAGE="$after"
   fi
@@ -262,18 +262,18 @@ tar -xzf "\$pkg" -C "\$stage"
 find "\$stage" -maxdepth 3 -name '*.sh' -exec sed -i 's/\r\$//' {} + 2>/dev/null || true
 cd "\$stage"
 echo "[remote] 调用 deploy.sh（含自动备份 + 构建 + 迁移 + 重启）"
-APP_PORT="\$port" bash deploy.sh
+APP_PORT="\$port" bash ops/deploy.sh
 EOF
 )"
 
   log "远程部署中（这会花几分钟）..."
-  remote_run "$script" || die "远程部署失败；用 bash release.sh logs 排查"
+  remote_run "$script" || die "远程部署失败；用 bash ops/release.sh logs 排查"
 
   log "核对服务状态："
-  remote_run "cd $(sq "$INSTALL_DIR") 2>/dev/null && bash deploy.sh status 2>/dev/null || true" || true
+  remote_run "cd $(sq "$INSTALL_DIR") 2>/dev/null && bash ops/deploy.sh status 2>/dev/null || true" || true
 
   if (( ASK_AI == 1 )); then
-    warn "如需切换真实模型，执行：bash release.sh ai"
+    warn "如需切换真实模型，执行：bash ops/release.sh ai"
   fi
   log "完成。访问地址：${PUBLIC_URL}（备用 http://${DEPLOY_HOST}:${APP_PORT}）"
 }
@@ -292,12 +292,12 @@ cmd_copy_key() {
   if [[ ! -f "$pub" ]]; then
     warn "未找到 SSH 公钥，先生成一把（一路回车即可）："
     printf '  ssh-keygen -t ed25519 -C "yinling-release"\n'
-    die "生成公钥后重跑 bash release.sh copy-key"
+    die "生成公钥后重跑 bash ops/release.sh copy-key"
   fi
   log "复制公钥 $pub 到 ${DEPLOY_USER}@${DEPLOY_HOST}（按提示输入一次服务器密码）"
   ssh-copy-id -i "$pub" -p "$SSH_PORT" "${DEPLOY_USER}@${DEPLOY_HOST}" \
     || die "复制失败；可手动把 $pub 内容追加到服务器 ~/.ssh/authorized_keys"
-  log "免密配置完成，试试：bash release.sh login"
+  log "免密配置完成，试试：bash ops/release.sh login"
 }
 
 cmd_login() {
@@ -310,20 +310,20 @@ cmd_remote_simple() {
   ensure_reachable
   log "$label"
   local script
-  script="cd $(sq "$INSTALL_DIR") 2>/dev/null && bash deploy.sh $subcmd"
+  script="cd $(sq "$INSTALL_DIR") 2>/dev/null && bash ops/deploy.sh $subcmd"
   remote_run "$script"
 }
 
 cmd_logs() {
   ensure_reachable
   log "跟踪应用日志（Ctrl-C 退出）..."
-  ssh_interactive "cd $(sq "$INSTALL_DIR") 2>/dev/null && bash deploy.sh logs"
+  ssh_interactive "cd $(sq "$INSTALL_DIR") 2>/dev/null && bash ops/deploy.sh logs"
 }
 
 cmd_ai() {
   ensure_reachable
   warn "交互式配置模型密钥，请按提示输入；完成后服务会重启"
-  ssh_interactive "cd $(sq "$INSTALL_DIR") 2>/dev/null && bash deploy.sh ai"
+  ssh_interactive "cd $(sq "$INSTALL_DIR") 2>/dev/null && bash ops/deploy.sh ai"
 }
 
 cmd_stop() {
@@ -335,7 +335,7 @@ cmd_stop() {
 cmd_exec() {
   ensure_reachable
   local cmd="${EXEC_ARGS[*]}"
-  [[ -n "$cmd" ]] || die "exec 需要命令参数，例：bash release.sh exec \"uptime\""
+  [[ -n "$cmd" ]] || die "exec 需要命令参数，例：bash ops/release.sh exec \"uptime\""
   log "在 ${DEPLOY_HOST} 执行：$cmd"
   remote_run "$cmd"
 }

@@ -42,7 +42,7 @@ const QA_PAGES = [
   { name: "14-companion", url: "/smart-companion", role: null, w: 1440, h: 900 }
 ];
 
-/** 文档里引用的截图，文件名与 docs/作品介绍文档.md 一致，直接覆盖旧图 */
+/** 文档里引用的截图，文件名与 docs/评审材料/作品介绍文档.md 一致，直接覆盖旧图 */
 const DOC_PAGES = [
   { name: "01-home", url: "/", role: null, w: 1440, h: 900 },
   { name: "02-kiosk", url: "/elder", role: "elder", w: 1440, h: 900 },

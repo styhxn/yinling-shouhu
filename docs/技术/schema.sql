@@ -1,9 +1,9 @@
 -- 银龄守护 SQLite schema
--- 由 apps/api/src/store/migrations.ts 生成，请勿手工修改。
+-- 由 server/api/src/store/migrations.ts 生成，请勿手工修改。
 -- 重新生成：npm run db:schema
 --
 -- 说明：后端启动时会自动执行同一份迁移，通常无需手动建表。
--- 手动初始化：sqlite3 /path/to/app.db < docs/schema.sql
+-- 手动初始化：sqlite3 /path/to/app.db < docs/技术/schema.sql
 -- 语句均为 IF NOT EXISTS，可在已有库上重复执行。
 -- 演示数据由 DEMO_MODE=1 启动时写入，本文件只包含表结构。
 

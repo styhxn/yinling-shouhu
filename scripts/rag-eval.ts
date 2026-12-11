@@ -4,14 +4,14 @@ import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const apiDir = path.join(root, "apps/api");
+const apiDir = path.join(root, "server/api");
 dotenv.config({ path: path.join(apiDir, ".env"), quiet: true });
 dotenv.config({ path: path.join(root, ".env"), quiet: true });
 
 const [{ loadConfig }, { createModelRouter }, { createAntiFraudService }] = await Promise.all([
-  import("../apps/api/src/config.js"),
-  import("../apps/api/src/services/llm/router.js"),
-  import("../apps/api/src/services/safety/antiFraud.js")
+  import("../server/api/src/config.js"),
+  import("../server/api/src/services/llm/router.js"),
+  import("../server/api/src/services/safety/antiFraud.js")
 ]);
 
 type RagCase = { id: string; query: string; expected: string };

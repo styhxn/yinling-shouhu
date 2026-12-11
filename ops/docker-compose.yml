@@ -51,7 +51,7 @@ services:
       ARK_MODEL: ${ARK_MODEL:-}
     volumes:
       - app-data:/app/data
-      - app-public:/app/apps/api/public
+      - app-public:/app/server/api/public
     restart: unless-stopped
 
 volumes:

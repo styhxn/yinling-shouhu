@@ -82,7 +82,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <h2>1.3 技术栈</h2>
 <table>
 <tr><th>层</th><th>选型</th></tr>
-<tr><td>工程组织</td><td>npm workspaces monorepo：<code>frontend</code> / <code>apps/api</code> / <code>apps/mcp-server</code> / <code>packages/shared</code> / <code>packages/adapters</code></td></tr>
+<tr><td>工程组织</td><td>npm workspaces monorepo：<code>frontend</code> / <code>server/api</code> / <code>server/mcp</code> / <code>packages/shared</code> / <code>packages/adapters</code></td></tr>
 <tr><td>前端</td><td>React 18 + Vite 6 + TypeScript strict + react-router-dom，自研「水韵江苏」设计系统（方角、低饱和、大字号、黑色导航）</td></tr>
 <tr><td>后端</td><td>Fastify 5 + TypeScript + zod，82 个注册端点，31 个异步仓储</td></tr>
 <tr><td>实时</td><td>SSE 用于 Agent 逐 token 流式输出；WebSocket 用于位置、告警、家人确认推送，带鉴权与按长辈过滤</td></tr>
@@ -243,7 +243,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <table>
 <tr><th>项</th><th>内容</th></tr>
 <tr><td>本地启动</td><td><code>npm ci &amp;&amp; npm run dev</code>；默认 SQLite 零配置，前端 5173 / 后端 3100</td></tr>
-<tr><td>服务器部署</td><td>根目录 <code>bash deploy.sh</code>：自动校验 Node 与 MySQL 8、生成密钥、备份、构建、迁移、systemd 托管（服务名 <code>yinling</code>，端口 3200）、轮询 <code>/ready</code></td></tr>
+<tr><td>服务器部署</td><td>根目录 <code>bash ops/deploy.sh</code>：自动校验 Node 与 MySQL 8、生成密钥、备份、构建、迁移、systemd 托管（服务名 <code>yinling</code>，端口 3200）、轮询 <code>/ready</code></td></tr>
 <tr><td>在线演示</td><td><code>https://yinling.yuanxusoftware.top</code>（已配证书，自动续期；备用入口 <code>http://118.31.106.211:3200</code>）</td></tr>
 <tr><td>体验账号</td><td>首页一键「长辈演示 / 家人演示」；家人手机号 <code>13800001234</code>，演示验证码 <code>123456</code>；长辈绑定码在家人端生成</td></tr>
 <tr><td>语音注意</td><td>语音输入、定位、拍照识别都要求安全网址；统一用 <code>https://yinling.yuanxusoftware.top</code> 演示，HTTP 入口仅作应急</td></tr>

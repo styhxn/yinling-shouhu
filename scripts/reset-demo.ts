@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const apiDir = path.join(root, "apps/api");
+const apiDir = path.join(root, "server/api");
 
 dotenv.config({ path: path.join(apiDir, ".env"), quiet: true });
 dotenv.config({ path: path.join(root, ".env"), quiet: true });
@@ -15,10 +15,10 @@ const [
   { createMysqlClient, createSqliteClient },
   { loadOrCreateMasterKey }
 ] = await Promise.all([
-  import("../apps/api/src/config.js"),
-  import("../apps/api/src/store/db.js"),
-  import("../apps/api/src/store/sql.js"),
-  import("../apps/api/src/services/crypto.js")
+  import("../server/api/src/config.js"),
+  import("../server/api/src/store/db.js"),
+  import("../server/api/src/store/sql.js"),
+  import("../server/api/src/services/crypto.js")
 ]);
 
 const config = loadConfig();

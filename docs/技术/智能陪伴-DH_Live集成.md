@@ -1,6 +1,6 @@
 # 智能陪伴（DH_Live）集成说明
 
-本项目已将 `vendor/dh-live` 的数字人前端资源与当前 Web/API 工程打通，实现“智能陪伴”入口按钮 → 独立对话界面 → 真实大模型回答的完整链路。
+本项目已将 `frontend/third-party/dh-live` 的数字人前端资源与当前 Web/API 工程打通，实现“智能陪伴”入口按钮 → 独立对话界面 → 真实大模型回答的完整链路。
 
 ## 功能入口
 
@@ -35,7 +35,7 @@ DH_Live 的对话前端使用 **NDJSON 流**（每行一个 JSON）消费回答�
 
 ## 大模型配置（必须）
 
-`/dh-live-api/eb_stream` 会从 `apps/api/.env` 读取大模型配置，至少需要配置以下任意一组（与现有工程保持一致）：
+`/dh-live-api/eb_stream` 会从 `server/api/.env` 读取大模型配置，至少需要配置以下任意一组（与现有工程保持一致）：
 
 - 豆包（Ark/OpenAI 兼容）：
   - `ARK_API_KEY` / `ARK_BASE_URL` / `ARK_MODEL`（或 `DOUBAO_*` 同名变量）
@@ -51,7 +51,7 @@ DH_Live 的对话前端使用 **NDJSON 流**（每行一个 JSON）消费回答�
 Web 通过 Vite 在运行/构建时自动挂载并拷贝 DH_Live 静态资源：
 
 - 访问前缀：`/dh-live/*`
-- 源目录：`vendor/dh-live/web_demo/static`
+- 源目录：`frontend/third-party/dh-live/web_demo/static`
 - 构建产物目录：`frontend/dist/dh-live`
 
 生产环境建议：

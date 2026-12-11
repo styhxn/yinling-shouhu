@@ -22,7 +22,7 @@ npm run dev
 后端未启动时页面会提示未登录。启动后端（在仓库根目录）：
 
 ```bash
-DEMO_MODE=1 LLM_MOCK=1 npm run dev -w apps/api
+DEMO_MODE=1 LLM_MOCK=1 npm run dev -w server/api
 ```
 
 或在当前目录直接指定后端地址：
@@ -47,7 +47,7 @@ VITE_PROXY_TARGET=http://127.0.0.1:3100 npm run dev
 | 变量 | 说明 |
 | --- | --- |
 | `VITE_API_BASE_URL` | 生产环境 API 前缀，例如 `https://api.example.com/api`；默认走同源 `/api` |
-| `VITE_PROXY_TARGET` | 开发代理的后端地址，默认自动读取后端 `apps/api/.env` 的 `PORT`，读不到时用 `http://127.0.0.1:3100` |
+| `VITE_PROXY_TARGET` | 开发代理的后端地址，默认自动读取后端 `server/api/.env` 的 `PORT`，读不到时用 `http://127.0.0.1:3100` |
 | `VITE_WS_URL` | 生产 WebSocket 地址，例如 `wss://api.example.com/ws`；留空走同源 `/ws` |
 | `DH_LIVE_STATIC_DIR` | 可选，DH_live 数字人静态资源目录；不存在时自动跳过 |
 

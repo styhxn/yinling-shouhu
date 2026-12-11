@@ -7,11 +7,11 @@ import fsp from "node:fs/promises";
 const sharedSrc = path.resolve(__dirname, "shared/index.ts");
 const dhStaticRoot = path.resolve(
   __dirname,
-  process.env.DH_LIVE_STATIC_DIR ?? "../vendor/dh-live/web_demo/static"
+  process.env.DH_LIVE_STATIC_DIR ?? "../frontend/third-party/dh-live/web_demo/static"
 );
 function siblingApiPort(): number | null {
   try {
-    const envPath = path.resolve(__dirname, "../apps/api/.env");
+    const envPath = path.resolve(__dirname, "../server/api/.env");
     if (!fs.existsSync(envPath)) return null;
     const match = fs.readFileSync(envPath, "utf8").match(/^\s*PORT\s*=\s*(\d+)/m);
     return match ? Number(match[1]) : null;

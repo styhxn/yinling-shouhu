@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .vite/
+.tmp-vitest/
 *.log
 .DS_Store
 
@@ -9,8 +10,8 @@ coverage/
 .env
 .env.*
 !.env.example
-apps/api/data/
-apps/api/public/uploads/
+server/api/data/
+server/api/public/uploads/
 *.key
 
 # 临时文件与部署备份
@@ -24,6 +25,6 @@ backups/
 __pycache__/
 *.pyc
 .idea/
-vendor/dh-live/.venv/
-vendor/dh-live/__pycache__/
-vendor/dh-live/video_data/
+frontend/third-party/dh-live/.venv/
+frontend/third-party/dh-live/__pycache__/
+frontend/third-party/dh-live/video_data/

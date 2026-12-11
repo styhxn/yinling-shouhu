@@ -5,7 +5,7 @@ set -Eeuo pipefail
 
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
 
-SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 INSTALL_DIR="${INSTALL_DIR:-/opt/yinling-shouhu}"
 ENV_DIR="/etc/yinling"
 ENV_FILE="$ENV_DIR/yinling.env"
@@ -34,7 +34,7 @@ LAST_BACKUP=""
 
 usage() {
   cat <<'EOF'
-用法: bash deploy.sh [命令] [选项]
+用法: bash ops/deploy.sh [命令] [选项]
 
 命令:
   deploy, up   安装依赖并部署（默认）：Node 24 + MySQL 8 + systemd 服务，等待 /ready
@@ -67,19 +67,19 @@ usage() {
   NPM_REGISTRY=https://registry.npmmirror.com
 
 首次部署:
-  bash deploy.sh
+  bash ops/deploy.sh
 
 更新部署（上传新代码后）:
-  本机: bash deploy.sh pack   # 生成不含 node_modules/.env/数据/截图的 tar.gz
-  上传后在服务器解压到任意目录，执行 bash deploy.sh
+  本机: bash ops/deploy.sh pack   # 生成不含 node_modules/.env/数据/截图的 tar.gz
+  上传后在服务器解压到任意目录，执行 bash ops/deploy.sh
   脚本会先备份数据库、数据目录、当前代码与 /etc/yinling/yinling.env，再同步代码、构建、迁移表结构并重启
 
 配置真实模型:
-  bash deploy.sh ai
-  或 QWEN_API_KEY=... QWEN_BASE_URL=... QWEN_MODEL=... bash deploy.sh
+  bash ops/deploy.sh ai
+  或 QWEN_API_KEY=... QWEN_BASE_URL=... QWEN_MODEL=... bash ops/deploy.sh
 
 HTTPS / 域名:
-  改 /etc/yinling/yinling.env 里的 APP_BASE_URL，再执行 bash deploy.sh
+  改 /etc/yinling/yinling.env 里的 APP_BASE_URL，再执行 bash ops/deploy.sh
 EOF
 }
 
@@ -88,7 +88,7 @@ warn() { printf '[deploy] 警告: %s\n' "$*" >&2; }
 die() { printf '[deploy] 错误: %s\n' "$*" >&2; exit 1; }
 
 require_root() {
-  [[ "${EUID:-$(id -u)}" -eq 0 ]] || die "请用 root 执行：sudo bash deploy.sh $COMMAND"
+  [[ "${EUID:-$(id -u)}" -eq 0 ]] || die "请用 root 执行：sudo bash ops/deploy.sh $COMMAND"
 }
 
 gen_hex() {
@@ -723,8 +723,8 @@ sync_source() {
     --exclude '*.zip' \
     --exclude '*.tar.gz' \
     --exclude '*.log' \
-    --exclude 'apps/api/data' \
-    --exclude 'apps/api/public/uploads' \
+    --exclude 'server/api/data' \
+    --exclude 'server/api/public/uploads' \
     "$SOURCE_DIR"/ "$INSTALL_DIR"/
 }
 
@@ -806,11 +806,11 @@ build_app() {
 
   log "构建共享包与 API ..."
   npm run build:packages || die "共享包构建失败"
-  npm run build -w apps/api || die "API 构建失败"
+  npm run build -w server/api || die "API 构建失败"
 
   log "构建前端 ..."
   npm run build -w frontend || die "前端构建失败"
-  [[ -f "$INSTALL_DIR/apps/api/dist/index.js" ]] || die "未找到 apps/api/dist/index.js"
+  [[ -f "$INSTALL_DIR/server/api/dist/index.js" ]] || die "未找到 server/api/dist/index.js"
   [[ -f "$INSTALL_DIR/frontend/dist/index.html" ]] || die "未找到 frontend/dist/index.html"
 }
 
@@ -829,7 +829,7 @@ Wants=network-online.target
 Type=simple
 User=${SERVICE_USER}
 Group=${SERVICE_USER}
-WorkingDirectory=${INSTALL_DIR}/apps/api
+WorkingDirectory=${INSTALL_DIR}/server/api
 EnvironmentFile=${ENV_FILE}
 ExecStart=${NODE_BIN} dist/index.js
 Restart=always
@@ -925,8 +925,8 @@ backup_once() {
     tar -czf "$dir/code.tar.gz" -C "$INSTALL_DIR" \
       --exclude='node_modules' \
       --exclude='.env' \
-      --exclude='apps/api/data' \
-      --exclude='apps/api/public/uploads' \
+      --exclude='server/api/data' \
+      --exclude='server/api/public/uploads' \
       --exclude='*.log' \
       . 2>/dev/null || warn "当前已部署代码打包失败（不影响数据备份）"
   fi
@@ -962,7 +962,7 @@ verify_schema() {
   if [[ "$table" == "health_profiles" ]]; then
     log "数据库迁移检查通过：health_profiles 已就绪"
   else
-    warn "数据库迁移检查未找到 health_profiles；请执行 ./deploy.sh logs 查看迁移错误"
+    warn "数据库迁移检查未找到 health_profiles；请执行 bash ops/deploy.sh logs 查看迁移错误"
   fi
 }
 
@@ -984,9 +984,9 @@ print_summary() {
     *'"llm":"live"'*) printf '  AI 模型: live（真实模型已生效）\n' ;;
     *'"llm":"mock"'*)
       printf '  AI 模型: mock（未配置模型 Key）\n'
-      printf '  下一步: bash deploy.sh ai 配置 Qwen，或编辑 %s 后重启\n' "$ENV_FILE"
+      printf '  下一步: bash ops/deploy.sh ai 配置 Qwen，或编辑 %s 后重启\n' "$ENV_FILE"
       ;;
-    *) printf '  AI 模型: 未确认（请查看 ./deploy.sh status）\n' ;;
+    *) printf '  AI 模型: 未确认（请查看 bash ops/deploy.sh status）\n' ;;
   esac
   if [[ -n "$LAST_BACKUP" ]]; then
     printf '  本次备份: %s\n' "$LAST_BACKUP"
@@ -997,11 +997,11 @@ print_summary() {
     printf '  正式模式: DEMO_MODE=0，演示登录已关闭\n'
   fi
   printf '\n常用命令:\n'
-  printf '  ./deploy.sh status    查看状态\n'
-  printf '  ./deploy.sh logs      查看日志\n'
-  printf '  ./deploy.sh backup    立即备份\n'
-  printf '  ./deploy.sh restart   重启服务\n'
-  printf '  ./deploy.sh stop      停止服务\n'
+  printf '  bash ops/deploy.sh status    查看状态\n'
+  printf '  bash ops/deploy.sh logs      查看日志\n'
+  printf '  bash ops/deploy.sh backup    立即备份\n'
+  printf '  bash ops/deploy.sh restart   重启服务\n'
+  printf '  bash ops/deploy.sh stop      停止服务\n'
   printf '\n注意: 阿里云安全组需放行 TCP %s，否则公网无法访问\n' "$APP_PORT"
 }
 
@@ -1033,7 +1033,7 @@ do_deploy() {
     build_app
   else
     log "跳过依赖安装与构建"
-    [[ -f "$INSTALL_DIR/apps/api/dist/index.js" ]] || die "未找到已构建的 apps/api/dist/index.js，不能使用 --no-build"
+    [[ -f "$INSTALL_DIR/server/api/dist/index.js" ]] || die "未找到已构建的 server/api/dist/index.js，不能使用 --no-build"
     [[ -f "$INSTALL_DIR/frontend/dist/index.html" ]] || die "未找到已构建的 frontend/dist/index.html，不能使用 --no-build"
   fi
 
@@ -1048,7 +1048,7 @@ do_deploy() {
     warn "最近日志如下："
     systemctl --no-pager -l status "$SERVICE_NAME" || true
     journalctl -u "$SERVICE_NAME" -n 120 --no-pager || true
-    die "部署失败；修复后重新执行 bash deploy.sh"
+    die "部署失败；修复后重新执行 bash ops/deploy.sh"
   fi
 
   verify_schema
@@ -1156,14 +1156,14 @@ do_restart() {
   load_settings
   validate_env
   systemctl restart "$SERVICE_NAME"
-  wait_ready || die "服务重启后未就绪，请执行 ./deploy.sh logs 查看日志"
+  wait_ready || die "服务重启后未就绪，请执行 bash ops/deploy.sh logs 查看日志"
   print_summary
 }
 
 do_ai() {
   require_root
   systemctl cat "$SERVICE_NAME.service" >/dev/null 2>&1 \
-    || die "服务尚未部署，请先执行 bash deploy.sh"
+    || die "服务尚未部署，请先执行 bash ops/deploy.sh"
   ensure_env
 
   local key base model
@@ -1191,7 +1191,7 @@ do_ai() {
     [[ -n "$input" ]] && model="$input"
   fi
 
-  [[ -n "$key" ]] || die "未提供 QWEN_API_KEY；非交互环境示例：QWEN_API_KEY=sk-... bash deploy.sh ai"
+  [[ -n "$key" ]] || die "未提供 QWEN_API_KEY；非交互环境示例：QWEN_API_KEY=sk-... bash ops/deploy.sh ai"
   set_env LLM_MOCK 0
   set_env QWEN_API_KEY "$key"
   set_env QWEN_BASE_URL "$base"
@@ -1202,14 +1202,14 @@ do_ai() {
   load_settings
   validate_env
   systemctl restart "$SERVICE_NAME"
-  wait_ready || die "模型配置后服务未就绪，请执行 ./deploy.sh logs 查看日志"
+  wait_ready || die "模型配置后服务未就绪，请执行 bash ops/deploy.sh logs 查看日志"
   local ready
   ready="$(show_ready 2>/dev/null || true)"
   if [[ "$ready" == *'"llm":"live"'* ]]; then
     log "真实模型已生效（llm=live）"
   else
     warn "服务已启动，但 /ready 未显示 live：$ready"
-    warn "请检查 Key、网关地址和模型名，或执行 ./deploy.sh logs 查看模型错误"
+    warn "请检查 Key、网关地址和模型名，或执行 bash ops/deploy.sh logs 查看模型错误"
   fi
 }
 
@@ -1227,9 +1227,9 @@ do_pack() {
     --exclude='.backup' \
     --exclude='.shots' \
     --exclude='backups' \
-    --exclude='apps/api/data' \
-    --exclude='apps/api/public/uploads' \
-    --exclude='docs/素材原图' \
+    --exclude='server/api/data' \
+    --exclude='server/api/public/uploads' \
+    --exclude='docs/评审材料/素材原图' \
     --exclude='docs/视觉核验' \
     --exclude='*.log' \
     --exclude='*.zip' \
@@ -1241,6 +1241,8 @@ do_pack() {
   # Windows 打包会保留 CRLF，Linux 上的 bash 会报 pipefail 非法；统一转为 LF
   find "$stage" -type f \( -name '*.sh' -o -name '*.service' \) \
     -exec sed -i 's/\r$//' {} + 2>/dev/null || true
+  # 密钥类文件绝不进包：除模板 .env.example 外，.env / .env.* 全部剔除（.env.release 里有服务器密码）
+  find "$stage" -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -delete 2>/dev/null || true
   tar -czf "$out" -C "$stage" . || {
     rm -rf -- "$stage"
     die "打包失败"

@@ -1,6 +1,8 @@
 # 脚本说明
 
-根目录只留 `deploy.sh`（服务器端部署）与 `release.sh`（本机一键发布），其余都在这。
+服务器端部署与发布脚本不在这里，统一收在 `ops/`（`ops/deploy.sh` 服务器部署、`ops/release.sh` 本机一键发布）；这个目录只放日常开发与评测脚本。
+
+> 消歧：`sync-frontend-shared.mjs` 会把 `packages/shared` 的契约同步到 `frontend/shared`，让前端可以单独交接；重复内容以 `packages/shared` 为准。
 
 ## 日常用
 
