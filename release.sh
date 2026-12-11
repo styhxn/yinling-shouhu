@@ -22,6 +22,7 @@ SSH_PORT="${SSH_PORT:-22}"                     # SSH 端口
 SSH_KEY="${SSH_KEY:-}"                         # 私钥路径，可留空用默认 ~/.ssh
 DEPLOY_PASSWORD="${DEPLOY_PASSWORD:-}"         # 服务器密码：仅从环境/本地 .env.release 读取，绝不写进仓库
 APP_PORT="${APP_PORT:-3200}"                   # 应用端口（与服务器已部署的保持一致）
+PUBLIC_URL="${PUBLIC_URL:-https://yinling.yuanxusoftware.top}" # 对外访问地址；没配域名可覆盖成 http://IP:端口
 REMOTE_TMP="${REMOTE_TMP:-/tmp/yinling-release}" # 服务器上放上传包的临时目录
 INSTALL_DIR="${INSTALL_DIR:-/opt/yinling-shouhu}" # 服务器上应用安装目录
 PACK_OUT="${PACK_OUT:-}"                       # 本地包输出路径，留空则用父目录默认位置
@@ -273,7 +274,7 @@ EOF
   if (( ASK_AI == 1 )); then
     warn "如需切换真实模型，执行：bash release.sh ai"
   fi
-  log "完成。在线地址：http://${DEPLOY_HOST}:${APP_PORT}"
+  log "完成。访问地址：${PUBLIC_URL}（备用 http://${DEPLOY_HOST}:${APP_PORT}）"
 }
 
 # -------------------------- 各命令实现 --------------------------
