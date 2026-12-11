@@ -35,7 +35,11 @@ const QA_PAGES = [
   { name: "11-safety", url: "/elder/safety", role: "elder", w: 1440, h: 900 },
   { name: "12-diet", url: "/elder/diet", role: "elder", w: 1440, h: 900 },
   { name: "13-diet-mobile", url: "/elder/diet", role: "elder", w: 390, h: 844 },
-  { name: "13-diet-mobile", url: "/elder/diet", role: "elder", w: 390, h: 844 }
+  { name: "14-companion", url: "/smart-companion", role: null, w: 1440, h: 900 },
+  { name: "14-companion", url: "/smart-companion", role: null, w: 1440, h: 900 },
+  { name: "13-diet-mobile", url: "/elder/diet", role: "elder", w: 390, h: 844 },
+  { name: "14-companion", url: "/smart-companion", role: null, w: 1440, h: 900 },
+  { name: "14-companion", url: "/smart-companion", role: null, w: 1440, h: 900 }
 ];
 
 /** 文档里引用的截图，文件名与 docs/作品介绍文档.md 一致，直接覆盖旧图 */

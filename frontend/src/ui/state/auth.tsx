@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
 import { api } from "../../lib/api.js";
+import { SESSION_FLAG } from "../../lib/http.js";
 import type { MeResponse, Role } from "../../lib/types.js";
 
 type AuthState = {
@@ -46,6 +47,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("yl:unauthorized", onUnauthorized);
   }, []);
 
+  // 记下「这台设备登录过」，401 时才区分得开「过期」与「从没登录」
+  React.useEffect(() => {
+    try {
+      if (me) window.localStorage.setItem(SESSION_FLAG, "1");
+    } catch {
+      /* 隐私模式禁用存储时忽略 */
+    }
+  }, [me]);
+
   const login = React.useCallback(async (role: Role) => {
     const next = await api.auth.demoLogin(role);
     setMe(next);
@@ -78,6 +88,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await api.auth.logout();
     } finally {
       setMe(null);
+      // 主动登出后不再算「曾有登录态」，避免游客再收到过期提示
+      try {
+        window.localStorage.removeItem(SESSION_FLAG);
+      } catch {
+        /* 忽略存储异常 */
+      }
     }
   }, []);
 

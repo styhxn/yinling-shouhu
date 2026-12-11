@@ -2,17 +2,27 @@ export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined
 
 let lastUnauthorizedAt = 0;
 
+/** 访客态标记：登录成功时写入，登出时清除。用它区分「从没登录」与「登录过期」。 */
+export const SESSION_FLAG = "yl:had-session";
+
 function notifyUnauthorized(path: string) {
   if (path.startsWith("/auth/")) return;
-  // 游客在公开页（首页、登录入口）浏览时，后台探测登录态的 401 属于正常情况，
-  // 不该弹「登录已过期」——那会让第一次来的人以为系统坏了。
+  // 公开页（首页、登录入口、数字人陪伴页）在未登录时会探测接口拿 401，
+  // 这是正常情况，不该弹「登录已过期」——第一次来的人会以为系统坏了。
   const route = window.location.pathname;
   const isPublicRoute =
     route === "/" ||
     route.startsWith("/login") ||
     route.startsWith("/join") ||
-    route.startsWith("/invite");
+    route.startsWith("/invite") ||
+    route.startsWith("/smart-companion");
   if (isPublicRoute) return;
+  // 从没登录过的人，任何页面都不提示过期
+  try {
+    if (window.localStorage.getItem(SESSION_FLAG) !== "1") return;
+  } catch {
+    return;
+  }
   const now = Date.now();
   if (now - lastUnauthorizedAt < 3000) return;
   lastUnauthorizedAt = now;
