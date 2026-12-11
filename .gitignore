@@ -24,6 +24,6 @@ backups/
 __pycache__/
 *.pyc
 .idea/
-DH_live-main/.venv/
-DH_live-main/DH_live-main/__pycache__/
-DH_live-main/DH_live-main/video_data/
+vendor/dh-live/.venv/
+vendor/dh-live/__pycache__/
+vendor/dh-live/video_data/

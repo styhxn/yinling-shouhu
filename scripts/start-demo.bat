@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 title 银龄守护 - 本地演示环境
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo.
 echo  ==========================================
@@ -21,10 +21,10 @@ if errorlevel 1 (
 )
 
 echo  [1/3] 正在启动后端 API (端口 3100) ...
-start "银龄守护-API" cmd /k "cd /d %~dp0apps\api && npm run dev"
+start "银龄守护-API" cmd /k "cd /d %~dp0..\apps\api && npm run dev"
 
 echo  [2/3] 正在启动前端 (端口 5173) ...
-start "银龄守护-Web" cmd /k "cd /d %~dp0frontend && npm run dev"
+start "银龄守护-Web" cmd /k "cd /d %~dp0..\frontend && npm run dev"
 
 echo  [3/3] 等待服务就绪并打开浏览器 ...
 timeout /t 10 /nobreak >nul

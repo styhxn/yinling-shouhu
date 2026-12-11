@@ -14,7 +14,7 @@ coverage
 .shots
 .venv
 **/__pycache__
-DH_live-main
+vendor/dh-live
 手表.jpg
 *.log
 tmp_*.json

@@ -7,7 +7,7 @@ import fsp from "node:fs/promises";
 const sharedSrc = path.resolve(__dirname, "shared/index.ts");
 const dhStaticRoot = path.resolve(
   __dirname,
-  process.env.DH_LIVE_STATIC_DIR ?? "../DH_live-main/DH_live-main/web_demo/static"
+  process.env.DH_LIVE_STATIC_DIR ?? "../vendor/dh-live/web_demo/static"
 );
 function siblingApiPort(): number | null {
   try {

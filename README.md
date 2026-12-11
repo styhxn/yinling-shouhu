@@ -6,6 +6,36 @@
 
 本仓库为“本地优先 + 可选云端”的前后端分离工程：`frontend/`（React + Vite，可独立交接）、`apps/api`（Fastify + TypeScript）、npm workspaces monorepo。现有能力包括适老化界面、Agent 工具调用、反诈鉴定与演练、记忆故事、用药照护、家人协同、MCP 工具与生产部署。存储支持双轨：SQLite 零配置本地/离线运行，MySQL 8 用于生产与答辩。
 
+## 目录结构
+
+```
+work/
+├── frontend/            浏览器端（React + Vite），可独立交接
+├── apps/
+│   ├── api/             后端服务（Fastify + TypeScript）
+│   └── mcp-server/      对外暴露能力的 MCP 工具服务
+├── packages/
+│   ├── shared/          前后端共享的类型与常量
+│   └── adapters/        存储与外部服务的适配层
+├── vendor/dh-live/      第三方数字人运行时（构建时复制到 /dh-live，不改上游代码）
+├── docs/                文档，分类与用途见 docs/README.md
+├── scripts/             开发、评测、维护脚本，用法见 scripts/README.md
+├── deploy/              服务器部署配置（nginx 站点与证书步骤）
+├── deploy.sh            服务器端部署：安装依赖、迁移、systemd、备份
+└── release.sh           一键发布：校验 → 打包 → 上传 → 远程部署
+```
+
+## 工程约定
+
+- **分层**：`frontend` 只管界面与交互，业务规则与数据访问都在 `apps/api`；跨端类型放 `packages/shared`，禁止两边各写一份。
+- **依赖方向**：`apps/*` 可以依赖 `packages/*`，反过来不行；`packages` 之间不允许循环依赖。
+- **提交**：遵循 Conventional Commits，详见 [提交规范](docs/参考/提交规范.md)。
+- **校验门槛**：`npm run verify`（构建 → 类型检查 → 测试）必须全绿再提交；CI 在 push 与 PR 时跑同一套，并额外跑 Mock 模式下的评测。
+- **配置**：环境变量以 `.env.example` 为准，新增变量必须同步补齐说明；除 `.env.example` 外的 `.env*` 一律不入库。
+- **样式**：颜色、字号、间距统一走 CSS 变量，不在组件里硬编码色值；断点与动效降级规则见 [设计方向](docs/产品/设计方向.md)。
+- **第三方**：外部代码放 `vendor/`，不直接改上游实现；需要调整行为时在上层包一层适配。
+- **文案**：面向长辈与评委的界面文案不带术语与英文，技术细节留在注释和文档里。
+
 ## 当前进度
 
 - 后端 W1–W6 已完成：Agent + 工具调用、反诈 RAG/图片鉴定/冷静期、记忆访谈与故事、电子围栏/越界告警/寻人海报、用药计划/拍照识药/服药日志、家人简报、反诈角色演练、WebSocket 鉴权与按长辈过滤。
@@ -80,22 +110,20 @@
 
 ## 文档
 
-- [项目概述](docs/项目概述.md)：定位、四个闭环、技术栈、实现范围与边界（答辩速览）。
-- [开发设计文档](docs/开发设计文档.md)：产品定位、模块规格、AI 方案、总体架构、28 天排期与比赛材料。
-- [设计方向](docs/设计方向.md)：水韵江苏色板、字体、信息架构与反 AI 味规范。
-- [接口契约](docs/接口契约.md)：前后端唯一接口基线（字段、SSE 事件、错误码、权限）。
-- [前端开发文档](docs/前端开发文档.md)：页面、组件、状态、流式渲染、适老化。
-- [后端开发文档](docs/后端开发文档.md)：数据层、Agent、RAG、安全、位置、用药、部署。
-- [评测报告](docs/评测报告.md)：反诈、故事、Agent 的指标定义与基线。
-- [部署与在线演示](docs/部署.md)：systemd + MySQL 一键部署、本地预演、Nginx、数据库初始化、数据备份。
-- [演示脚本](docs/演示脚本.md)：5–8 分钟演示路径、体验账号与常见问题。
-- [参赛提交清单](docs/参赛提交清单.md)：GitHub、视频、PDF、在线演示与安全自查。
-- [提交规范](docs/提交规范.md)：Conventional Commits 与中文提交说明。
-- [AI 评测报告](docs/评测报告.md)：反诈、故事生成与 Agent 轨迹的用例、指标定义和复现方式。
-- [SQLite 表结构](docs/schema.sql)：SQLite 建表 SQL（37 张表 + 25 个索引，含 `health_profiles`、`vital_records`、`auth_codes`、`elder_invites`，由迁移代码生成）。
-- [MySQL 表结构](docs/schema.mysql.sql)：MySQL 8 建表 SQL（38 张表含 `schema_migrations` + 27 个二级索引）。
+- [项目概述](docs/产品/项目概述.md)：定位、四个闭环、技术栈、实现范围与边界（答辩速览）。
+- [开发设计文档](docs/技术/开发设计文档.md)：产品定位、模块规格、AI 方案、总体架构、28 天排期与比赛材料。
+- [设计方向](docs/产品/设计方向.md)：水韵江苏色板、字体、信息架构与反 AI 味规范。
+- [接口契约](docs/技术/接口契约.md)：前后端唯一接口基线（字段、SSE 事件、错误码、权限）。
+- [前端开发文档](docs/技术/前端开发文档.md)：页面、组件、状态、流式渲染、适老化。
+- [后端开发文档](docs/技术/后端开发文档.md)：数据层、Agent、RAG、安全、位置、用药、部署。
+- [评测报告](docs/评测/评测报告.md)：反诈、故事、Agent 的指标定义与基线。
+- [部署与在线演示](docs/技术/部署.md)：systemd + MySQL 一键部署、本地预演、Nginx、数据库初始化、数据备份。
+- [演示脚本](docs/产品/演示脚本.md)：5–8 分钟演示路径、体验账号与常见问题。
+- [参赛提交清单](docs/产品/参赛提交清单.md)：GitHub、视频、PDF、在线演示与安全自查。
+- [提交规范](docs/参考/提交规范.md)：Conventional Commits 与中文提交说明。
+- [SQLite 表结构](docs/技术/schema.sql)：SQLite 建表 SQL（37 张表 + 25 个索引，含 `health_profiles`、`vital_records`、`auth_codes`、`elder_invites`，由迁移代码生成）。
+- [MySQL 表结构](docs/技术/schema.mysql.sql)：MySQL 8 建表 SQL（38 张表含 `schema_migrations` + 27 个二级索引）。
 - [MCP Server](apps/mcp-server/README.md)：把天气、用药、反诈、定位、围栏能力开放给外部 AI 助手。
-- [提交信息规范](docs/提交规范.md)：Conventional Commits + 中文改动详情模板。
 - [第三方开源声明](THIRD_PARTY_NOTICES.md)：DH_live / 数字人示例资源说明。
 
 ## 启动
@@ -150,7 +178,7 @@ docker compose up -d --build
 bash deploy.sh
 ```
 
-脚本会自动校验 Node（低于 22.5 时安装 Node 24）与 MySQL 8，生成配置与安全密钥、按需备份、构建并启动 `yinling.service`，轮询 `/ready` 成功后输出访问地址；默认端口 `3200`，避免与同机 `3100` 服务冲突。更新版本时把新代码解压到任意目录，再执行 `bash deploy.sh` 即可（自动备份、迁移表结构、构建并重启）。配置真实 Qwen 模型执行 `bash deploy.sh ai`，Key 只写入 `/etc/yinling/yinling.env`。`bash deploy.sh --help` 可查看 `status`、`logs`、`backup`、`restart`、`stop` 等命令；详细说明见 [部署文档](docs/部署.md)。
+脚本会自动校验 Node（低于 22.5 时安装 Node 24）与 MySQL 8，生成配置与安全密钥、按需备份、构建并启动 `yinling.service`，轮询 `/ready` 成功后输出访问地址；默认端口 `3200`，避免与同机 `3100` 服务冲突。更新版本时把新代码解压到任意目录，再执行 `bash deploy.sh` 即可（自动备份、迁移表结构、构建并重启）。配置真实 Qwen 模型执行 `bash deploy.sh ai`，Key 只写入 `/etc/yinling/yinling.env`。`bash deploy.sh --help` 可查看 `status`、`logs`、`backup`、`restart`、`stop` 等命令；详细说明见 [部署文档](docs/技术/部署.md)。
 
 ### 前端独立交接
 
@@ -172,7 +200,7 @@ npm run build
 NODE_ENV=production SESSION_SECRET=change-me DEMO_MODE=1 npm run start -w apps/api
 ```
 
-后端会同时托管 `frontend/dist` 并提供 SPA 回退。以上命令默认 SQLite；生产/答辩建议在服务器执行 `bash deploy.sh`（systemd + MySQL 8），详见 [部署文档](docs/部署.md)。
+后端会同时托管 `frontend/dist` 并提供 SPA 回退。以上命令默认 SQLite；生产/答辩建议在服务器执行 `bash deploy.sh`（systemd + MySQL 8），详见 [部署文档](docs/技术/部署.md)。
 
 ### MCP Server
 
