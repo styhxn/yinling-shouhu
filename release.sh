@@ -25,7 +25,7 @@ APP_PORT="${APP_PORT:-3200}"                   # 应用端口（与服务器已�
 PUBLIC_URL="${PUBLIC_URL:-https://yinling.yuanxusoftware.top}" # 对外访问地址；没配域名可覆盖成 http://IP:端口
 REMOTE_TMP="${REMOTE_TMP:-/tmp/yinling-release}" # 服务器上放上传包的临时目录
 INSTALL_DIR="${INSTALL_DIR:-/opt/yinling-shouhu}" # 服务器上应用安装目录
-PACK_OUT="${PACK_OUT:-}"                       # 本地包输出路径，留空则用父目录默认位置
+PACK_OUT="${PACK_OUT:-$SOURCE_DIR/../releases/yinling-shouhu-src-$(date +%Y%m%d-%H%M).tar.gz}" # 打包产物统一落到工作区 releases/
 PACKAGE="${PACKAGE:-}"                         # 已有本地包路径：upload 时设它可跳过重新打包
 
 # SSH_KEY 里的 ~ 在变量中不会自动展开，手动处理
@@ -198,6 +198,7 @@ local_check() {
 do_pack_local() {
   cd "$SOURCE_DIR" || die "无法进入 $SOURCE_DIR"
   [[ -f deploy.sh ]] || die "未找到 deploy.sh"
+  mkdir -p "$(dirname "$PACK_OUT")" || die "无法创建打包输出目录"
 
   log "打包干净源码（排除 node_modules/.env/数据/截图）..."
   local before after
