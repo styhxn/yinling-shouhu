@@ -1229,6 +1229,8 @@ do_pack() {
     --exclude='backups' \
     --exclude='apps/api/data' \
     --exclude='apps/api/public/uploads' \
+    --exclude='docs/素材原图' \
+    --exclude='docs/视觉核验' \
     --exclude='*.log' \
     --exclude='*.zip' \
     --exclude='*.tar.gz' \
