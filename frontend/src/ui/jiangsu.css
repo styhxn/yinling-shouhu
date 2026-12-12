@@ -4339,6 +4339,24 @@ body {
   color: var(--ys-muted);
 }
 
+/* 窄屏给心情卡片正文留足宽度，避免长句把图标挤变形。 */
+@media (max-width: 620px) {
+  .ys-moodCard {
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .ys-moodCardBody {
+    flex: 1 1 calc(100% - 46px);
+    min-width: 0;
+  }
+
+  .ys-moodCardBody p,
+  .ys-moodCardBody small {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* -----------------------------------------------------------------------------
  * 家人今日行动建议：把照护概览变成「你该做什么」，每条带依据与跳转。
  * -------------------------------------------------------------------------- */
@@ -4414,7 +4432,7 @@ body {
 }
 
 .ys-actionBody {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -4489,6 +4507,29 @@ body {
 @media (max-width: 620px) {
   .ys-actionItem {
     flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  /* 正文必须占据图标之外的整行；flex-basis:0 + min-width:0 防止长标题把正文撑成竖排。 */
+  .ys-actionBody {
+    flex: 1 1 calc(100% - 44px);
+    min-width: 0;
+  }
+
+  .ys-actionTop {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .ys-actionTop h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .ys-actionBody p,
+  .ys-actionBody small {
+    overflow-wrap: anywhere;
   }
 
   .ys-actionLink {

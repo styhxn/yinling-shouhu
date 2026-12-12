@@ -11,11 +11,21 @@
 
 .ys-authCard {
   width: min(520px, 100%);
+  max-width: 100%;
   padding: clamp(24px, 5vw, 40px);
   background: rgba(255, 255, 255, 0.84);
   border: 1px solid var(--ys-line, #e5dfd0);
   border-radius: 24px;
   box-shadow: 0 24px 70px rgba(60, 54, 42, 0.1);
+  /* 绑定链接、网址等长串无空格文本在窄屏必须断行，否则撑破卡片造成整页横向溢出。 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ys-authHint strong {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  font-weight: 600;
 }
 
 .ys-authBack {
