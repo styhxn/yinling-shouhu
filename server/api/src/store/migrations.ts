@@ -410,6 +410,41 @@ export const SCHEMA_SQL = `
       UNIQUE(elder_id, brief_date)
     );
 
+    CREATE TABLE IF NOT EXISTS care_nudges (
+      id TEXT PRIMARY KEY,
+      elder_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      href TEXT,
+      channel TEXT NOT NULL,
+      is_read INTEGER NOT NULL DEFAULT 0,
+      trace_id TEXT,
+      source TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_care_nudges_elder ON care_nudges(elder_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS care_preferences (
+      elder_id TEXT PRIMARY KEY,
+      enabled INTEGER NOT NULL DEFAULT 1,
+      quiet_from INTEGER NOT NULL DEFAULT 22,
+      quiet_to INTEGER NOT NULL DEFAULT 7,
+      daily_limit INTEGER NOT NULL DEFAULT 4,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS mood_signals (
+      id TEXT PRIMARY KEY,
+      elder_id TEXT NOT NULL,
+      mood TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      cues TEXT NOT NULL,
+      source TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_mood_signals_elder ON mood_signals(elder_id, created_at DESC);
+
     CREATE TABLE IF NOT EXISTS memory_profiles (
       elder_id TEXT PRIMARY KEY,
       profile_json TEXT NOT NULL,
@@ -861,6 +896,41 @@ export const MYSQL_SCHEMA_SQL = `
       created_at BIGINT NOT NULL,
       updated_at BIGINT NOT NULL,
       UNIQUE KEY uq_agent_brief (elder_id, brief_date)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS care_nudges (
+      id VARCHAR(64) PRIMARY KEY,
+      elder_id VARCHAR(64) NOT NULL,
+      kind VARCHAR(32) NOT NULL,
+      title VARCHAR(128) NOT NULL,
+      content VARCHAR(500) NOT NULL,
+      href VARCHAR(200),
+      channel VARCHAR(16) NOT NULL,
+      is_read INT NOT NULL DEFAULT 0,
+      trace_id VARCHAR(64),
+      source VARCHAR(32) NOT NULL,
+      created_at BIGINT NOT NULL,
+      KEY idx_care_nudges_elder (elder_id, created_at DESC)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS care_preferences (
+      elder_id VARCHAR(64) PRIMARY KEY,
+      enabled INT NOT NULL DEFAULT 1,
+      quiet_from INT NOT NULL DEFAULT 22,
+      quiet_to INT NOT NULL DEFAULT 7,
+      daily_limit INT NOT NULL DEFAULT 4,
+      updated_at BIGINT NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS mood_signals (
+      id VARCHAR(64) PRIMARY KEY,
+      elder_id VARCHAR(64) NOT NULL,
+      mood VARCHAR(16) NOT NULL,
+      score INT NOT NULL,
+      cues TEXT NOT NULL,
+      source VARCHAR(32) NOT NULL,
+      created_at BIGINT NOT NULL,
+      KEY idx_mood_signals_elder (elder_id, created_at DESC)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
     CREATE TABLE IF NOT EXISTS memory_profiles (

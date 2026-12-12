@@ -3,12 +3,16 @@ import type {
   AgentBriefResponse,
   AgentTool,
   AgentTraceResponse,
+  CareNudge,
+  CarePreferences,
+  MoodSummary,
   AntiFraudHit,
   AuthMeta,
   CoolingOff,
   CreateElderResponse,
   DietCheckResult,
   DietPlan,
+  FamilyActionsResponse,
   FamilyConfirm,
   FamilyMessage,
   FamilySummary,
@@ -107,6 +111,42 @@ export const api = {
       return httpJson<{ ok: true }>("/auth/logout", {
         method: "POST",
         body: JSON.stringify({})
+      });
+    }
+  },
+
+  care: {
+    nudges(params: { elderId?: string; limit?: number } = {}) {
+      return httpJson<{ ok: boolean; items: CareNudge[]; unread: number }>(
+        `/care/nudges${query({
+          elderId: params.elderId,
+          limit: params.limit ? String(params.limit) : undefined
+        })}`
+      );
+    },
+    markRead(id: string) {
+      return httpJson<{ ok: boolean }>(`/care/nudges/${encodeURIComponent(id)}/read`, {
+        method: "POST"
+      });
+    },
+    preferences() {
+      return httpJson<{ ok: boolean; preferences: CarePreferences }>("/care/preferences");
+    },
+    mood(params: { days?: number } = {}) {
+      return httpJson<{ ok: boolean; summary: MoodSummary }>(
+        `/care/mood${query({ days: params.days ? String(params.days) : undefined })}`
+      );
+    },
+    setPreferences(input: Omit<CarePreferences, "elderId" | "updatedAt">) {
+      return httpJson<{ ok: boolean; preferences: CarePreferences }>("/care/preferences", {
+        method: "PATCH",
+        body: JSON.stringify(input)
+      });
+    },
+    generate(input: { elderId?: string; kind?: CareNudge["kind"] } = {}) {
+      return httpJson<{ ok: boolean; nudge: CareNudge }>("/care/nudges/generate", {
+        method: "POST",
+        body: JSON.stringify(input)
       });
     }
   },
@@ -409,6 +449,9 @@ export const api = {
       return httpJson<{ ok: boolean; report: WeeklyReport }>(
         `/family/report/weekly${query({ elderId })}`
       );
+    },
+    actions(elderId?: string) {
+      return httpJson<FamilyActionsResponse>(`/family/actions${query({ elderId })}`);
     },
     members() {
       return httpJson<{

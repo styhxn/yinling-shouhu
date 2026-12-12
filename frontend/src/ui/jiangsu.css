@@ -4201,3 +4201,297 @@ body {
 .ys-confirmHistory .ys-confirmList {
   margin-top: 8px;
 }
+
+/* -----------------------------------------------------------------------------
+ * 主动关怀留言：系统主动送来的一句话，长辈端与家人端共用。
+ * 沿用纸感底色与青绿主色，视觉上与今日简报区分但同属一套语言。
+ * -------------------------------------------------------------------------- */
+.ys-careNudges {
+  margin: 20px 0;
+  border: 1px solid var(--ys-line);
+  border-left: 3px solid var(--ys-celadon);
+  background: var(--ys-surface);
+  padding: 18px 22px;
+}
+
+.ys-careNudgesHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ys-celadon-deep);
+  font-family: var(--ys-serif);
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.ys-careNudgeEmpty {
+  color: var(--ys-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.ys-careNudgeList {
+  display: grid;
+  gap: 12px;
+}
+
+.ys-careNudge {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 14px;
+  background: var(--ys-paper);
+  border: 1px solid var(--ys-line);
+}
+
+.ys-careNudgeBody h3 {
+  margin: 0 0 4px;
+  font-family: var(--ys-serif);
+  font-size: 17px;
+  color: var(--ys-ink);
+}
+
+.ys-careNudgeBody p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ys-ink-soft);
+}
+
+.ys-careNudgeLink {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: var(--ys-celadon-deep);
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.ys-careNudgeLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 620px) {
+  .ys-careNudge {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * 家人的心情提示：从真实对话观察倾向，措辞克制，不做诊断。
+ * -------------------------------------------------------------------------- */
+.ys-moodCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 20px 0;
+  padding: 18px 22px;
+  border: 1px solid var(--ys-line);
+  border-left: 3px solid var(--ys-water);
+  background: var(--ys-surface);
+}
+
+.ys-moodCard--low {
+  border-left-color: var(--ys-warn);
+}
+
+.ys-moodCardIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ys-celadon-soft);
+  color: var(--ys-celadon-deep);
+}
+
+.ys-moodCard--low .ys-moodCardIcon {
+  background: #f3e7e1;
+  color: var(--ys-warn);
+}
+
+.ys-moodCardBody h3 {
+  margin: 0 0 4px;
+  font-family: var(--ys-serif);
+  font-size: 17px;
+  color: var(--ys-ink);
+}
+
+.ys-moodCardBody p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ys-ink-soft);
+}
+
+.ys-moodCardBody small {
+  font-size: 12px;
+  color: var(--ys-muted);
+}
+
+/* -----------------------------------------------------------------------------
+ * 家人今日行动建议：把照护概览变成「你该做什么」，每条带依据与跳转。
+ * -------------------------------------------------------------------------- */
+.ys-actionsCard {
+  margin: 20px 0 8px;
+  border: 1px solid var(--ys-line);
+  border-top: 3px solid var(--ys-celadon-deep);
+  background: var(--ys-surface);
+  padding: 20px 24px;
+}
+
+.ys-actionsHead h2 {
+  margin: 0 0 4px;
+  font-family: var(--ys-serif);
+  font-size: 21px;
+  color: var(--ys-ink);
+}
+
+.ys-actionsHead p {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--ys-muted);
+}
+
+.ys-actionsEmpty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ys-muted);
+}
+
+.ys-actionsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ys-actionItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--ys-paper);
+  border: 1px solid var(--ys-line);
+  border-left: 3px solid var(--ys-line-strong);
+}
+
+.ys-actionItem--now {
+  border-left-color: var(--ys-seal);
+  background: #faf1ee;
+}
+
+.ys-actionItem--today {
+  border-left-color: var(--ys-warn);
+}
+
+.ys-actionIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ys-celadon-soft);
+  color: var(--ys-celadon-deep);
+}
+
+.ys-actionItem--now .ys-actionIcon {
+  background: #f3e0da;
+  color: var(--ys-seal);
+}
+
+.ys-actionBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.ys-actionTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.ys-actionPriority {
+  flex: none;
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 2px;
+  color: #fff;
+  background: var(--ys-muted);
+}
+
+.ys-actionPriority--now {
+  background: var(--ys-seal);
+}
+
+.ys-actionPriority--today {
+  background: var(--ys-warn);
+}
+
+.ys-actionBody h3 {
+  margin: 0;
+  font-family: var(--ys-serif);
+  font-size: 17px;
+  color: var(--ys-ink);
+}
+
+.ys-actionBody p {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ys-ink-soft);
+}
+
+.ys-actionBody small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ys-muted);
+}
+
+.ys-actionLink {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ys-celadon-deep);
+  font-size: 14px;
+  text-decoration: none;
+  padding: 6px 0;
+}
+
+.ys-actionLink:hover {
+  text-decoration: underline;
+}
+
+.ys-actionsFoot {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--ys-muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 620px) {
+  .ys-actionItem {
+    flex-wrap: wrap;
+  }
+
+  .ys-actionLink {
+    margin-left: 44px;
+  }
+}

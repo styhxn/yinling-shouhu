@@ -30,6 +30,9 @@ import { createAntiFraudService, type AntiFraudService } from "./services/safety
 import { createCoolingOffService, type CoolingOffService } from "./services/safety/coolingOff.js";
 import { createHelpHomeService, type HelpHomeService } from "./services/safety/helpHome.js";
 import { createHealthTrendService } from "./services/care/healthTrend.js";
+import { createProactiveCareService, type ProactiveCareService } from "./services/care/proactiveCare.js";
+import { createMoodService, type MoodService } from "./services/care/mood.js";
+import { createFamilyActionsService, type FamilyActionsService } from "./services/care/familyActions.js";
 import { createStore } from "./services/store.js";
 import { createWeatherService } from "./services/weather.js";
 import { createDb, type AppDb } from "./store/db.js";
@@ -87,6 +90,8 @@ export async function createServer(options: CreateServerOptions = {}) {
     healthTrend: createHealthTrendService(db, modelRouter)
   });
   const memoryProfile = createMemoryProfileService(db, modelRouter);
+  const mood = createMoodService(db);
+  const familyActions = createFamilyActionsService(db, mood);
   const agentRuntime = createAgentRuntime({ db, modelRouter, toolRegistry });
   const brief = createBriefService({ db, runtime: agentRuntime, memoryProfile });
   const proactive = createProactiveAgent({
@@ -102,7 +107,16 @@ export async function createServer(options: CreateServerOptions = {}) {
     modelRouter,
     toolRegistry,
     eventBus,
-    memoryProfile
+    memoryProfile,
+    mood
+  });
+  const proactiveCare = createProactiveCareService({
+    db,
+    eventBus,
+    weather,
+    memoryProfile,
+    mood,
+    ...(process.env.NODE_ENV === "test" ? { config: { tickMs: 10 * 60 * 1000 } } : {})
   });
 
   const server = Fastify({
@@ -134,6 +148,9 @@ export async function createServer(options: CreateServerOptions = {}) {
   server.decorate("agentRuntime", agentRuntime);
   server.decorate("brief", brief);
   server.decorate("proactive", proactive);
+  server.decorate("proactiveCare", proactiveCare);
+  server.decorate("mood", mood);
+  server.decorate("familyActions", familyActions);
   server.decorate("memoryProfile", memoryProfile);
   server.decorate("antiFraud", antiFraud);
   server.decorate("coolingOff", coolingOff);
@@ -301,6 +318,7 @@ export async function createServer(options: CreateServerOptions = {}) {
 
   await registerRoutes(server);
   const stopProactive = proactive.start();
+  const stopProactiveCare = proactiveCare.start();
 
   const webIndex = path.join(config.webDistDir, "index.html");
   if (config.env === "production" && fs.existsSync(webIndex)) {
@@ -335,6 +353,7 @@ export async function createServer(options: CreateServerOptions = {}) {
 
   server.addHook("onClose", async () => {
     stopProactive();
+    stopProactiveCare();
     store.close();
     await db.close();
   });
@@ -360,6 +379,9 @@ declare module "fastify" {
     agentRuntime: AgentRuntime;
     brief: BriefService;
     proactive: ProactiveAgent;
+    proactiveCare: ProactiveCareService;
+    mood: MoodService;
+    familyActions: FamilyActionsService;
     memoryProfile: MemoryProfileService;
     antiFraud: AntiFraudService;
     coolingOff: CoolingOffService;

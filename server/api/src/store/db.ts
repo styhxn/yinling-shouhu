@@ -340,6 +340,65 @@ export type DbAgentBrief = {
   updatedAt: number;
 };
 
+/** 主动关怀的类型：问候、用药、天气、故事、闲置陪伴、家人可读的动态。 */
+export type CareNudgeKind = "greeting" | "medication" | "weather" | "story" | "idle" | "family";
+export type CareNudgeChannel = "elder" | "family";
+
+export type DbCareNudge = {
+  id: string;
+  elderId: string;
+  kind: CareNudgeKind;
+  title: string;
+  content: string;
+  href: string | null;
+  channel: CareNudgeChannel;
+  read: boolean;
+  traceId: string | null;
+  source: "rules" | "rules+llm";
+  createdAt: number;
+};
+
+export type CarePreferences = {
+  elderId: string;
+  enabled: boolean;
+  quietFrom: number;
+  quietTo: number;
+  dailyLimit: number;
+  updatedAt: number;
+};
+
+export const DEFAULT_CARE_PREFERENCES = {
+  enabled: true,
+  quietFrom: 22,
+  quietTo: 7,
+  dailyLimit: 4
+};
+
+/** 情绪信号：从长辈真实话语里识别出的情绪线索，不是心理诊断。 */
+export type Mood = "low" | "steady" | "upbeat";
+export type DbMoodSignal = {
+  id: string;
+  elderId: string;
+  mood: Mood;
+  /** -100 低落 → 100 愉快，0 为中性。 */
+  score: number;
+  cues: string[];
+  source: string;
+  createdAt: number;
+};
+
+export type MoodSummary = {
+  mood: Mood;
+  /** 近 windowDays 天里低落信号的占比，0~1。 */
+  lowRatio: number;
+  signals: number;
+  /** 是否建议家人主动联系：连续多天出现低落时才为真。 */
+  suggestContact: boolean;
+  /** 一句克制、无诊断色彩的描述。 */
+  note: string;
+  windowDays: number;
+};
+
 export type MemoryProfile = {
   summary: string;
   people: { name: string; relation?: string | undefined; note?: string | undefined }[];
@@ -479,6 +538,9 @@ export const DEMO_RESET_TABLES = [
   "memories",
   "memory_profiles",
   "agent_briefs",
+  "care_nudges",
+  "care_preferences",
+  "mood_signals",
   "agent_traces",
   "tool_logs",
   "scam_checks",
@@ -830,6 +892,15 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
         gender: row.gender === null ? null : String(row.gender)
       };
     },
+    async listAll(): Promise<DbElder[]> {
+      const rows = await sql.prepare("SELECT * FROM elders ORDER BY created_at ASC").all() as any[];
+      return rows.map((row) => ({
+        id: String(row.id),
+        displayName: String(row.display_name),
+        birthYear: row.birth_year === null ? null : Number(row.birth_year),
+        gender: row.gender === null ? null : String(row.gender)
+      }));
+    },
     async create(input: {
       id: string;
       displayName: string;
@@ -980,6 +1051,20 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
         createdAt: Number(row.created_at),
         updatedAt: Number(row.updated_at)
       };
+    },
+    async listByElder(elderId: string, limit = 20): Promise<DbSession[]> {
+      const rows = await sql.prepare(
+        "SELECT * FROM sessions WHERE elder_id = ? ORDER BY updated_at DESC LIMIT ?"
+      ).all(elderId, limit) as any[];
+      return rows.map((row) => ({
+        id: String(row.id),
+        userId: String(row.user_id),
+        elderId: row.elder_id ? String(row.elder_id) : null,
+        messages: parseJson<unknown[]>(row.messages_json, []),
+        summary: row.summary ? String(row.summary) : null,
+        createdAt: Number(row.created_at),
+        updatedAt: Number(row.updated_at)
+      }));
     },
     async upsert(input: {
       id: string;
@@ -2452,6 +2537,186 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
     }
   };
 
+  function mapCareNudge(row: any): DbCareNudge {
+    return {
+      id: String(row.id),
+      elderId: String(row.elder_id),
+      kind: String(row.kind) as CareNudgeKind,
+      title: String(row.title),
+      content: String(row.content),
+      href: row.href ? String(row.href) : null,
+      channel: String(row.channel) as CareNudgeChannel,
+      read: Number(row.is_read) === 1,
+      traceId: row.trace_id ? String(row.trace_id) : null,
+      source: String(row.source) as DbCareNudge["source"],
+      createdAt: Number(row.created_at)
+    };
+  }
+
+  const careNudges = {
+    async create(input: Omit<DbCareNudge, "read" | "createdAt"> & { createdAt?: number }): Promise<DbCareNudge> {
+      const id = input.id ?? `nudge_${randomUUID()}`;
+      const now = input.createdAt ?? Date.now();
+      await sql.prepare(
+        `INSERT INTO care_nudges
+          (id, elder_id, kind, title, content, href, channel, is_read, trace_id, source, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
+      ).run(
+        id,
+        input.elderId,
+        input.kind,
+        input.title,
+        input.content,
+        input.href ?? null,
+        input.channel,
+        input.traceId ?? null,
+        input.source,
+        now
+      );
+      return (await careNudges.getById(id))!;
+    },
+    async getById(id: string): Promise<DbCareNudge | null> {
+      const row = await sql.prepare("SELECT * FROM care_nudges WHERE id = ?").get(id) as any;
+      return row ? mapCareNudge(row) : null;
+    },
+    async listByElder(elderId: string, limit = 30): Promise<DbCareNudge[]> {
+      const rows = await sql.prepare(
+        "SELECT * FROM care_nudges WHERE elder_id = ? ORDER BY created_at DESC LIMIT ?"
+      ).all(elderId, limit) as any[];
+      return rows.map(mapCareNudge);
+    },
+    async countSince(elderId: string, since: number): Promise<number> {
+      const row = await sql.prepare(
+        "SELECT COUNT(*) AS total FROM care_nudges WHERE elder_id = ? AND created_at >= ?"
+      ).get(elderId, since) as any;
+      return Number(row?.total ?? 0);
+    },
+    /** 供调度器按时段去重：某长辈某类型在今天是否已生成过。 */
+    async hasKindSince(elderId: string, kind: CareNudgeKind, since: number): Promise<boolean> {
+      const row = await sql.prepare(
+        "SELECT 1 FROM care_nudges WHERE elder_id = ? AND kind = ? AND created_at >= ? LIMIT 1"
+      ).get(elderId, kind, since) as any;
+      return Boolean(row);
+    },
+    async markRead(id: string, elderId: string): Promise<boolean> {
+      const result = await sql.prepare(
+        "UPDATE care_nudges SET is_read = 1 WHERE id = ? AND elder_id = ?"
+      ).run(id, elderId);
+      return Number(result.changes ?? 0) > 0;
+    },
+    async markAllRead(elderId: string): Promise<number> {
+      const result = await sql.prepare(
+        "UPDATE care_nudges SET is_read = 1 WHERE elder_id = ? AND is_read = 0"
+      ).run(elderId);
+      return Number(result.changes ?? 0);
+    },
+    async unreadCount(elderId: string): Promise<number> {
+      const row = await sql.prepare(
+        "SELECT COUNT(*) AS total FROM care_nudges WHERE elder_id = ? AND is_read = 0"
+      ).get(elderId) as any;
+      return Number(row?.total ?? 0);
+    },
+    async deleteBefore(ts: number): Promise<number> {
+      const result = await sql.prepare("DELETE FROM care_nudges WHERE created_at < ?").run(ts);
+      return Number(result.changes ?? 0);
+    }
+  };
+
+  function mapCarePreferences(row: any): CarePreferences {
+    return {
+      elderId: String(row.elder_id),
+      enabled: Number(row.enabled) === 1,
+      quietFrom: Number(row.quiet_from),
+      quietTo: Number(row.quiet_to),
+      dailyLimit: Number(row.daily_limit),
+      updatedAt: Number(row.updated_at)
+    };
+  }
+
+  const carePreferences = {
+    async get(elderId: string): Promise<CarePreferences> {
+      const row = await sql.prepare("SELECT * FROM care_preferences WHERE elder_id = ?").get(elderId) as any;
+      return row
+        ? mapCarePreferences(row)
+        : { elderId, ...DEFAULT_CARE_PREFERENCES, updatedAt: 0 };
+    },
+    async upsert(input: {
+      elderId: string;
+      enabled: boolean;
+      quietFrom: number;
+      quietTo: number;
+      dailyLimit: number;
+    }): Promise<CarePreferences> {
+      const now = Date.now();
+      const statement = isMysql
+        ? `INSERT INTO care_preferences (elder_id, enabled, quiet_from, quiet_to, daily_limit, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE
+             enabled = VALUES(enabled), quiet_from = VALUES(quiet_from),
+             quiet_to = VALUES(quiet_to), daily_limit = VALUES(daily_limit),
+             updated_at = VALUES(updated_at)`
+        : `INSERT INTO care_preferences (elder_id, enabled, quiet_from, quiet_to, daily_limit, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(elder_id) DO UPDATE SET
+             enabled = excluded.enabled, quiet_from = excluded.quiet_from,
+             quiet_to = excluded.quiet_to, daily_limit = excluded.daily_limit,
+             updated_at = excluded.updated_at`;
+      await sql.prepare(statement).run(
+        input.elderId,
+        input.enabled ? 1 : 0,
+        input.quietFrom,
+        input.quietTo,
+        input.dailyLimit,
+        now
+      );
+      return (await carePreferences.get(input.elderId));
+    }
+  };
+
+  function mapMoodSignal(row: any): DbMoodSignal {
+    return {
+      id: String(row.id),
+      elderId: String(row.elder_id),
+      mood: String(row.mood) as Mood,
+      score: Number(row.score),
+      cues: parseJson<string[]>(row.cues, []).filter((item) => typeof item === "string"),
+      source: String(row.source),
+      createdAt: Number(row.created_at)
+    };
+  }
+
+  const moodSignals = {
+    async create(input: Omit<DbMoodSignal, "id" | "createdAt"> & { createdAt?: number }): Promise<DbMoodSignal> {
+      const id = `mood_${randomUUID()}`;
+      const now = input.createdAt ?? Date.now();
+      await sql.prepare(
+        `INSERT INTO mood_signals (id, elder_id, mood, score, cues, source, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      ).run(id, input.elderId, input.mood, input.score, JSON.stringify(input.cues), input.source, now);
+      return (await moodSignals.getById(id))!;
+    },
+    async getById(id: string): Promise<DbMoodSignal | null> {
+      const row = await sql.prepare("SELECT * FROM mood_signals WHERE id = ?").get(id) as any;
+      return row ? mapMoodSignal(row) : null;
+    },
+    async listSince(elderId: string, since: number, limit = 500): Promise<DbMoodSignal[]> {
+      const rows = await sql.prepare(
+        "SELECT * FROM mood_signals WHERE elder_id = ? AND created_at >= ? ORDER BY created_at ASC LIMIT ?"
+      ).all(elderId, since, limit) as any[];
+      return rows.map(mapMoodSignal);
+    },
+    async countSince(elderId: string, since: number): Promise<number> {
+      const row = await sql.prepare(
+        "SELECT COUNT(*) AS total FROM mood_signals WHERE elder_id = ? AND created_at >= ?"
+      ).get(elderId, since) as any;
+      return Number(row?.total ?? 0);
+    },
+    async deleteBefore(ts: number): Promise<number> {
+      const result = await sql.prepare("DELETE FROM mood_signals WHERE created_at < ?").run(ts);
+      return Number(result.changes ?? 0);
+    }
+  };
+
   function mapMemoryProfile(row: any): DbMemoryProfile {
     return {
       elderId: String(row.elder_id),
@@ -2543,6 +2808,9 @@ export async function createDb(sql: SqlClient, options: CreateDbOptions) {
     evalRuns,
     agentTraces,
     agentBriefs,
+    careNudges,
+    carePreferences,
+    moodSignals,
     memoryProfiles,
     close: () => sql.close()
   };

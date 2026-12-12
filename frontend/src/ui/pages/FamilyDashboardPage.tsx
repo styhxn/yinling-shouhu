@@ -13,6 +13,9 @@ import type {
 import { useAuth } from "../state/auth.js";
 import { useRealtime } from "../state/realtime.js";
 import { useToast } from "../state/toast.js";
+import { CareNudgeCard } from "../components/CareNudgeCard.js";
+import { MoodCard } from "../components/MoodCard.js";
+import { FamilyActionsCard } from "../components/FamilyActionsCard.js";
 
 const TYPE_LABEL: Record<string, string> = {
   transfer: "转账确认",
@@ -476,6 +479,9 @@ export function FamilyDashboardPage() {
               <span>{warning}</span>
             </div>
           ) : null}
+          <FamilyActionsCard />
+          <CareNudgeCard />
+          <MoodCard />
           <section className="ys-summaryStrip">
             <div className="ys-summaryItem">
               <span>位置</span>

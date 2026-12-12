@@ -10,6 +10,8 @@ import {
   setTtsVoice,
   voiceLangLabel
 } from "../voice/tts.js";
+import { api } from "../../lib/api.js";
+import type { CarePreferences } from "../../lib/types.js";
 
 /**
  * 设置页（长辈端 / 家人端共用）
@@ -77,6 +79,42 @@ export function SettingsPage() {
   const [voiceName, setVoiceName] = React.useState<string>(() => getTtsVoiceName() ?? "");
   const [voices, setVoices] = React.useState<SpeechSynthesisVoice[]>(() => listTtsVoices());
   const [busy, setBusy] = React.useState(false);
+  const [care, setCare] = React.useState<CarePreferences | null>(null);
+  const [careBusy, setCareBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    let alive = true;
+    api.care
+      .preferences()
+      .then((res) => {
+        if (alive) setCare(res.preferences);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function updateCare(patch: Partial<Omit<CarePreferences, "elderId" | "updatedAt">>) {
+    if (!care || careBusy) return;
+    setCareBusy(true);
+    const next = { ...care, ...patch };
+    setCare(next);
+    try {
+      const res = await api.care.setPreferences({
+        enabled: next.enabled,
+        quietFrom: next.quietFrom,
+        quietTo: next.quietTo,
+        dailyLimit: next.dailyLimit
+      });
+      setCare(res.preferences);
+    } catch {
+      toast.push({ kind: "danger", title: "保存失败", detail: "请稍后再试" });
+      setCare(care);
+    } finally {
+      setCareBusy(false);
+    }
+  }
 
   React.useEffect(() => {
     const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
@@ -229,9 +267,75 @@ export function SettingsPage() {
         ) : null}
       </Section>
 
+      <Section title="主动关怀">
+        <Row
+          name="让我主动问候"
+          desc="开启后，小助手会在合适的时候主动送上问候、用药提醒和天气提示，不会在休息时段打扰。"
+        >
+          <button
+            type="button"
+            className={care?.enabled ? "btn btnPrimary" : "btn"}
+            disabled={!care || careBusy}
+            onClick={() => void updateCare({ enabled: !care?.enabled })}
+            aria-pressed={Boolean(care?.enabled)}
+          >
+            <Icon name="bell" size="sm" />
+            {care === null ? "读取中…" : care.enabled ? "已开启" : "已关闭"}
+          </button>
+        </Row>
+        <Row
+          name="安静时段"
+          desc="这段时间不会主动打扰。当前设置：晚上 22 点到早上 7 点。"
+        >
+          <select
+            className="input"
+            aria-label="安静时段开始时间"
+            value={care?.quietFrom ?? 22}
+            disabled={!care || careBusy}
+            onChange={(event) => void updateCare({ quietFrom: Number(event.target.value) })}
+          >
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>{`${String(h).padStart(2, "0")}:00`}</option>
+            ))}
+          </select>
+          <span style={{ fontSize: 16 }}>至</span>
+          <select
+            className="input"
+            aria-label="安静时段结束时间"
+            value={care?.quietTo ?? 7}
+            disabled={!care || careBusy}
+            onChange={(event) => void updateCare({ quietTo: Number(event.target.value) })}
+          >
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>{`${String(h).padStart(2, "0")}:00`}</option>
+            ))}
+          </select>
+        </Row>
+        <Row
+          name="每天最多提几次"
+          desc="少一点更清静。当前设置：每天最多 4 次。"
+        >
+          {[2, 3, 4, 6].map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={care?.dailyLimit === n ? "btn btnPrimary" : "btn"}
+              disabled={!care || careBusy}
+              onClick={() => void updateCare({ dailyLimit: n })}
+              aria-pressed={care?.dailyLimit === n}
+            >
+              {n} 次
+            </button>
+          ))}
+        </Row>
+        <p className="muted" style={{ marginTop: 10, lineHeight: 1.8 }}>
+          这项设置会同步到您的账号，长辈端和家人端各自看到适合自己的内容。
+        </p>
+      </Section>
+
       <p className="muted" style={{ marginTop: 18, lineHeight: 1.8 }}>
-        以上设置只保存在这台设备的浏览器里，不会上传，也不会影响家人的设备。需要恢复默认，请把字号调回
-        100%、关闭高对比度，语速选「正常」。
+        字号、对比度与朗读设置只保存在这台设备的浏览器里，不会上传，也不会影响家人的设备。需要恢复默认，请把字号调回
+        100%、关闭高对比度，语速选「正常」。主动关怀的设置则跟随账号保存。
       </p>
     </div>
   );

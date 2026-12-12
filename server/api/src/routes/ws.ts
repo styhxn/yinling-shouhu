@@ -24,6 +24,10 @@ export function eventElderId(event: AppEvent): string | null {
     const elderId = (event.payload as { elderId?: unknown }).elderId;
     return typeof elderId === "string" ? elderId : null;
   }
+  if (event.type === "care.nudge") {
+    const elderId = (event.payload as { elderId?: unknown }).elderId;
+    return typeof elderId === "string" ? elderId : null;
+  }
   return null;
 }
 
@@ -37,6 +41,13 @@ export function canReceiveEvent(
   const elderId = eventElderId(event);
   // 没有长辈归属的事件（旧版 qa/profile 广播）一律不下发，避免跨账号泄露。
   if (!elderId) return false;
+  // 主动关怀按渠道分流：长辈只收照顾自己的话，家人只收生活简报，互不串台。
+  if (event.type === "care.nudge") {
+    const channel = (event.payload as { channel?: unknown }).channel;
+    if (user.role === "elder") return user.elderId === elderId && channel === "elder";
+    if (user.role === "family") return familyElderIds.includes(elderId) && channel === "family";
+    return false;
+  }
   if (user.role === "elder") return user.elderId === elderId;
   if (user.role === "family") return familyElderIds.includes(elderId);
   return false;

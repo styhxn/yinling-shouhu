@@ -241,6 +241,57 @@ export type AgentBriefResponse = {
   cached: boolean;
 };
 
+/** 主动关怀：系统在你没开口时主动送来的一句话。 */
+export type CareNudge = {
+  id: string;
+  elderId: string;
+  kind: "greeting" | "medication" | "weather" | "story" | "idle" | "family";
+  title: string;
+  content: string;
+  href: string | null;
+  channel: "elder" | "family";
+  read: boolean;
+  source: "rules" | "rules+llm";
+  createdAt: number;
+};
+
+export type CarePreferences = {
+  elderId: string;
+  enabled: boolean;
+  quietFrom: number;
+  quietTo: number;
+  dailyLimit: number;
+  updatedAt: number;
+};
+
+/** 子女行动建议：从真实记录聚合出的「你该做什么」。 */
+export type FamilyAction = {
+  id: string;
+  kind: "safety" | "confirm" | "medication" | "health" | "mood" | "contact" | "story";
+  priority: "now" | "today" | "later";
+  title: string;
+  detail: string;
+  basis: string;
+  href: string;
+  actionLabel: string;
+};
+
+export type FamilyActionsResponse = {
+  ok: boolean;
+  actions: FamilyAction[];
+  headline: string;
+};
+
+/** 情绪趋势：只给家人看的克制描述，不是心理诊断。 */
+export type MoodSummary = {
+  mood: "low" | "steady" | "upbeat";
+  lowRatio: number;
+  signals: number;
+  suggestContact: boolean;
+  note: string;
+  windowDays: number;
+};
+
 export type AgentTraceStep = {
   index: number;
   type: "plan" | "tool_call" | "tool_result" | "decision" | "error";

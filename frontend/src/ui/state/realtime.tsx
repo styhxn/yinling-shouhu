@@ -151,6 +151,12 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
             }
           }
           break;
+        case "care.nudge": {
+          const { title, content } = event.payload;
+          toast.push({ kind: "normal", title, detail: content });
+          if (role === "elder") announce(`${title}。${content}`);
+          break;
+        }
         default:
           break;
       }

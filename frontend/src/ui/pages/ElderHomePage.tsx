@@ -6,6 +6,7 @@ import { api } from "../../lib/api.js";
 import type { AgentBrief, FamilySummary, MemoryItem } from "../../lib/types.js";
 import { useAuth } from "../state/auth.js";
 import { ElderHomeFeatures } from "../components/ElderHomeFeatures.js";
+import { CareNudgeCard } from "../components/CareNudgeCard.js";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -171,6 +172,8 @@ export function ElderHomePage() {
           <figcaption>水韵江苏 · 傍晚的水巷</figcaption>
         </figure>
       </section>
+
+      <CareNudgeCard />
 
       <section className="ys-todayStrip">
         <div className="ys-todayItem">

@@ -35,7 +35,19 @@ export type AppEvent =
   | { type: "family.confirm.requested"; ts: number; payload: { confirm: unknown } }
   | { type: "family.confirm.responded"; ts: number; payload: { confirm: unknown } }
   | { type: "family.message"; ts: number; payload: { elderId: string; familyUserId: string; messageId: string; content: string } }
-  | { type: "elder.message"; ts: number; payload: { elderId: string; familyUserId: string; messageId: string; content: string } };
+  | { type: "elder.message"; ts: number; payload: { elderId: string; familyUserId: string; messageId: string; content: string } }
+  | {
+      type: "care.nudge";
+      ts: number;
+      payload: {
+        elderId: string;
+        nudgeId: string;
+        kind: "greeting" | "medication" | "weather" | "story" | "idle" | "family";
+        channel: "elder" | "family";
+        title: string;
+        content: string;
+      };
+    };
 
 export type PrivacySettings = {
   cameraEnabled: boolean;

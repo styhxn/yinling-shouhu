@@ -7,6 +7,7 @@ import type {
   DbSession
 } from "../../store/db.js";
 import type { SessionUser } from "../auth/types.js";
+import type { MoodService } from "../care/mood.js";
 import type { createEventBus } from "../eventBus.js";
 import type { ChatMessage, ModelRouter, ToolCall, Usage } from "../llm/types.js";
 import { ModelError } from "../llm/types.js";
@@ -49,6 +50,7 @@ export type AgentRunnerDeps = {
   toolRegistry: ToolRegistry;
   eventBus: ReturnType<typeof createEventBus>;
   memoryProfile: MemoryProfileService;
+  mood?: MoodService;
 };
 
 export type AgentRunInput = {
@@ -817,6 +819,12 @@ export function createAgentRunner(deps: AgentRunnerDeps): AgentRunner {
 
     const attachmentContext = prepared.map((item) => item.context).join("\n");
     const userText = [input.message.trim(), attachmentContext].filter(Boolean).join("\n");
+
+    // 情绪识别基于长辈的真实话语，异步落库，不阻塞回答；失败不影响对话。
+    if (deps.mood && elderId && input.message.trim()) {
+      void deps.mood.record(elderId, input.message.trim()).catch(() => undefined);
+    }
+
     pushStep(recorder, {
       type: "plan",
       label: "理解用户请求",
