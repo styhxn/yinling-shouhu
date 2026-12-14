@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { resolveElderId } from "../services/auth/elder.js";
-import { requireAuth } from "../services/auth/rbac.js";
+import { requireAuth, requireRole } from "../services/auth/rbac.js";
 import { createHealthTrendService } from "../services/care/healthTrend.js";
 
 const QuerySchema = z.object({
@@ -115,7 +115,7 @@ export const careRoutes: FastifyPluginAsync = async (server) => {
   });
 
   /** 情绪趋势：只给家人端看，措辞克制，不下任何诊断。 */
-  server.get("/mood", { preHandler: requireAuth }, async (req, reply) => {
+  server.get("/mood", { preHandler: requireRole("family") }, async (req, reply) => {
     const parsed = MoodQuerySchema.safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: "invalid_body" });
     const elderId = await resolveElderId(req, parsed.data.elderId);

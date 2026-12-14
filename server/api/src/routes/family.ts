@@ -28,7 +28,7 @@ export const familyRoutes: FastifyPluginAsync = async (server) => {
   });
 
   /** 家人今日行动建议：从真实记录聚合「你该做什么」，带依据与跳转。 */
-  server.get("/actions", { preHandler: requireAuth }, async (req, reply) => {
+  server.get("/actions", { preHandler: requireRole("family") }, async (req, reply) => {
     const query = QuerySchema.safeParse(req.query);
     if (!query.success) return reply.code(400).send({ error: "invalid_body" });
     const elderId = await resolveElderId(req, query.data.elderId);
