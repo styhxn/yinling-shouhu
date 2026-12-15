@@ -158,6 +158,19 @@ function gatherProviders(): LlmProviderConfig[] {
       model: env("ARK_MODEL"),
       visionModel: env("LLM_VISION_MODEL"),
       embedModel: env("LLM_EMBED_MODEL")
+    }),
+    // 通用备用模型：当主模型不可用时由 FallbackModelRouter 按顺序自动接管。
+    // 与主模型共用视觉/向量配置；未配置时该位为空，不影响既有行为。
+    provider({
+      name: "fallback",
+      baseUrl:
+        env("LLM_FALLBACK_BASE_URL") ||
+        env("QWEN_BASE_URL") ||
+        env("LLM_BASE_URL"),
+      apiKey: env("LLM_FALLBACK_API_KEY") || env("QWEN_API_KEY") || env("LLM_API_KEY"),
+      model: env("LLM_FALLBACK_MODEL"),
+      visionModel: env("LLM_VISION_MODEL"),
+      embedModel: env("LLM_EMBED_MODEL")
     })
   ].filter((x): x is LlmProviderConfig => x !== null);
 

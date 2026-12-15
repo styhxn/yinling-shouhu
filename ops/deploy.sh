@@ -1199,6 +1199,15 @@ do_ai() {
   set_env QWEN_ENABLE_THINKING 0
   log "已写入模型配置：Key $(mask_secret "$key") · $base · $model"
 
+  # 备用模型（可选）：提供 LLM_FALLBACK_MODEL 即写入；接口/密钥留空时服务端自动复用主模型配置。
+  # 未传该变量时保留 env 文件中已有的备用配置，避免误清除。
+  if [[ -n "${LLM_FALLBACK_MODEL:-}" ]]; then
+    set_env LLM_FALLBACK_MODEL "$LLM_FALLBACK_MODEL"
+    [[ -n "${LLM_FALLBACK_BASE_URL:-}" ]] && set_env LLM_FALLBACK_BASE_URL "$LLM_FALLBACK_BASE_URL"
+    [[ -n "${LLM_FALLBACK_API_KEY:-}" ]] && set_env LLM_FALLBACK_API_KEY "$LLM_FALLBACK_API_KEY"
+    log "已写入备用模型：$LLM_FALLBACK_MODEL（主模型不可用时自动接管）"
+  fi
+
   load_settings
   validate_env
   systemctl restart "$SERVICE_NAME"
