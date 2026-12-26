@@ -159,11 +159,12 @@ export function MedicationsPage() {
               <span className="ys-kicker">今日计划</span>
               <strong>{due} 次</strong>
               <small>已记录 {taken} 次</small>
+              {due > 0 && <progress aria-label="今日服药记录进度" max={due} value={taken} />}
             </div>
             <div>
               <span className="ys-kicker">按时吃药</span>
               <strong>{adherence === null ? "暂无" : `${adherence}%`}</strong>
-              <small>{adherence === null ? "从今天开始记录" : "按今日记录计算"}</small>
+              <small>{adherence === null ? "从今天开始记录" : "今日记录"}</small>
             </div>
           </div>
 

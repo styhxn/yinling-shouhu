@@ -1,3 +1,4 @@
+import { useLocalClock } from "../state/useLocalClock.js";
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon.js";
@@ -47,10 +48,10 @@ function dateText(date: Date) {
 
 export function KioskPage() {
   const { me, logout } = useAuth();
-  const { voiceEnabled, toggleVoice, bigFontEnabled, toggleBigFont } = useA11y();
+  const { voiceEnabled, toggleVoice, fontScale, bigFontEnabled, toggleBigFont } = useA11y();
   const toast = useToast();
   const nav = useNavigate();
-  const [now, setNow] = React.useState(() => new Date());
+  const { now, scene } = useLocalClock();
   const [brief, setBrief] = React.useState<AgentBrief | null>(null);
   const [briefState, setBriefState] = React.useState<"loading" | "ready" | "error">("loading");
   const [summary, setSummary] = React.useState<FamilySummary | null>(null);
@@ -77,11 +78,6 @@ export function KioskPage() {
       // 留言提醒是增强信息，读取失败不打扰长辈。
       return 0;
     }
-  }, []);
-
-  React.useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(timer);
   }, []);
 
   React.useEffect(() => {
@@ -205,13 +201,16 @@ export function KioskPage() {
   }
 
   return (
-    <div className="ys-kiosk">
+    <div
+      className="ys-kiosk"
+      style={{ "--screen-zoom": fontScale } as React.CSSProperties}
+      data-scene={scene}
+    >
       <header className="ys-kioskTop">
         <div className="ys-kioskBrand">
-          <span className="ys-kioskBrandMark" />
+          <img src="/favicon.svg" width="44" height="44" alt="" />
           <span>
             <strong>银龄守护</strong>
-            <small>陪伴屏 · 水韵江苏</small>
           </span>
         </div>
         <div className="ys-kioskStatus">
@@ -246,22 +245,13 @@ export function KioskPage() {
       <main className="ys-kioskMain" id="main" tabIndex={-1}>
         <section className="ys-kioskHello">
           <div className="ys-kioskClockRow">
-            <div>
-              <p className="ys-kioskDate">{dateText(now)}</p>
-              <h1>
-                {greeting(now.getHours())}，{name}
-              </h1>
-            </div>
             <time className="ys-kioskClock" dateTime={now.toISOString()}>
               {clockText(now)}
             </time>
+            <span>{dateText(now)}</span>
           </div>
-
+          <h1>{greeting(now.getHours())}，{name}</h1>
           <div className="ys-kioskBrief">
-            <span className="ys-kioskBriefBadge">
-              <Icon name="sparkles" size="sm" />
-              {briefState === "loading" ? "先看这些" : "今日简报"}
-            </span>
             <p>{briefText}</p>
             <button type="button" className="ys-kioskBriefVoice" onClick={readBrief}>
               <Icon name="volume" size="sm" />
@@ -301,57 +291,9 @@ export function KioskPage() {
             onClick={() => setChatOpen(true)}
             aria-label="按一下，和 小助手说话"
           >
-            <span className="ys-kioskTalkRing" />
-            <span className="ys-kioskTalkIcon">
-              <Icon name="mic" size={44} />
-            </span>
-            <strong>按一下，和我说话</strong>
-            <small>不用打字，慢慢说</small>
+            <Icon name="mic" size={32} />
+            按一下，和我说话
           </button>
-          <p className="ys-kioskTalkHint">
-            不知道怎么说？就说“今天吃什么”“有人让我转账”“我找不到家了”。
-          </p>
-        </section>
-
-        <section className="ys-kioskGrid" aria-label="四个常用功能">
-          <Link to="/elder/meds" className="ys-kioskTile ys-kioskTile--med">
-            <span className="ys-kioskTileIcon"><Icon name="pill" size="lg" /></span>
-            <span className="ys-kioskTileKicker">吃药</span>
-            <strong>
-              {!medsReady ? "正在查看" : due === 0 ? "还没有计划" : remaining === 0 ? "今天都吃了" : `还有 ${remaining} 次`}
-            </strong>
-            <small>
-              {!medsReady ? "稍等一下" : due === 0 ? "可以拍药盒问我" : `今天已吃 ${taken} 次`}
-            </small>
-          </Link>
-
-          <Link to="/elder/safety/scam" className="ys-kioskTile ys-kioskTile--scam">
-            <span className="ys-kioskTileIcon"><Icon name="shieldCheck" size="lg" /></span>
-            <span className="ys-kioskTileKicker">防骗</span>
-            <strong>先别转账</strong>
-            <small>把话或截图给我看</small>
-          </Link>
-
-          <Link to="/elder/diet" className="ys-kioskTile ys-kioskTile--diet">
-            <span className="ys-kioskTileIcon"><Icon name="heart" size="lg" /></span>
-            <span className="ys-kioskTileKicker">吃饭</span>
-            <strong>{dietState === "ready" && dietPlan ? "按身体配好了" : "今天吃什么"}</strong>
-            <small>
-              {dietState === "loading"
-                ? "正在按身体情况配餐"
-                : dietPlan?.headline ?? "按血压、血糖搭配"}
-            </small>
-          </Link>
-
-          <Link to="/elder/safety/help" className="ys-kioskTile ys-kioskTile--home">
-            <span className="ys-kioskTileIcon"><Icon name="mapPin" size="lg" /></span>
-            <span className="ys-kioskTileKicker">找不到家</span>
-            <strong>按一下，通知家人</strong>
-            <small>会把最后位置发给家人</small>
-          </Link>
-        </section>
-
-        <footer className="ys-kioskFooter">
           <button
             type="button"
             className={`ys-kioskPeace ${peaceSent ? "is-sent" : ""}`}
@@ -361,6 +303,41 @@ export function KioskPage() {
             <Icon name={peaceSent ? "circleCheck" : "message"} size="sm" />
             {peaceSent ? `已给${familyLabel}报平安` : `给${familyLabel}报平安`}
           </button>
+        </section>
+
+        <section className="ys-kioskGrid" aria-label="四个常用功能">
+          <Link to="/elder/meds" className="ys-kioskTile ys-kioskTile--med">
+            <span className="ys-kioskTileIcon"><Icon name="pill" size="lg" /></span>
+            <span className="ys-kioskTileKicker">吃药</span>
+            <small>
+              {!medsReady ? "正在查看" : due === 0 ? "还没有计划" : remaining === 0 ? "今天都吃了" : `还有 ${remaining} 次`}
+            </small>
+          </Link>
+
+          <Link to="/elder/safety/scam" className="ys-kioskTile ys-kioskTile--scam">
+            <span className="ys-kioskTileIcon"><Icon name="shieldCheck" size="lg" /></span>
+            <span className="ys-kioskTileKicker">防骗</span>
+            <small>先别转账</small>
+          </Link>
+
+          <Link to="/elder/diet" className="ys-kioskTile ys-kioskTile--diet">
+            <span className="ys-kioskTileIcon"><Icon name="heart" size="lg" /></span>
+            <span className="ys-kioskTileKicker">吃饭</span>
+            <small>
+              {dietState === "loading"
+                ? "正在按身体情况配餐"
+                : dietPlan?.headline ?? "看看今天的菜单"}
+            </small>
+          </Link>
+
+          <Link to="/elder/safety/help" className="ys-kioskTile ys-kioskTile--home">
+            <span className="ys-kioskTileIcon"><Icon name="mapPin" size="lg" /></span>
+            <span className="ys-kioskTileKicker">找不到家</span>
+            <small>给家人发位置</small>
+          </Link>
+        </section>
+
+        <footer className="ys-kioskFooter">
           <Link to="/elder/story" className="ys-kioskFootLink">
             <Icon name="bookOpen" size="sm" />
             我的回忆

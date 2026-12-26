@@ -1,0 +1,228 @@
+/* 陪伴屏内页。图景只用于页首，正文保留清晰的阅读底色。 */
+.yl-shell.water {
+  --ys-paper: #f1f5f5;
+  --ys-surface: #fff;
+  --ys-line: #dbe4e5;
+  --ys-ink: #1c323b;
+  --ys-muted: #51656b;
+  --ys-ink-soft: #3b535a;
+  --ys-celadon-deep: #245463;
+  --ys-celadon-soft: #e3edef;
+  --ys-celadon: #33606a;
+  --ys-serif: var(--ys-sans);
+  --ys-radius: 18px;
+  --sky: linear-gradient(90deg,#eef4f5 0%,#eef4f5f5 34%,#eef4f5c2 52%,#eef4f510 88%),
+    url("./assets/landing/dawn.webp") 65% 55% / cover;
+  --title: #192f39;
+  --caption: #334d55;
+  color: var(--ys-ink);
+  background: var(--ys-paper);
+}
+.water[data-light="night"] {
+  --ys-paper: #e6ebe9;
+  --ys-surface: #f9fbfa;
+  --ys-line: #cfdad6;
+  --ys-ink: #1e302e;
+  --ys-celadon-deep: #2a514b;
+  --ys-celadon-soft: #e1ede8;
+  --sky: linear-gradient(90deg,#122222fa,#162826e8 35%,#14232190 68%,#15242042),
+    url("./assets/landing/hero.webp") center 51% / cover;
+  --title: #fffdf6;
+  --caption: #edf3ef;
+}
+.water .yl-topbar {
+  background: var(--ys-surface);
+  padding: 10px clamp(16px,3vw,60px);
+  min-height: 82px;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+.water .yl-brandText strong { font: 600 21px/1.4 var(--ys-sans); letter-spacing: .07em; }
+.water .yl-brandText small { display:none; }
+.water .yl-nav { gap: 4px; }
+.water .yl-navLink,.water .yl-switchBtn,.water .yl-elderSwitchAdd,.water .yl-elderSwitch select {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--ys-ink-soft);
+  font-size: 16px;
+  min-height: 44px;
+}
+.water .yl-elderSwitch { gap: 4px; }
+.water .yl-elderSwitch select { border-color: var(--ys-line); }
+.water .yl-navLink--active,.water .yl-navLink:hover,.water .yl-switchBtn:hover {
+  background: var(--ys-celadon-soft);
+  color: var(--ys-celadon-deep);
+}
+.water .yl-main { width: min(100%,1380px); padding: 28px clamp(18px,4vw,62px) 90px; margin-inline:auto; }
+.water :is(.ys-pageHeader,.yl-pageHeader,.ys-homeHeader) {
+  background: var(--sky);
+  padding: clamp(24px,2.6vw,44px);
+  border: 0;
+  border-radius: 24px;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--title);
+  min-width: 0;
+}
+.water :is(.ys-pageHeader,.yl-pageHeader,.ys-homeHeader) h1 {
+  font: 600 clamp(32px,3vw,46px)/1.3 var(--ys-sans);
+  margin: 6px 0;
+  color: var(--title);
+}
+.water :is(.ys-pageHeader,.yl-pageHeader,.ys-homeHeader) p {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--caption);
+  max-width: 34em;
+  margin: 0;
+}
+.water :is(.ys-pageHeader,.yl-pageHeader,.ys-homeHeader) .ys-kicker {
+  color: var(--caption);
+  font-size: 16px;
+  letter-spacing: .08em;
+}
+.water .btn,.water .input { border-radius: 12px; min-height: 46px; font-size: 16px; }
+.water .btn:not(.btnPrimary,.btnDanger,.btnGhost) { background: var(--ys-surface); color: var(--ys-ink); }
+.water .btn.btnPrimary { background: var(--ys-celadon-deep); color: #fff; border-color: transparent; }
+.water .btn.btnPrimary:hover { background: #173c42; }
+.water .btn.btnDanger { color: #fff; background: #923f36; }
+.water :is(.ys-panel,.ys-healthCard,.ys-scanPanel,.ys-dietMeal,.ys-careSection,.yl-panel,
+  .yl-chatPanel,.yl-storyCard,.yl-memoryProfile,.ys-medSummary,.ys-medItem,.ys-summaryStrip,
+  .ys-helpCard,.ys-mapCard,.ys-homeHero,.ys-scenarioCard) {
+  border: 1px solid var(--ys-line);
+  border-radius: 18px;
+  background: var(--ys-surface);
+  box-shadow: 0 4px 16px #203b3e04;
+}
+.water :is(.ys-confirmCard,.ys-messageCard,.ys-alertItem,.ys-aiItem,.yl-tab,.ys-medSafety,.ys-helpStart,.ys-dietHero,.ys-dietProfileBar) { border-radius: 14px; }
+.water .ys-panel { padding: clamp(16px,1.8vw,28px); }
+.water .ys-summaryStrip,.water .ys-medSummary { overflow: hidden; }
+.water .ys-summaryItem { padding: 20px; background: transparent; }
+.water .ys-summaryItem strong { font: 600 clamp(22px,2.1vw,32px)/1.5 var(--ys-sans); }
+.water :is(.ys-summaryItem span,.ys-summaryItem small,.ys-confirmTime,.ys-messageTime) { color: var(--ys-muted); font-size: 15px; }
+.water .ys-summaryItem > span { display: flex; gap: 8px; align-items: center; }
+.water .ys-sectionTitle { font-size: 21px; }
+.water #family-confirms { scroll-margin-top: 150px; }
+.water .ys-confirmCard { background: #fcf6f0; border-color: #ead9c9; padding: 18px; }
+.water .ys-medSummary progress { display:block; margin-top:12px; width:100%; height:12px; accent-color: var(--ys-celadon-deep); }
+.water .ys-dietMealImage { border-radius: 14px; }
+.water .yl-chatHeader { background: var(--sky); border-radius: 18px 18px 0 0; }
+.water .yl-chatHeader :is(h1,h2,p) { color: var(--title); }
+.water .yl-textarea { padding: 18px; }
+.water :is(a,button,input,select,textarea):focus-visible { outline: 3px solid #357184; outline-offset: 3px; }
+.mode-elder .water :is(.yl-navLink,.yl-switchBtn,.btn,.input,.yl-tab,.yl-quickPrompt,.ys-textLink) {
+  min-height: 50px;
+  font-size: 19px;
+}
+.mode-elder .water :is(.ys-pageHeader,.yl-pageHeader,.ys-homeHeader) p:not(.ys-kicker),
+.mode-elder .water :is(.ys-medItem p,.ys-medSummary small,.ys-dietDishes,.yl-memoryProfile p,.ys-mutedText,.yl-bubble) {
+  font-size: 20px;
+  line-height: 1.65;
+}
+.mode-elder .water :is(.ys-finePrint,.ys-kicker,.ys-medSafetyItem,.ys-scamSamples button,.ys-dietCondition) { font-size: 17px; }
+@media (max-width: 1260px) {
+  .water .yl-topbar { position: static; gap: 8px 12px; }
+  .water .yl-nav { order: 5; width: 100%; flex-basis: 100%; }
+  .water .yl-navLink { justify-content: center; flex: 1; }
+}
+@media (max-width: 760px) {
+  .water .yl-main { padding: 16px 14px 100px; }
+  .water .yl-topbar { padding: 10px 14px; }
+  .water .yl-brand img { width: 30px; height: 30px; }
+  .water .yl-brandText strong { font-size: 18px; }
+  .water .yl-identity { margin-left: auto; gap: 4px; }
+  .water .yl-elderSwitch { width: 100%; flex-wrap:wrap; }
+  .water .yl-elderSwitch select { flex: 1; max-width: 100%; min-width: 0; }
+  .water .yl-nav { gap: 3px; flex-wrap: wrap; }
+  .water .yl-topbar :is(.yl-switchBtn,.yl-navLink,.yl-elderSwitchAdd) { padding: 6px 5px; font-size: 16px; }
+  .water .yl-navLink { flex-direction: column; gap: 3px; }
+  .water .yl-navLink svg { display: block; width: 21px; height: 21px; }
+  .water :is(.ys-pageHeader,.yl-pageHeader,.ys-homeHeader) {
+    border-radius: 17px; padding: 20px; gap: 14px;
+    background-color: #eef4f5; background-blend-mode: normal,soft-light;
+  }
+  .water[data-light="night"] :is(.ys-pageHeader,.yl-pageHeader,.ys-homeHeader) { background-color: #132521; }
+  .water :is(.ys-pageHeader,.yl-pageHeader,.ys-homeHeader) h1 { font-size: 30px; }
+  .water .ys-summaryStrip { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .water .ys-summaryItem { padding: 15px; min-width:0; overflow-wrap:anywhere; }
+  .water .ys-summaryItem:nth-child(odd) { border-right: 1px solid var(--ys-line); }
+  .water .ys-summaryItem:nth-child(n+3) { border-bottom: 0; }
+}
+html[data-contrast="high"] .water {
+  --sky: #fff;
+  --title: #000;
+  --caption: #000;
+  --ys-paper: #fff;
+  --ys-surface: #fff;
+  --ys-ink: #000;
+  --ys-ink-soft: #000;
+  --ys-muted: #000;
+  --ys-line: #000;
+}
+.water .yl-chatHeader { padding: 16px 24px; flex-shrink: 0; align-items: center; }
+.water .yl-chatHeader h1 { font-size: 27px; }
+.water .yl-chatHeader p { font-size: 17px; }
+.water .yl-chatWelcomeSeal { border-radius: 50%; color: #28514e; background: #e3eeeb; border: none; }
+.water :is(.yl-chatContextTile,.yl-chatMemory,.yl-memoryCard,.ys-actionsCard,.ys-actionItem,.ys-uploadBox) { border-radius: 16px; }
+.water .yl-chatWelcomeBrief,.water .yl-chatContextTile small,.water .ys-uploadBox span,
+.water .ys-medSafetyItem small,.water .ys-scanPanel p,.water .ys-helpStart > p,
+.water .ys-dietHero p,.water .yl-memoryText,.water .ys-dietDish,.water .ys-aiItem p { font-size: 18px; line-height: 1.65; }
+.water .ys-actionsCard { border: 1px solid var(--ys-line); background: var(--ys-surface); padding: 22px; }
+.water .ys-actionLink { min-height: 44px; display: inline-flex; align-items: center; }
+.water .ys-actionBody p,.water .ys-confirmDesc { font-size: 17px; line-height: 1.6; }
+.water .ys-pendingPanel:focus { outline: 2px solid var(--ys-celadon); outline-offset: 3px; }
+.water .ys-pendingPanel .ys-confirmList { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr)); gap:16px; }
+.water .ys-helpStart { padding: 26px; }
+.water .ys-helpBigBtn { background: #913c31; box-shadow: none; font-size: 24px; min-height: 74px; padding: 15px 24px; }
+.water .ys-helpStart h2 { font-family: var(--ys-sans); font-weight: 600; }
+.water .ys-homeHero { padding: 24px; }
+.water .ys-homeHeroMedia img { border-radius: 16px; }
+.water .ys-dietHero h2,.water .ys-medSafetyHead h2 { font: 600 26px/1.4 var(--ys-sans); }
+@media (max-width:760px) {
+  .water .yl-topbar { gap: 5px; }
+  .water .yl-rolePill,.water .yl-userName { display: none; }
+  .water .ys-liveBadge { order: 1; }
+  .water .yl-identity { order: 2; }
+  .water .yl-elderSwitch { order: 3; }
+  .water .yl-chatHeader { padding: 14px; }
+  .water .yl-chatHeader p { display: none; }
+  .water .yl-chatHeader h1 { font-size: 23px; }
+  .water .ys-helpStart { padding: 18px 12px; }
+  .water .ys-helpStartIcon,.water .ys-helpPage .ys-kicker { display: none; }
+  .water .ys-helpStart h2 { font-size: 22px; }
+  .water .ys-helpBigBtn { padding: 12px; font-size: 21px; margin: 12px 0; }
+  .water .ys-helpPage .ys-pageHeader { padding: 15px; gap: 8px; }
+  .water .ys-helpPage .ys-pageHeader > div { flex-basis:100%; }
+  .water .ys-homeHero,.water .ys-actionsCard { padding: 14px; }
+  .water .yl-navLink { min-width: 52px; }
+  .water .yl-tabs .yl-tab { padding-inline: 4px; }
+}
+@media (max-width:460px) {
+  .water .ys-liveBadge { font-size: 12px; }
+  .water .yl-topbar .yl-switchBtn { font-size: 16px; }
+  .water .yl-switchBtn svg { display: none; }
+  .water .yl-brand { gap: 5px; }
+  .water .yl-nav { overflow:visible; }
+}
+html[data-contrast="high"] .water button :is(span,strong),
+html[data-contrast="high"] .ys-kiosk button :is(span,strong) { color: inherit !important; }
+html[data-contrast="high"] .ys-kiosk .ys-kioskTile { background: #fff !important; }
+/* 大字模式下可用宽度小于媒体查询的视口，允许控件换行。 */
+.water .yl-main { container-type: inline-size; }
+@container (max-width: 800px) {
+  .water :is(.ys-dietHero,.ys-dietColumns,.ys-dietMeals,.ys-dietAskBar,.ys-homeHero,.ys-locationLayout) {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .water :is(.ys-dietPage,.ys-home,.ys-safetyPage,.ys-familyPage,.ys-roleplayPage) > * { min-width: 0; }
+  .water .ys-dietHeroMain > div { flex-wrap: wrap; }
+  .water .ys-dietHeroMain button.btn,.water .ys-dietAskBar .btn { min-width: 0; white-space: normal; }
+  .water .ys-dietHero { padding: 18px; }
+  .water .ys-textLink { white-space: normal; }
+}
+@container (max-width: 360px) {
+  .water .ys-dietHeroMain button.btn { width:100%; padding-inline: 6px; }
+  .water .ys-dietAsk { padding: 12px; }
+  .water .ys-dietAskBar :is(input,button) { width:100%; min-width:0; }
+}

@@ -1,516 +1,171 @@
-/* 长辈陪伴屏：大字号、低密度、四个大按钮 + 一个语音主按钮 */
-
-.ys-kioskShell {
-  min-height: 100vh;
-}
-
+/* A 的水桥与 C 的暮色共用布局。用容器宽度响应全局字号缩放。 */
+.ys-kioskShell { container-type: inline-size; }
+body.kiosk-mode .yl-a11y--collapsed { display: none; }
 .ys-kiosk {
-  min-height: 100vh;
-  padding: 26px clamp(20px, 4vw, 56px) 32px;
-  color: #22322c;
-  background:
-    radial-gradient(1100px 520px at 12% -8%, rgba(214, 228, 215, 0.72), transparent 62%),
-    radial-gradient(900px 480px at 92% 4%, rgba(244, 224, 198, 0.6), transparent 60%),
-    linear-gradient(180deg, #fbf8f0 0%, #f3f5ee 48%, #eef1e9 100%);
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-}
-
-.ys-kioskTop,
-.ys-kioskMain {
-  width: min(1280px, 100%);
-  margin: 0 auto;
-}
-
-.ys-kioskTop {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.ys-kioskBrand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.ys-kioskBrandMark {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid #7d4134;
-  background:
-    radial-gradient(circle at 50% 42%, #fff7e8 0 28%, transparent 30%),
-    conic-gradient(from 20deg, #8f3f30, #b76048, #8f3f30);
-  box-shadow: inset 0 0 0 5px #fbf8f0;
-}
-
-.ys-kioskBrand strong {
-  display: block;
-  font-family: "Songti SC", "STSong", "SimSun", serif;
-  font-size: 22px;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-}
-
-.ys-kioskBrand small {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  color: #7b8982;
-  letter-spacing: 0.18em;
-}
-
-.ys-kioskStatus {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(55, 82, 70, 0.14);
-  color: #4f6a5d;
-  font-size: 14px;
-}
-
-.ys-kioskDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #3f8f61;
-  box-shadow: 0 0 0 4px rgba(63, 143, 97, 0.14);
-}
-
-.ys-kioskSwitch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(55, 82, 70, 0.2);
-  background: rgba(255, 255, 255, 0.6);
-  color: #4d5d55;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.ys-kioskA11y {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #6f7f76;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.ys-kioskA11y:hover {
-  border-color: rgba(55, 82, 70, 0.18);
-  background: rgba(255, 255, 255, 0.55);
-}
-
-/* ---------- 一键大字模式（陪伴屏顶栏，演示最显眼位置） ---------- */
-.ys-kioskBigFont {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid #3e5a4e;
-  background: #3e5a4e;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
-}
-
-.ys-kioskBigFont:hover {
-  background: #345043;
-}
-
-.ys-kioskBigFont:focus-visible {
-  outline: 3px solid #2f4639;
-  outline-offset: 2px;
-}
-
-.ys-kioskBigFontGlyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 2px;
-  background: #fff;
-  color: #3e5a4e;
-  font-family: "Songti SC", "STSong", "SimSun", serif;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.ys-kioskBigFont.is-on {
-  background: #fbf8f0;
-  color: #2f4639;
-  border-color: #3e5a4e;
-}
-
-.ys-kioskBigFont.is-on .ys-kioskBigFontGlyph {
-  background: #3e5a4e;
-  color: #fff;
-}
-
-.ys-kioskMain {
-  padding-top: clamp(18px, 3vh, 34px);
-}
-
-.ys-kioskHello {
-  display: grid;
-  gap: 18px;
-}
-
-.ys-kioskClockRow {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.ys-kioskDate {
-  margin: 0 0 6px;
-  font-size: 18px;
-  color: #74837a;
-  letter-spacing: 0.06em;
-}
-
-.ys-kioskHello h1 {
-  margin: 0;
-  font-family: "Songti SC", "STSong", "SimSun", serif;
-  font-size: clamp(34px, 4.2vw, 54px);
-  line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.ys-kioskClock {
-  font-family: "Songti SC", "STSong", "SimSun", serif;
-  font-size: clamp(42px, 6vw, 78px);
-  line-height: 1;
-  color: #33564a;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.ys-kioskBrief {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 16px 20px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(55, 82, 70, 0.12);
-  box-shadow: 0 8px 26px rgba(43, 58, 48, 0.06);
-}
-
-.ys-kioskBriefBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #e8efe6;
-  color: #3f6a53;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.ys-kioskBrief p {
-  flex: 1 1 320px;
-  margin: 0;
-  font-size: clamp(19px, 2vw, 24px);
-  line-height: 1.55;
-  color: #2e3c35;
-}
-
-.ys-kioskBriefVoice {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(55, 82, 70, 0.2);
-  background: transparent;
-  color: #3f5a4f;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.ys-kioskMessage {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 12px;
-  padding: 10px 16px;
-  border: 1px solid #e4d7c3;
-  border-left: 3px solid #8f3f30;
-  background: rgba(255, 251, 242, 0.9);
-  box-shadow: 0 6px 18px rgba(43, 58, 48, 0.05);
-}
-
-.ys-kioskMessageIcon {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #f2e6d3;
-  color: #8f3f30;
-}
-
-.ys-kioskMessageBody {
-  flex: 1;
-  min-width: 0;
-}
-
-.ys-kioskMessageBody strong {
-  display: block;
-  font-family: "Songti SC", "STSong", "SimSun", serif;
-  font-size: 17px;
-  color: #4b342e;
-}
-
-.ys-kioskMessageBody p {
-  margin: 3px 0 0;
-  color: #4a4a42;
-  font-size: 16px;
-  line-height: 1.5;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.ys-kioskMessageActions {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ys-kioskMessageRead,
-.ys-kioskMessageDone {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 42px;
-  padding: 8px 13px;
-  border-radius: 999px;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.ys-kioskMessageRead {
-  border: 1px solid #b98b72;
-  background: #fffdf7;
-  color: #6f3a2c;
-}
-
-.ys-kioskMessageDone {
-  border: 1px solid rgba(55, 82, 70, 0.2);
-  background: transparent;
-  color: #4d5d55;
-}
-
-.ys-kioskTalk {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  /* 底部多留一截：按钮光环向外扩 14px，若只给常规间距会视觉上贴住四宫格。 */
-  margin: clamp(10px, 1.8vh, 20px) 0 clamp(24px, 3.4vh, 38px);
-}
-
-.ys-kioskTalkBtn {
+  --ink: #1d303b;
+  --soft: #344c58;
+  --paper: #f4f6f6;
+  --tile: #ffffffed;
+  --edge: #223b4817;
+  --veil: linear-gradient(90deg,#f4f6f6 0%,#f4f6f6f5 25%,#f4f6f6dd 44%,transparent 76%),
+    linear-gradient(#f4f6f6f5,transparent 32%,transparent 55%,#f4f6f6 95%);
+  --photo: url("../assets/landing/dawn.webp");
   position: relative;
-  width: clamp(210px, 19vw, 250px);
-  height: clamp(210px, 19vw, 250px);
-  border: 0;
-  border-radius: 50%;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #fffdf6;
-  background:
-    radial-gradient(circle at 50% 26%, rgba(255, 255, 255, 0.24), transparent 42%),
-    linear-gradient(160deg, #4f7d68 0%, #2f584a 100%);
-  box-shadow:
-    0 22px 50px rgba(38, 66, 55, 0.24),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  padding: 0 clamp(16px,5cqw,108px);
+  min-height: calc(100svh / var(--screen-zoom, 1));
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+  font-size: calc(clamp(20px,1.58cqw,28px) * var(--a11y-zoom,1));
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
-
-.ys-kioskTalkBtn:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 26px 60px rgba(38, 66, 55, 0.28),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+.ys-kiosk[data-scene="night"] {
+  --ink: #fffdf7;
+  --soft: #f4f2ed;
+  --paper: #18201e;
+  --tile: #17201fd9;
+  --edge: #ffffff40;
+  --photo: url("../assets/landing/hero.webp");
+  --veil: linear-gradient(90deg,#0d1516eb,#131b1bb8 46%,#15191644 85%),
+    linear-gradient(#101717b8,transparent 40%,#0c1212ab);
 }
-
-.ys-kioskTalkBtn:active {
-  transform: scale(0.985);
-}
-
-.ys-kioskTalkRing {
+.ys-kiosk::before {
+  content: "";
   position: absolute;
-  inset: -14px;
-  border-radius: 50%;
-  border: 1px solid rgba(63, 106, 83, 0.28);
-  animation: ysKioskPulse 2.8s ease-out infinite;
+  inset: 0 0 21%;
+  z-index: -1;
+  background: var(--veil),var(--photo) center / cover;
+  filter: saturate(.57);
 }
-
-.ys-kioskTalkIcon {
-  display: grid;
-  place-items: center;
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-}
-
-.ys-kioskTalkBtn strong {
-  font-size: clamp(21px, 1.8vw, 24px);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-
-.ys-kioskTalkBtn small {
-  font-size: 15px;
-  color: rgba(255, 253, 246, 0.78);
-}
-
-.ys-kioskTalkHint {
-  margin: 0;
-  text-align: center;
-  color: #76857c;
-  font-size: 15px;
-}
-
-@keyframes ysKioskPulse {
-  0% { transform: scale(0.96); opacity: 0.7; }
-  70% { transform: scale(1.08); opacity: 0; }
-  100% { transform: scale(1.08); opacity: 0; }
-}
-
-.ys-kioskGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.ys-kioskTile {
-  min-height: 152px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 20px 20px 18px;
-  border-radius: 22px;
-  text-decoration: none;
-  color: #24332c;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(55, 82, 70, 0.12);
-  box-shadow: 0 10px 28px rgba(43, 58, 48, 0.06);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.ys-kioskTile:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgba(43, 58, 48, 0.1);
-}
-
-.ys-kioskTileIcon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  margin-bottom: 4px;
-}
-
-.ys-kioskTile--med .ys-kioskTileIcon { background: #e5efe6; color: #3d6b4f; }
-.ys-kioskTile--scam .ys-kioskTileIcon { background: #f7e6e0; color: #9a4031; }
-.ys-kioskTile--diet .ys-kioskTileIcon { background: #f7edd8; color: #8a6325; }
-.ys-kioskTile--home .ys-kioskTileIcon { background: #e4ebf2; color: #3d5d7a; }
-
-.ys-kioskTileKicker {
-  font-size: 14px;
-  color: #7b8982;
-  letter-spacing: 0.12em;
-}
-
-.ys-kioskTile strong {
-  font-size: clamp(20px, 1.7vw, 24px);
-  line-height: 1.35;
-  font-weight: 600;
-}
-
-.ys-kioskTile small {
-  font-size: 14px;
-  color: #7f8c84;
-  line-height: 1.4;
-}
-
-.ys-kioskFooter {
+.ys-kiosk[data-scene="night"]::before { bottom: 0; }
+.ys-kioskTop,.ys-kioskMain { width: min(100%,1680px); margin-inline: auto; }
+.ys-kioskMain { display: flex; }
+.ys-kioskTop,.ys-kioskBrand,.ys-kioskStatus,.ys-kioskClockRow,.ys-kioskBrief,
+.ys-kioskTalk,.ys-kioskFooter,.ys-kioskMessage,.ys-kioskMessageActions {
   display: flex;
   align-items: center;
-  gap: 12px;
   flex-wrap: wrap;
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(55, 82, 70, 0.12);
+  gap: .35em 1.25em;
 }
-
-.ys-kioskPeace {
+.ys-kioskTop { padding: clamp(14px,2.6svh,34px) 0; }
+.ys-kioskBrand { margin-right: auto; font-size: 1.2em; letter-spacing: .06em; gap: .45em; }
+.ys-kioskStatus { gap: .38em; }
+.ys-kioskDot { width: .46em; height: .46em; border-radius: 50%; background: #528474; }
+[data-scene="night"] .ys-kioskDot { background: #b2ddd1; }
+:is(.ys-kioskTop,.ys-kioskMain) :is(button,a) {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 20px;
-  border-radius: 999px;
-  border: 1px solid rgba(55, 82, 70, 0.22);
-  background: #fffdf8;
-  color: #35564a;
-  font-size: 16px;
+  gap: .4em;
+  color: inherit;
+  background: none;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  text-decoration: none;
+  font: inherit;
   cursor: pointer;
 }
-
-.ys-kioskPeace.is-sent {
-  color: #3f7a57;
-  background: #edf5ee;
-  border-color: rgba(63, 122, 87, 0.22);
+:is(.ys-kioskTop,.ys-kioskMain) svg { width: 1.2em; height: 1.2em; flex: none; }
+.ys-kioskBigFontGlyph { font-weight: 700; }
+.ys-kioskMain { flex-direction: column; flex: 1; justify-content: center; }
+.ys-kioskHello { margin-block: auto 0; padding-top: 2svh; }
+.ys-kioskClockRow { gap: .8em; font-size: 1.08em; }
+.ys-kioskClock { font: 400 2.35em/1.1 Arial,sans-serif; letter-spacing: -.035em; }
+.ys-kioskHello h1 {
+  color: inherit;
+  font: 500 2.85em/1.24 "PingFang SC","Microsoft YaHei",sans-serif;
+  margin: .27em 0 .18em;
 }
-
-.ys-kioskFootLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  color: #5e7066;
-  text-decoration: none;
-  font-size: 15px;
+.ys-kioskBrief { gap: .2em .75em; max-width: 64%; }
+.ys-kioskBrief p,.ys-kioskMessage p { margin: 0; color: inherit; font-size: 1.21em; }
+.ys-kioskBrief button.ys-kioskBriefVoice { color: var(--soft); white-space: nowrap; }
+.ys-kioskTalk { padding-block: 3.5svh 5svh; margin-bottom: auto; }
+.ys-kioskTalk button.ys-kioskTalkBtn {
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 3em;
+  padding: .45em 1.15em;
+  border-radius: 4em;
+  font-size: 1.18em;
+  font-weight: 500;
 }
-
-.ys-kioskFootLink:last-child {
-  margin-left: auto;
+.ys-kioskPeace:disabled { cursor: default; }
+.ys-kioskGrid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .85em; }
+.ys-kioskGrid a.ys-kioskTile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: .36em .65em;
+  padding: 1.2em 1em;
+  background: var(--tile);
+  border: 1px solid var(--edge);
+  border-radius: 1em;
+  backdrop-filter: blur(18px);
 }
+.ys-kioskTileIcon { display: flex; font-size: 1.25em; }
+.ys-kioskTileKicker { font-weight: 600; font-size: 1.34em; }
+.ys-kioskTile small { grid-column: 1 / -1; font-size: 1em; color: var(--soft); }
+.ys-kioskFooter { justify-content: space-between; padding-block: 2svh; }
+.ys-kioskMessage { background: var(--tile); padding: .7em 1em; border-radius: 1em; margin-top: 1em; }
+.ys-kioskMessageBody { flex: 1 1 18em; min-width: 0; }
+.ys-kioskMessageBody p { font-size: 1em; }
+:is(.ys-kioskTop,.ys-kioskMain) :is(button,a):focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+@media (hover: hover) {
+  .ys-kioskGrid a.ys-kioskTile:hover { border-color: currentColor; }
+  :is(.ys-kioskTop,.ys-kioskMain) button:enabled:hover,.ys-kioskFootLink:hover { text-decoration: underline; text-underline-offset: .2em; }
+}
+@container (max-width: 1040px) {
+  .ys-kioskGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ys-kioskGrid a.ys-kioskTile { padding: .75em; }
+  .ys-kioskStatus { display: none; }
+  .ys-kioskBrief { max-width: 82%; }
+}
+@container (max-width: 740px) {
+  .ys-kiosk { padding: 0 4cqw; font-size: calc(18px * var(--a11y-zoom,1)); }
+  .ys-kioskTop { gap: .1em .75em; padding: 12px 0; }
+  .ys-kioskBrand { font-size: 1.05em; }
+  .ys-kioskBrand img { width: 32px; height: 32px; }
+  .ys-kioskBigFontGlyph,.ys-kioskA11y span,.ys-kioskMessageIcon { display: none; }
+  .ys-kioskTop button { min-width: 44px; justify-content: center; }
+  .ys-kioskClock { font-size: 1.86em; }
+  .ys-kioskHello h1 { font-size: 2em; }
+  .ys-kioskBrief { max-width: none; }
+  .ys-kioskBrief p { font-size: 1.15em; }
+  .ys-kioskTalk { padding: 1em 0 1.4em; gap: .4em 1em; }
+  .ys-kioskTalk button.ys-kioskTalkBtn { padding: .55em .8em; font-size: 1.1em; }
+  .ys-kioskGrid { gap: .55em; }
+  .ys-kioskGrid a.ys-kioskTile { gap: .35em; padding: .75em .55em; }
+  .ys-kioskTileKicker { font-size: 1.2em; }
+  .ys-kioskTileIcon { font-size: 1em; }
+  .ys-kiosk::before { background-position: 62% center; }
+  .ys-kiosk[data-scene="day"] { --veil: linear-gradient(110deg,#f4f6f6f7,#f4f6f6ac),linear-gradient(transparent 60%,#f4f6f6); }
+  .ys-kiosk[data-scene="night"] { --veil: linear-gradient(#101818b8,#10181896); }
+}
+@container (max-width: 460px) {
+  .ys-kioskBrand { flex-basis: 100%; }
+  .ys-kioskTop { justify-content: space-between; }
+  .ys-kioskTalk { justify-content: center; }
+  .ys-kioskTalk button.ys-kioskTalkBtn { width: 100%; justify-content: center; }
+  .ys-kioskHello { padding-top: .4em; }
+}
+@container (max-width: 340px) {
+  .ys-kioskTileIcon { display: none; }
+  .ys-kioskGrid a.ys-kioskTile { grid-template-columns: 1fr; }
+  .ys-kioskClockRow { font-size: .95em; }
+  .ys-kioskHello h1 { font-size: 1.72em; }
+}
+html[data-contrast="high"] .ys-kiosk {
+  --ink: #fff;
+  --soft: #fff;
+  --tile: #000;
+  --edge: #fff;
+  --paper: #000;
+}
+html[data-contrast="high"] .ys-kiosk::before { display: none; }
 
 /* 对话浮层 */
 .ys-kioskChatOverlay {
@@ -597,652 +252,7 @@
   font-size: 15px;
 }
 
-@media (max-width: 980px) {
-  .ys-kioskGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .ys-kioskClock {
-    font-size: 54px;
-  }
-}
-
 @media (max-width: 620px) {
-  .ys-kiosk {
-    padding: 18px 16px 24px;
-  }
-  .ys-kioskTop {
-    flex-wrap: wrap;
-  }
-  .ys-kioskStatus {
-    order: 3;
-    margin-left: 0;
-  }
-  .ys-kioskClockRow {
-    align-items: flex-start;
-    flex-direction: column-reverse;
-    gap: 8px;
-  }
-  .ys-kioskHello h1 {
-    font-size: 32px;
-  }
-  .ys-kioskBrief {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .ys-kioskBrief p {
-    flex: 0 0 auto;
-  }
-
-  .ys-kioskMessage {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .ys-kioskMessageBody {
-    flex: 1 1 200px;
-  }
-
-  .ys-kioskMessageActions {
-    width: 100%;
-    padding-left: 56px;
-  }
-
-  .ys-kioskMessageRead,
-  .ys-kioskMessageDone {
-    flex: 1;
-    justify-content: center;
-  }
-  .ys-kioskGrid {
-    grid-template-columns: 1fr;
-  }
-  .ys-kioskTalkBtn {
-    width: 170px;
-    height: 170px;
-  }
-  .ys-kioskFootLink:last-child {
-    margin-left: 0;
-  }
-  .ys-kioskChatOverlay {
-    padding: 0;
-  }
-  .ys-kioskChatCard {
-    width: 100vw;
-    height: 100vh;
-    border-radius: 0;
-  }
-}
-
-/* 陪伴屏把无障碍入口放进顶栏，窄屏时不再显示悬浮小按钮 */
-@media (max-width: 640px) {
-  body.kiosk-mode .yl-a11y--collapsed {
-    display: none;
-  }
-
-  .ys-kioskA11y span {
-    display: none;
-  }
-
-  .ys-kioskA11y {
-    width: 40px;
-    height: 40px;
-    justify-content: center;
-    padding: 0;
-  }
-}
-
-/* ---------- 一屏适配：短屏笔记本 / 平板 ---------- */
-@media (min-width: 981px) and (max-height: 940px) {
-  .ys-kiosk {
-    padding: 16px clamp(20px, 3vw, 44px) 18px;
-  }
-  .ys-kioskMain {
-    padding-top: 8px;
-  }
-  .ys-kioskHello {
-    gap: 10px;
-  }
-  .ys-kioskDate {
-    font-size: 15px;
-    margin-bottom: 3px;
-  }
-  .ys-kioskHello h1 {
-    font-size: clamp(30px, 3.2vw, 42px);
-  }
-  .ys-kioskClock {
-    font-size: clamp(38px, 4.6vw, 58px);
-  }
-  .ys-kioskBrief {
-    padding: 10px 16px;
-  }
-  .ys-kioskBrief p {
-    font-size: 18px;
-    line-height: 1.45;
-  }
-  .ys-kioskTalk {
-    margin: 4px 0 16px;
-    gap: 6px;
-  }
-  .ys-kioskTalkBtn {
-    width: 168px;
-    height: 168px;
-  }
-  .ys-kioskTalkIcon {
-    width: 54px;
-    height: 54px;
-  }
-  .ys-kioskTalkBtn strong {
-    font-size: 19px;
-  }
-  .ys-kioskTalkHint {
-    display: none;
-  }
-  .ys-kioskGrid {
-    gap: 14px;
-  }
-  .ys-kioskTile {
-    min-height: 116px;
-    padding: 14px 16px 12px;
-    gap: 3px;
-  }
-  .ys-kioskTileIcon {
-    width: 38px;
-    height: 38px;
-    margin-bottom: 0;
-  }
-  .ys-kioskFooter {
-    margin-top: 10px;
-    padding-top: 10px;
-  }
-  .ys-kioskPeace {
-    padding: 9px 16px;
-  }
-}
-
-/* ---------- 手机：2×2 大按钮 + 一条语音主按钮 ---------- */
-@media (max-width: 620px) {
-  .ys-kiosk {
-    height: 100dvh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    padding: 12px 14px 16px;
-  }
-  .ys-kioskMain {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-  }
-  .ys-kioskTop {
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .ys-kioskBrandMark {
-    width: 34px;
-    height: 34px;
-  }
-  .ys-kioskBrand strong {
-    font-size: 18px;
-  }
-  .ys-kioskBrand small {
-    font-size: 10px;
-    letter-spacing: 0.12em;
-  }
-  .ys-kioskStatus {
-    display: none;
-  }
-  .ys-kioskA11y {
-    padding: 8px;
-    font-size: 0;
-  }
-  .ys-kioskA11y .ys-icon,
-  .ys-kioskA11y svg {
-    width: 20px;
-    height: 20px;
-  }
-  .ys-kioskBigFont {
-    margin-left: auto;
-    min-height: 40px;
-    padding: 0 10px;
-    gap: 6px;
-  }
-  .ys-kioskBigFontLabel {
-    font-size: 13px;
-  }
-  .ys-kioskBigFontGlyph {
-    width: 22px;
-    height: 22px;
-    font-size: 16px;
-  }
-  .ys-kioskSwitch {
-    min-height: 40px;
-    padding: 7px 12px;
-    font-size: 13px;
-  }
-  .ys-kioskMain {
-    padding-top: 8px;
-  }
-  .ys-kioskHello {
-    gap: 8px;
-  }
-  .ys-kioskClockRow {
-    flex-direction: row;
-    align-items: flex-end;
-    gap: 10px;
-  }
-  .ys-kioskDate {
-    font-size: 13px;
-    margin-bottom: 2px;
-  }
-  .ys-kioskHello h1 {
-    font-size: 27px;
-    line-height: 1.2;
-  }
-  .ys-kioskClock {
-    font-size: 26px;
-    margin-left: auto;
-  }
-  .ys-kioskBrief {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 14px;
-  }
-  .ys-kioskBriefBadge {
-    padding: 4px 8px;
-    font-size: 12px;
-  }
-  .ys-kioskBrief p {
-    font-size: 15px;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .ys-kioskBriefVoice {
-    padding: 8px;
-    font-size: 0;
-    min-width: 40px;
-    min-height: 40px;
-    justify-content: center;
-  }
-  .ys-kioskMessage {
-    margin-top: 8px;
-    padding: 8px 10px;
-    gap: 8px;
-    border-radius: 12px;
-  }
-  .ys-kioskMessageIcon {
-    width: 34px;
-    height: 34px;
-  }
-  .ys-kioskMessageBody strong {
-    font-size: 14px;
-  }
-  .ys-kioskMessageBody p {
-    font-size: 14px;
-    -webkit-line-clamp: 2;
-  }
-  .ys-kioskMessageActions {
-    width: auto;
-    padding-left: 0;
-    flex: 0 0 auto;
-  }
-  .ys-kioskMessageRead {
-    display: none;
-  }
-  .ys-kioskMessageDone {
-    min-height: 38px;
-    padding: 6px 12px;
-    font-size: 13px;
-  }
-  .ys-kioskTalk {
-    margin: 8px 0;
-    gap: 0;
-  }
-  .ys-kioskTalkBtn {
-    width: 100%;
-    height: 64px;
-    flex-direction: row;
-    gap: 10px;
-    border-radius: 999px;
-    padding: 0 20px;
-  }
-  .ys-kioskTalkRing {
-    display: none;
-  }
-  .ys-kioskTalkIcon {
-    width: 40px;
-    height: 40px;
-  }
-  .ys-kioskTalkIcon svg {
-    width: 24px;
-    height: 24px;
-  }
-  .ys-kioskTalkBtn strong {
-    font-size: 19px;
-    white-space: nowrap;
-  }
-  .ys-kioskTalkBtn small {
-    display: none;
-  }
-  .ys-kioskTalkHint {
-    display: none;
-  }
-  .ys-kioskGrid {
-    flex: 1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: minmax(102px, 1fr);
-    gap: 10px;
-  }
-  .ys-kioskTile {
-    min-height: 0;
-    padding: 11px 12px 10px;
-    border-radius: 16px;
-    gap: 2px;
-    justify-content: center;
-  }
-  .ys-kioskTileIcon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    margin-bottom: 2px;
-  }
-  .ys-kioskTileIcon svg {
-    width: 20px;
-    height: 20px;
-  }
-  .ys-kioskTileKicker {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-  }
-  .ys-kioskTile strong {
-    font-size: 17px;
-    line-height: 1.3;
-  }
-  .ys-kioskTile small {
-    font-size: 12px;
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .ys-kioskFooter {
-    margin-top: 10px;
-    padding-top: 8px;
-    gap: 4px;
-    flex-wrap: nowrap;
-  }
-  .ys-kioskPeace {
-    min-height: 44px;
-    padding: 7px 12px;
-    font-size: 14px;
-  }
-  .ys-kioskFootLink {
-    min-height: 44px;
-    padding: 7px 8px;
-    font-size: 14px;
-    gap: 4px;
-  }
-  .ys-kioskFootLink:last-child {
-    margin-left: auto;
-  }
-  .ys-kioskFooter svg {
-    width: 15px;
-    height: 15px;
-  }
-}
-
-/* 陪伴屏收起态不显示全局无障碍浮标，避免压住底部“报平安” */
-body.kiosk-mode .yl-a11y--collapsed {
-  display: none;
-}
-
-/* 极短屏（小笔记本/横屏手机）：允许滚动，但保证主按钮可见 */
-@media (max-height: 640px) {
-  .ys-kioskTalkBtn {
-    height: 56px;
-  }
-  .ys-kioskTile {
-    min-height: 96px;
-  }
-}
-
-/* =============================================================================
- * 陪伴屏视觉重构（2026-12-10）
- * -----------------------------------------------------------------------------
- * 问题：原版是「白底 + 22px 大圆角 + 统一样式卡片」，与落地页的纸感体系割裂，
- *      四块入口没有主次，首屏内容整体偏上、下方留一大片空白。
- * 方向：延续「水韵江苏」—— 直角纸片、发丝线、类别色带、印章式圆图标、纵向铺满。
- * 边界：只改视觉与节奏，不动 DOM 结构与交互逻辑。
- * ========================================================================== */
-
-.ys-kiosk {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-}
-
-.ys-kioskTop,
-.ys-kioskMain {
-  position: relative;
-  z-index: 1;
-}
-
-.ys-kioskMain {
-  flex: 1;
-}
-
-/* 纸张压在桌面上的实体感：顶部高光 + 近距接触阴影 + 远距环境阴影 */
-.ys-kioskTile {
-  position: relative;
-  border-radius: 2px;
-  overflow: hidden;
-  background: #fffdf8;
-  border: 1px solid rgba(55, 82, 70, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 2px 3px rgba(43, 58, 48, 0.07),
-    0 14px 30px -18px rgba(43, 58, 48, 0.5);
-}
-
-/* 顶部类别色带：四件事一眼分清，不需要读文字 */
-.ys-kioskTile::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--tile-accent, #5e7f71);
-}
-
-.ys-kioskTile--med  { --tile-accent: #5e7f71; }
-.ys-kioskTile--scam { --tile-accent: #8c3b2e; }
-.ys-kioskTile--diet { --tile-accent: #a8762f; }
-.ys-kioskTile--home { --tile-accent: #3d5d7a; }
-
-.ys-kioskTile:hover {
-  transform: translateY(-3px);
-  border-color: rgba(55, 82, 70, 0.3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 3px 5px rgba(43, 58, 48, 0.09),
-    0 22px 40px -20px rgba(43, 58, 48, 0.55);
-}
-
-/* 图标改成印章式圆环：比圆角方块更像"盖了个章"，小屏也认得出 */
-.ys-kioskTileIcon {
-  border-radius: 50%;
-  border: 1px solid currentColor;
-}
-
-.ys-kioskTileKicker {
-  letter-spacing: 0.18em;
-}
-
-/* 简报与留言条统一成纸片直角，和卡片同一套语言 */
-.ys-kioskBrief,
-.ys-kioskMessage {
-  border-radius: 2px;
-}
-
-/* 宽屏：纵向铺满，中段语音按钮吃掉多余空间，四张卡贴底。
-   不限高度——900 高的笔记本才是最常见的一屏，原规则漏掉了它。 */
-@media (min-width: 981px) {
-  .ys-kioskMain {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(14px, 2.2vh, 28px);
-  }
-
-  .ys-kioskTalk {
-    flex: 1;
-    align-content: center;
-    margin: clamp(4px, 1vh, 12px) 0 clamp(4px, 1vh, 14px);
-  }
-
-  .ys-kioskHello h1 {
-    font-size: clamp(38px, 4.6vw, 60px);
-    font-weight: 700;
-  }
-
-  .ys-kioskFooter {
-    margin-top: 4px;
-  }
-}
-
-/* 高度充裕时再把卡片撑开，矮屏沿用原有的紧凑尺寸 */
-@media (min-width: 981px) and (min-height: 941px) {
-  .ys-kioskTile {
-    min-height: 172px;
-    padding: 24px 22px 22px;
-    gap: 8px;
-  }
-
-  .ys-kioskTileIcon {
-    width: 54px;
-    height: 54px;
-    margin-bottom: 10px;
-  }
-
-  .ys-kioskTileKicker {
-    font-size: 15px;
-  }
-
-  .ys-kioskTile strong {
-    font-size: clamp(22px, 1.9vw, 27px);
-    line-height: 1.35;
-  }
-
-  .ys-kioskTile small {
-    font-size: 15px;
-    line-height: 1.6;
-  }
-}
-
-/* -----------------------------------------------------------------------------
- * 中等宽度（620–980px）顶栏修正
- * 原版只在 ≤620px 处理换行，647–980px 这段会把「守护中 / 大字模式 / 无障碍 /
- * 切换」折成两行，顶栏瞬间变成一团。这里统一禁止折行并收紧间距。
- * -------------------------------------------------------------------------- */
-@media (max-width: 980px) {
-  .ys-kioskTop {
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .ys-kioskBrand small {
-    display: none;
-  }
-
-  .ys-kioskStatus,
-  .ys-kioskBigFontLabel,
-  .ys-kioskA11y span,
-  .ys-kioskSwitch {
-    white-space: nowrap;
-  }
-
-  .ys-kioskBigFont,
-  .ys-kioskA11y,
-  .ys-kioskSwitch {
-    flex: 0 0 auto;
-  }
-}
-
-/* 640–980px：无障碍入口收成纯图标，给文字按钮让出空间 */
-@media (min-width: 641px) and (max-width: 980px) {
-  .ys-kioskA11y span {
-    display: none;
-  }
-
-  .ys-kioskA11y {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-}
-
-/* 铺满后的节奏修正：不要让语音按钮独自占掉全部空白，
-   改成三段均分（问候在上、语音居中、四卡贴底），空白才会像呼吸而不是缺口 */
-@media (min-width: 981px) {
-  .ys-kioskMain {
-    justify-content: space-between;
-  }
-
-  .ys-kioskTalk {
-    flex: 0 0 auto;
-  }
-
-  .ys-kioskTalkBtn {
-    width: clamp(230px, 20vw, 290px);
-    height: clamp(230px, 20vw, 290px);
-  }
-}
-
-/* 铺满后的节奏修正：不要让语音按钮独自占掉全部空白，
-   改成三段均分（问候在上、语音居中、四卡贴底），空白才会像呼吸而不是缺口 */
-@media (min-width: 981px) {
-  .ys-kioskMain {
-    justify-content: space-between;
-  }
-
-  .ys-kioskTalk {
-    flex: 0 0 auto;
-  }
-
-  .ys-kioskTalkBtn {
-    width: clamp(230px, 20vw, 290px);
-    height: clamp(230px, 20vw, 290px);
-  }
-}
-
-/* -----------------------------------------------------------------------------
- * 手机端陪伴屏：四张卡不要出现下半空腔。
- * 原因是窄屏 grid 用 flex:1 + 1fr 把每行拉到约 200px，而内容只有约 90px。
- * 这里让内容沿卡片高度均匀铺开（图标在上、文字在下），把空间变成呼吸感而不是空白。
- * 放在文件末尾以确保覆盖前面多套重复的 tile 规则。
- * -------------------------------------------------------------------------- */
-@media (max-width: 620px) {
-  .ys-kioskGrid {
-    align-content: stretch;
-  }
-
-  .ys-kioskTile {
-    justify-content: space-evenly !important;
-    padding-top: 14px;
-    padding-bottom: 14px;
-  }
-
-  .ys-kioskTileIcon {
-    width: 44px;
-    height: 44px;
-    margin-bottom: 0;
-  }
+  .ys-kioskChatOverlay { padding: 0; }
+  .ys-kioskChatCard { width: 100%; height: calc(100dvh / var(--screen-zoom, 1)); border-radius: 0; }
 }

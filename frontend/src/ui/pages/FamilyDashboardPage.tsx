@@ -254,7 +254,7 @@ export function FamilyDashboardPage() {
       setItems((prev) => prev.filter((entry) => entry.id !== item.id));
       toast.push({
         kind: decision === "denied" ? "ok" : "normal",
-        title: decision === "denied" ? "已阻止这次转账" : "已确认",
+        title: decision === "denied" ? "已反馈，建议暂停" : "已确认",
         detail: decision === "denied" ? "已记录为高风险事件。" : "请继续保持电话畅通。"
       });
       await load();
@@ -344,7 +344,7 @@ export function FamilyDashboardPage() {
       : "empty";
 
   const pendingSection = (
-    <section className="ys-panel ys-pendingPanel" id="family-confirms">
+    <section className="ys-panel ys-pendingPanel" id="family-confirms" tabIndex={-1}>
       <div className="ys-sectionTitle">
         <Icon name="shieldCheck" size="sm" />
         待确认事项
@@ -374,7 +374,7 @@ export function FamilyDashboardPage() {
                     disabled={busyId === item.id}
                     onClick={() => void respond(item, "denied")}
                   >
-                    拒绝/阻止
+                    建议暂停
                   </button>
                   <button
                     type="button"
@@ -410,7 +410,7 @@ export function FamilyDashboardPage() {
                         disabled={busyId === item.id}
                         onClick={() => void respond(item, "denied")}
                       >
-                        拒绝/阻止
+                        建议暂停
                       </button>
                       <button
                         type="button"
@@ -440,26 +440,23 @@ export function FamilyDashboardPage() {
             {summary ? (
               <span className={`ys-pageStatus ${attentionCount > 0 ? "is-attention" : "is-calm"}`}>
                 <span className="ys-pageStatusDot" />
-                {attentionCount > 0 ? `有 ${attentionCount} 项需要关注` : "今日状态平稳"}
+                {attentionCount > 0 ? `有 ${attentionCount} 项需要关注` : "暂无待处理提醒"}
               </span>
             ) : null}
           </div>
           <h1>{summary?.elder.displayName ?? "家人"}</h1>
-          <p>位置、用药、安全和本周照护简报，都在这一页。</p>
+          {summary && (
+            <p>
+              {summary.pendingConfirms ?? 0} 项待确认 · {summary.alerts.open} 条安全提醒
+            </p>
+          )}
         </div>
         <div className="ys-inlineActions">
-          <Link to="/family/elders/new" className="btn">
-            <Icon name="plus" size="sm" />
-            添加长辈
-          </Link>
-          <Link to="/family/care" className="btn">
-            <Icon name="settings" size="sm" />
-            照护设置
-          </Link>
-          <Link to="/family/profile" className="btn">
-            <Icon name="heart" size="sm" />
-            健康档案
-          </Link>
+          {items.length > 0 && (
+            <a className="btn btnPrimary" href="#family-confirms">
+              查看待确认事项
+            </a>
+          )}
           <button type="button" className="btn" onClick={() => void load()}>
             <Icon name="refresh" size="sm" />
             刷新
@@ -479,12 +476,9 @@ export function FamilyDashboardPage() {
               <span>{warning}</span>
             </div>
           ) : null}
-          <FamilyActionsCard />
-          <CareNudgeCard />
-          <MoodCard />
           <section className="ys-summaryStrip">
             <div className="ys-summaryItem">
-              <span>位置</span>
+              <span><Icon name="mapPin" size="sm" />位置</span>
               <strong>
                 {summary?.location
                   ? summary.location.source === "demo"
@@ -502,26 +496,31 @@ export function FamilyDashboardPage() {
               </small>
             </div>
             <div className="ys-summaryItem">
-              <span>用药</span>
+              <span><Icon name="pill" size="sm" />用药</span>
               <strong>{adherence === null || typeof adherence === "undefined" ? "暂无记录" : `${adherence}%`}</strong>
               <small>
                 今日 {summary?.medications.taken ?? 0}/{summary?.medications.dueToday ?? 0} 次
               </small>
             </div>
             <div className="ys-summaryItem">
-              <span>安全提醒</span>
+              <span><Icon name="shieldCheck" size="sm" />安全提醒</span>
               <strong>{summary?.alerts.open ?? 0}</strong>
               <small>{summary?.alerts.open ? "需要查看" : "暂无"}</small>
             </div>
             <div className="ys-summaryItem">
-              <span>记忆</span>
+              <span><Icon name="bookOpen" size="sm" />记忆</span>
               <strong>{summary?.memoryCount ?? 0}</strong>
               <small>段回忆</small>
             </div>
           </section>
 
+          {items.length > 0 && pendingSection}
+          <FamilyActionsCard />
+          <CareNudgeCard />
+          <MoodCard />
           <div className="ys-familyCols">
             <div className="ys-familyColMain">
+            {items.length === 0 && pendingSection}
             {brief && (
               <section className="ys-panel ys-familyBrief">
                 <div className="ys-sectionTitle">
@@ -555,7 +554,6 @@ export function FamilyDashboardPage() {
               </section>
             )}
 
-            {pendingSection}
 
             {summary && summary.alerts.items.length > 0 ? (
               <section className="ys-panel">

@@ -1,3 +1,4 @@
+import { useLocalClock } from "../state/useLocalClock.js";
 import React from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon.js";
@@ -7,7 +8,7 @@ import { RealtimeBadge } from "../state/realtime.js";
 function Brand({ home }: { home: string }) {
   return (
     <Link to={home} className="yl-brand">
-      <span className="yl-brandMark" />
+      <img src="/favicon.svg" alt="" width="38" height="38" />
       <span className="yl-brandText">
         <strong>银龄守护</strong>
         <small>水韵江苏</small>
@@ -119,6 +120,7 @@ function NavItem({ to, icon, children }: { to: string; icon: React.ComponentProp
 }
 
 export function ElderLayout() {
+  const { scene } = useLocalClock();
   const { pathname } = useLocation();
   const bare = pathname === "/elder";
 
@@ -144,16 +146,16 @@ export function ElderLayout() {
   }
 
   return (
-    <div className="yl-shell">
+    <div className="yl-shell water" data-light={scene}>
       <a className="yl-skipLink" href="#main">
         跳到主要内容
       </a>
       <header className="yl-topbar">
         <Brand home="/elder" />
         <nav className="yl-nav">
-          <NavItem to="/elder" icon="home">今日</NavItem>
+          <NavItem to="/elder" icon="home">陪伴屏</NavItem>
           <NavItem to="/elder/story" icon="bookOpen">故事</NavItem>
-          <NavItem to="/elder/meds" icon="pill">健康</NavItem>
+          <NavItem to="/elder/meds" icon="pill">吃药</NavItem>
           <NavItem to="/elder/safety" icon="shieldCheck">守护</NavItem>
           <NavItem to="/elder/chat" icon="message">问助手</NavItem>
         </nav>
@@ -168,8 +170,9 @@ export function ElderLayout() {
 }
 
 export function FamilyLayout() {
+  const { scene } = useLocalClock();
   return (
-    <div className="yl-shell">
+    <div className="yl-shell water" data-light={scene}>
       <a className="yl-skipLink" href="#main">
         跳到主要内容
       </a>

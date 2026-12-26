@@ -18,7 +18,7 @@ const COOLING_STATUS_LABEL: Record<string, string> = {
   pending: "冷静期中",
   family_pending: "等待家人确认",
   approved: "家人已确认",
-  denied: "家人已阻止",
+  denied: "家人建议暂停",
   cancelled: "已取消",
   expired: "已过期"
 };
@@ -26,7 +26,7 @@ const COOLING_STATUS_LABEL: Record<string, string> = {
 const CONFIRM_STATUS_LABEL: Record<string, string> = {
   pending: "待家人确认",
   approved: "家人已确认",
-  denied: "家人已阻止"
+  denied: "家人建议暂停"
 };
 
 const MODEL_LABEL: Record<string, string> = {
@@ -213,7 +213,7 @@ export function ScamCheckPage() {
       setCooling({ ...cooling, coolingOff: res.coolingOff });
       toast.push({
         kind: action === "cancel" ? "ok" : "normal",
-        title: action === "cancel" ? "已取消转账" : "已通知家人继续确认",
+        title: action === "cancel" ? "已记录您决定不转账" : "已通知家人继续确认",
         detail: action === "cancel" ? "这一步做得对。" : "家人会收到确认请求。"
       });
     } catch (err) {
@@ -231,7 +231,7 @@ export function ScamCheckPage() {
     <div className="yl-page">
       <section className="yl-pageHeader">
         <div>
-          <h1>可疑信息鉴定</h1>
+          <h1>帮我看看是不是骗局</h1>
           <p>把可疑的话、短信截图或链接发给我，我帮您看看有没有问题。</p>
         </div>
       </section>
@@ -249,13 +249,13 @@ export function ScamCheckPage() {
       <section className="yl-panel">
         <div className="yl-tabs">
           <button type="button" className={tab === "text" ? "yl-tab yl-tab--active" : "yl-tab"} onClick={() => setTab("text")}>
-            粘贴文字
+            文字
           </button>
           <button type="button" className={tab === "image" ? "yl-tab yl-tab--active" : "yl-tab"} onClick={() => setTab("image")}>
-            上传截图
+            截图
           </button>
           <button type="button" className={tab === "url" ? "yl-tab yl-tab--active" : "yl-tab"} onClick={() => setTab("url")}>
-            可疑链接
+            链接
           </button>
         </div>
 

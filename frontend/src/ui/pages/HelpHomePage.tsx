@@ -138,7 +138,7 @@ export function HelpHomePage() {
         <div>
           <p className="ys-kicker">安心守护 · 一键回家</p>
           <h1>我找不到家了</h1>
-          <p>别着急，先站在安全、明亮的地方。按一下，家人就能看到您的位置。</p>
+          <p>先在安全、明亮的地方停下来。</p>
         </div>
         <Link to="/elder/safety" className="btn">返回守护</Link>
       </section>
@@ -148,8 +148,8 @@ export function HelpHomePage() {
           <div className="ys-helpStartIcon">
             <Icon name="mapPin" size="xl" />
           </div>
-          <h2>先别走动，按下面的大按钮</h2>
-          <p>系统会先获取您现在的位置；拿不到定位时，再用最后一次记录通知家人。</p>
+          <h2>请家人来接我</h2>
+          <p>按下后会尝试定位。定位失败时会使用上次记录的位置。</p>
           {!window.isSecureContext ? (
             <p className="ys-helpWarn">
               当前网址不是安全网址，浏览器不会返回实时位置；会先用最后一次记录通知家人。
