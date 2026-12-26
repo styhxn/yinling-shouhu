@@ -56,160 +56,53 @@ const page = `<!DOCTYPE html>
 <title>银龄守护 · 水韵江苏 — 作品介绍文档</title>
 <meta name="description" content="会倾听、也会守护的长辈 AI 陪伴系统。传智杯 AI WEB 网页开发挑战赛国赛作品介绍。">
 <style>
-:root {
-  --paper: #f5f3ed;
-  --paper-2: #fbfaf6;
-  --card: #ffffff;
-  --ink: #1b2a27;
-  --ink-soft: #3d4c47;
-  --muted: #5f706a;
-  --green: #12352c;
-  --celadon: #2f6159;
-  --celadon-soft: #e7efeb;
-  --line: #dde5df;
-  --line-strong: #c8d4cd;
-  --red: #9c3b2e;
-  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-}
+:root { --ink: #111; --muted: #555; --line: #d9d9d9; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-body {
-  margin: 0;
-  font-family: var(--sans);
-  color: var(--ink-soft);
-  background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(47,97,89,.10), transparent 60%),
-    radial-gradient(900px 420px at 0% 0%, rgba(156,59,46,.05), transparent 55%),
-    var(--paper);
-  line-height: 1.9;
-  -webkit-font-smoothing: antialiased;
-}
-a { color: var(--celadon); text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-/* 顶部导航 */
-.topbar {
-  position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 12px clamp(16px, 4vw, 48px);
-  background: rgba(245,243,237,.88);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-}
-.brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; letter-spacing: .06em; color: var(--green); font-size: 18px; }
-.brand i { width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 15px; }
-.topbar nav { display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
-.topbar nav a { color: var(--ink-soft); }
-
-/* 页首 */
-.hero {
-  max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 76px) 24px 28px;
-}
-.kicker { font-size: 13px; letter-spacing: .22em; color: var(--celadon); font-weight: 600; }
-.hero h1 {
-  font-family: var(--serif); color: var(--green);
-  font-size: clamp(34px, 5.4vw, 60px); line-height: 1.18; margin: 14px 0 10px; letter-spacing: .03em;
-}
-.hero .sub { font-family: var(--serif); font-size: clamp(18px, 2.3vw, 25px); color: var(--ink); margin: 0 0 22px; }
-.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 999px;
-  background: var(--paper-2); color: var(--ink-soft); font-size: 13.5px; white-space: nowrap;
-}
-.chip b { color: var(--green); font-weight: 600; }
-.chip.link { background: var(--green); border-color: var(--green); color: #f4f1e8; }
-.chip.link:hover { text-decoration: none; background: #0d2a22; }
-
-/* 目录 */
-.toc {
-  max-width: 1120px; margin: 26px auto 0; padding: 0 24px;
-}
-.toc-inner {
-  background: var(--paper-2); border: 1px solid var(--line); border-radius: 16px;
-  padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 24px;
-  font-size: 14px;
-}
-.toc-inner a { padding: 4px 0; color: var(--ink-soft); }
-.toc-inner a:hover { color: var(--celadon); }
-
-/* 正文 */
-main {
-  max-width: 900px; margin: 26px auto 80px; padding: 0 24px;
-}
-main > blockquote:first-child {
-  margin: 8px 0 34px; padding: 20px 24px; border-left: 4px solid var(--celadon);
-  background: var(--paper-2); border-radius: 0 14px 14px 0; color: var(--ink); font-size: 16.5px;
-}
-main h2 {
-  font-family: var(--serif); color: var(--green);
-  font-size: clamp(24px, 3vw, 30px); line-height: 1.35; letter-spacing: .02em;
-  margin: 54px 0 18px; padding-left: 16px; position: relative;
-  border-bottom: 1px solid var(--line); padding-bottom: 12px;
-}
-main h2::before {
-  content: ""; position: absolute; left: 0; top: 6px; bottom: 18px; width: 4px; border-radius: 2px;
-  background: var(--red);
-}
-main h3 {
-  font-family: var(--serif); color: var(--ink); font-size: 20px; line-height: 1.5; margin: 30px 0 10px;
-}
-main p { margin: 12px 0; font-size: 16px; }
-main strong { color: var(--green); font-weight: 600; }
-main ul, main ol { padding-left: 22px; margin: 10px 0; }
-main li { margin: 6px 0; font-size: 16px; }
-main hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
-main blockquote {
-  margin: 18px 0; padding: 12px 18px; border-left: 3px solid var(--line-strong);
-  background: var(--paper-2); border-radius: 0 10px 10px 0;
-}
-main code {
-  font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13.5px;
-  background: #edf1ed; color: #23463c; padding: 2px 5px; border-radius: 5px;
-  word-break: break-word;
-}
-main pre { background: #16302b; color: #e8ece6; padding: 14px 16px; border-radius: 12px; overflow-x: auto; }
-main pre code { background: transparent; color: inherit; padding: 0; }
-
-/* 表格 */
-main table {
-  display: block; width: 100%; overflow-x: auto;
-  border-collapse: collapse; margin: 18px 0; font-size: 14.5px; line-height: 1.7;
-  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-}
-main th, main td { border-bottom: 1px solid var(--line); padding: 10px 13px; text-align: left; vertical-align: top; }
-main th { background: var(--celadon-soft); color: var(--green); font-weight: 600; white-space: nowrap; }
-main tr:last-child td { border-bottom: none; }
-main td:first-child { color: var(--ink); font-weight: 500; }
-
-/* 图片与图注 */
-main img {
-  display: block; width: 100%; height: auto; margin: 26px 0 8px;
-  border-radius: 14px; border: 1px solid var(--line);
-  box-shadow: 0 10px 30px -18px rgba(18,53,44,.35);
-  background: #fff;
-}
-main p:has(> em:only-child) { text-align: center; margin: 6px 0 26px; }
-main p > em:only-child { font-style: normal; color: var(--muted); font-size: 13.5px; }
-
-footer {
-  border-top: 1px solid var(--line); background: var(--paper-2);
-  padding: 26px 24px 34px; text-align: center; color: var(--muted); font-size: 13.5px;
-}
-footer a { color: var(--celadon); }
-
-@media (max-width: 640px) {
-  .topbar nav { display: none; }
-  main p, main li { font-size: 15.5px; }
-  main table { display: block; }
-}
-@media print {
-  .topbar, .toc { display: none; }
-  body { background: #fff; }
-  main { max-width: none; padding: 0; }
-  main img { box-shadow: none; }
-}
+body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; color: #111; background: #fff; line-height: 1.85; }
+a { color: #111; text-decoration: underline; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #111; font-size: 17px; text-decoration: none; }
+.brand i { width: 26px; height: 26px; border-radius: 50%; background: #111; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 14px; }
+.topbar nav { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+.topbar nav a { color: #333; }
+.hero { max-width: 1000px; margin: 0 auto; padding: 36px 24px 8px; }
+.kicker { font-size: 13px; color: #555; letter-spacing: .04em; }
+.hero h1 { color: #111; font-size: 32px; line-height: 1.3; margin: 10px 0 6px; }
+.hero .sub { font-size: 18px; color: #333; margin: 0 0 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid #ccc; border-radius: 3px; background: #fff; color: #222; font-size: 13px; white-space: nowrap; }
+.chip b { color: #111; font-weight: 600; }
+.chip.link { background: #111; border-color: #111; color: #fff; text-decoration: none; }
+.chip.link:hover { text-decoration: underline; }
+.toc { max-width: 1000px; margin: 18px auto 0; padding: 0 24px; }
+.toc-inner { background: #fafafa; border: 1px solid var(--line); border-radius: 3px; padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2px 20px; font-size: 14px; }
+.toc-inner a { padding: 3px 0; color: #333; text-decoration: none; }
+.toc-inner a:hover { text-decoration: underline; }
+main { max-width: 880px; margin: 18px auto 60px; padding: 0 24px; }
+main > blockquote:first-child { margin: 12px 0 28px; padding: 12px 16px; border-left: 2px solid #999; background: #fafafa; color: #222; font-size: 15.5px; }
+main h2 { color: #111; font-size: 22px; line-height: 1.4; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+main h3 { color: #111; font-size: 17px; line-height: 1.5; margin: 24px 0 8px; }
+main p { margin: 10px 0; font-size: 15.5px; }
+main strong { color: #111; font-weight: 600; }
+main ul, main ol { padding-left: 22px; margin: 8px 0; }
+main li { margin: 4px 0; font-size: 15.5px; }
+main hr { border: none; border-top: 1px solid var(--line); margin: 32px 0; }
+main blockquote { margin: 14px 0; padding: 8px 14px; border-left: 2px solid #bbb; background: #fafafa; }
+main code { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13px; background: #f2f2f2; color: #111; padding: 1px 4px; border-radius: 2px; word-break: break-word; }
+main pre { background: #f5f5f5; color: #111; padding: 12px 14px; border: 1px solid var(--line); border-radius: 3px; overflow-x: auto; }
+main pre code { background: transparent; padding: 0; }
+main table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 14px 0; font-size: 14px; line-height: 1.65; background: #fff; border: 1px solid #999; }
+main th, main td { border: 1px solid #999; padding: 6px 10px; text-align: left; vertical-align: top; }
+main th { background: #f2f2f2; color: #111; font-weight: 600; white-space: nowrap; }
+main td:first-child { color: #111; }
+main img { display: block; width: 100%; height: auto; margin: 20px 0 6px; border: 1px solid #ccc; }
+main p:has(> em:only-child) { text-align: center; margin: 4px 0 20px; }
+main p > em:only-child { font-style: normal; color: #555; font-size: 13px; }
+footer { border-top: 1px solid var(--line); background: #fff; padding: 20px 24px 28px; text-align: center; color: #555; font-size: 13px; }
+footer a { color: #111; }
+@media (max-width: 640px) { .topbar nav { display: none; } main p, main li { font-size: 15px; } }
+@media print { .topbar, .toc { display: none; } main { max-width: none; padding: 0; } }
 </style>
 </head>
 <body>

@@ -23,14 +23,15 @@ ROOT = Path(__file__).resolve().parent.parent
 MD_PATH = ROOT / "docs" / "评审材料" / "作品介绍文档.md"
 OUT_PATH = ROOT / "docs" / "评审材料" / "作品介绍文档.docx"
 
-CN_FONT = "微软雅黑"
-EN_FONT = "Calibri"
+CN_FONT = "宋体"
+EN_FONT = "Times New Roman"
+HEAD_FONT = "黑体"
 MONO_FONT = "Consolas"
-GREEN = "12352C"
-CELADON = "2F6159"
-INK = "222222"
-MUTED = "5F706A"
-LINE = "C9D6D1"
+GREEN = "000000"
+CELADON = "000000"
+INK = "000000"
+MUTED = "333333"
+LINE = "000000"
 
 INLINE_RE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))")
 
@@ -61,7 +62,7 @@ def add_inline(par, text, size=10.5, color=INK, bold=False, font_cn=CN_FONT):
             set_font(run, size=size, color=color, bold=True, font_cn=font_cn)
         elif token.startswith("`") and token.endswith("`") and len(token) > 2:
             run = par.add_run(token[1:-1])
-            set_font(run, size=size - 1, color="23463C", bold=bold, font_en=MONO_FONT, font_cn=font_cn)
+            set_font(run, size=size - 1, color="000000", bold=bold, font_en=MONO_FONT, font_cn=font_cn)
         else:
             run = par.add_run(token)
             set_font(run, size=size, color=color, bold=bold, font_cn=font_cn)
@@ -141,15 +142,15 @@ def add_heading(doc, text, level, chapter_index=None):
     if level == 1:
         fmt.space_before = Pt(18)
         fmt.space_after = Pt(8)
-        add_inline(par, text, size=18, color=GREEN, bold=True)
+        add_inline(par, text, size=16, color=INK, bold=True, font_cn=HEAD_FONT)
     elif level == 2:
         fmt.space_before = Pt(12)
         fmt.space_after = Pt(4)
-        add_inline(par, text, size=13.5, color=CELADON, bold=True)
+        add_inline(par, text, size=13, color=INK, bold=True, font_cn=HEAD_FONT)
     else:
         fmt.space_before = Pt(8)
         fmt.space_after = Pt(2)
-        add_inline(par, text, size=11.5, color=INK, bold=True)
+        add_inline(par, text, size=11.5, color=INK, bold=True, font_cn=HEAD_FONT)
     fmt.keep_with_next = True
     return par
 
@@ -170,10 +171,8 @@ def add_table(doc, rows):
             par.paragraph_format.space_after = Pt(0)
             par.paragraph_format.line_spacing = 1.25
             text = row[c_idx] if c_idx < len(row) else ""
-            add_inline(par, text, size=9.5, color=GREEN if r_idx == 0 else INK, bold=(r_idx == 0))
+            add_inline(par, text, size=9.5, color=INK, bold=(r_idx == 0))
             set_cell_margins(cell)
-            if r_idx == 0:
-                shade(cell, "E8F3EE")
     # 表后留白
     spacer = doc.add_paragraph()
     spacer.paragraph_format.space_after = Pt(2)
@@ -209,7 +208,7 @@ def build():
     normal.font.name = EN_FONT
     normal.font.size = Pt(10.5)
     normal.element.rPr.rFonts.set(qn("w:eastAsia"), CN_FONT)
-    normal.paragraph_format.line_spacing = 1.6
+    normal.paragraph_format.line_spacing = 1.5
     normal.paragraph_format.space_after = Pt(4)
 
     i = 0
@@ -234,7 +233,7 @@ def build():
                 par.paragraph_format.line_spacing = 1.2
                 par.paragraph_format.space_after = Pt(6)
                 run = par.add_run("\n".join(code_lines))
-                set_font(run, size=9, color="23463C", font_en=MONO_FONT)
+                set_font(run, size=9, color="000000", font_en=MONO_FONT)
             continue
         if in_code:
             code_lines.append(raw)
@@ -254,7 +253,7 @@ def build():
                 par.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 par.paragraph_format.space_before = Pt(6)
                 par.paragraph_format.space_after = Pt(4)
-                add_inline(par, text, size=24, color=GREEN, bold=True)
+                add_inline(par, text, size=22, color=INK, bold=True, font_cn=HEAD_FONT)
             else:
                 add_heading(doc, text, max(1, level - 1))
             continue
@@ -290,8 +289,7 @@ def build():
             par.paragraph_format.left_indent = Inches(0.12)
             par.paragraph_format.space_before = Pt(6)
             par.paragraph_format.space_after = Pt(10)
-            add_inline(par, " ".join(x for x in quote_lines if x), size=10.5, color=GREEN)
-            shade_paragraph(par, "F1F6F3")
+            add_inline(par, " ".join(x for x in quote_lines if x), size=10.5, color=INK)
             continue
 
         # 表格
@@ -309,14 +307,14 @@ def build():
         if bullet:
             par = doc.add_paragraph(style="List Bullet")
             par.paragraph_format.space_after = Pt(2)
-            par.paragraph_format.line_spacing = 1.55
+            par.paragraph_format.line_spacing = 1.5
             add_inline(par, bullet.group(1))
             continue
         num = re.match(r"^\d+[.)]\s+(.*)$", stripped)
         if num:
             par = doc.add_paragraph(style="List Number")
             par.paragraph_format.space_after = Pt(2)
-            par.paragraph_format.line_spacing = 1.55
+            par.paragraph_format.line_spacing = 1.5
             add_inline(par, num.group(1))
             continue
 
@@ -327,12 +325,12 @@ def build():
             par.alignment = WD_ALIGN_PARAGRAPH.CENTER
             par.paragraph_format.space_after = Pt(12)
             run = par.add_run(cap.group(1))
-            set_font(run, size=9, color=MUTED, italic=True)
+            set_font(run, size=9, color=MUTED)
             continue
 
         # 普通段落
         par = doc.add_paragraph()
-        par.paragraph_format.line_spacing = 1.6
+        par.paragraph_format.line_spacing = 1.5
         par.paragraph_format.space_after = Pt(6)
         add_inline(par, stripped)
 
