@@ -44,7 +44,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
   <div class="sub">技术文档</div>
   <div class="meta">
     会倾听、也会守护的长辈 AI 陪伴系统<br>
-    版本 v1.1 · 2026 年 11 月 9 日<br>
+    版本 v1.2 · 2026 年 12 月 26 日<br>
     代码仓库：github.com/styhxn/yinling-shouhu<br>
     团队信息：见代码仓库 README 与赛事报名系统
   </div>
@@ -187,7 +187,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <tr><td>语音输入 / 输出</td><td><code>voice/useTtsState.ts</code>、<code>frontend/src/ui/voice</code></td><td>浏览器 Web Speech API：长辈说话先回填确认再发送，回答分句朗读、中文音色可选、语速可调</td><td>HTTP 公网提示需 HTTPS 或 localhost；识别不稳时可直接打字</td></tr>
 <tr><td>文本向量 / 重排</td><td><code>modelRouter.embed</code> + 反诈知识库 24 条与口语别名</td><td>BM25 召回 → 向量相似度融合 → 标题/关键词二阶段重排；把「他让我把钱转到一个安全账户」等口语表达召回对应诈骗手法，命中来源回显为引用</td><td>embedding 失败后切 BM25 + bigram 相似度并记住失败，不再重复请求；引用仍可读</td></tr>
 </table>
-<div class="note">当前线上环境的真实模型 Key 待续，视觉与向量链路代码已就绪，但 trace 会标记 model:"mock"；拿到新 Key 后只需补齐 <code>LLM_VISION_MODEL</code> 与 <code>LLM_EMBED_MODEL</code> 即可切换为真实多模态推理，无需改动业务代码。</div>
+<div class="note">线上环境的语言模型已接入真实模型（2026-12-15 起：主力 GLM-5.2，备用 Deepseek-v4-flash 自动接管，<code>/ready</code> 显示 <code>llm:"live"</code>）；视觉（拍照识药、图片反诈）与向量检索尚未订阅模型，相关链路按设计走规则兜底并提示人工核实。后续补齐 <code>LLM_VISION_MODEL</code> 与 <code>LLM_EMBED_MODEL</code> 即可切换为真实多模态推理，无需改动业务代码。</div>
 
 <h1>5. 核心功能实现</h1>
 
@@ -237,7 +237,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <tr><td>Agent</td><td>4 / 4</td><td>100%</td><td>任务完成 / 工具覆盖 / 风险 / 升级 / 轨迹完整度均 100%，平均 4 次工具、10 步轨迹</td></tr>
 <tr><td>总体</td><td>15 / 15</td><td>100%</td><td>平均耗时：反诈 28.5s / 故事 18.0s / Agent 30.5s</td></tr>
 </table>
-<div class="note">上表为 2026-11-01 旧模型实测基线（当时 15 题）。2026-12-10 新增照护洞察 3 题，为纯规则、不依赖模型 Key，详见评测报告 4.2 节。Mock 模式全量 18/18，用于 CI 验证链路、Schema、护栏与轨迹可复现，<strong>不代表真实模型的语义能力</strong>；真实模型输出存在波动，复现时以当次报告为准。当前环境模型 Key 失效，线上以规则与关键词兜底运行，相关边界见 7.2。校验证据：<code>npm run typecheck</code> 全绿；<code>npm run test</code> 业务断言全部通过。</div>
+<div class="note">上表为 2026-11-01 旧模型实测基线（当时 15 题）。2026-12-10 新增照护洞察 3 题，为纯规则、不依赖模型 Key，详见评测报告 4.2 节。Mock 模式全量 18/18，用于 CI 验证链路、Schema、护栏与轨迹可复现，<strong>不代表真实模型的语义能力</strong>；真实模型输出存在波动，复现时以当次报告为准。线上已接真实语言模型并支持主备自动接管（2026-12-15 起），视觉与向量模型未订阅，相关边界见 7.2。校验证据：<code>npm run typecheck</code> 全绿；<code>npm run test</code> 业务断言全部通过（后端 202 项通过、2 项跳过，前端 27 项通过）。</div>
 
 <h2>6.3 部署与在线演示</h2>
 <table>
@@ -258,7 +258,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <h2>7.2 已知限制（如实说明）</h2>
 <table>
 <tr><th>限制</th><th>当前表现</th><th>后续计划</th></tr>
-<tr><td>真实模型 Key 待续</td><td>当前所有 provider 返回 401，线上 trace 标记 model:"mock"；药盒拍照、图片反诈返回「请重拍 / 让家人药师确认」，语义检索退化为 24 条知识库的关键词融合（含口语别名与查询扩展）</td><td>拿到新 Key 后补齐 vision / embedding 配置，启用视觉证据链与向量召回，并补充真实药盒与截图样本</td></tr>
+<tr><td>视觉与向量模型未订阅</td><td>语言对话、简报、反诈与故事均已走真实模型（主力 GLM-5.2，备用 Deepseek-v4-flash 自动接管）；药盒拍照、图片反诈返回「请重拍 / 让家人药师确认」，语义检索以 24 条知识库的关键词融合（含口语别名与查询扩展）作为兜底</td><td>补齐 vision / embedding 配置后启用视觉证据链与向量召回，并补充真实药盒与截图样本</td></tr>
 <tr><td>方言与嘈杂环境</td><td>浏览器语音识别在方言、噪声下不稳定</td><td>补方言语音样本，评估服务端 ASR</td></tr>
 <tr><td>服务端语音与数字人</td><td>朗读依赖浏览器 TTS；数字人静态资源已接入但尚无语音驱动</td><td>补服务端 TTS 与口型驱动</td></tr>
 <tr><td>真实短信网关凭证</td><td>已实现可插拔 webhook 通道（HMAC 签名），尚未对接具体服务商；未配置时家人登录返回 503</td><td>接入短信服务商并配置 SMS_WEBHOOK_URL / TOKEN</td></tr>
@@ -291,7 +291,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <li><strong>全局大字模式</strong>：三档字号与高对比度可叠加，刷新后保持，长辈端与家人端共用设置，把适老化做成系统能力而非单页样式。</li>
 </ol>
 
-<div class="footer-note">本文档由仓库内《项目概述》《开发设计文档》《前端 / 后端开发文档》《接口契约》《评测报告》《部署文档》《作品介绍文档》整理而成，与代码版本 v1.0（2026-11）对应。第三方数字人资源来自 DH_live（MIT），示例头像仅用于比赛演示。</div>
+<div class="footer-note">本文档由仓库内《项目概述》《开发设计文档》《前端 / 后端开发文档》《接口契约》《评测报告》《部署文档》《作品介绍文档》整理而成，与代码版本 v1.2（2026-12）对应。第三方数字人资源来自 DH_live（MIT），示例头像仅用于比赛演示。</div>
 
 </body>
 </html>

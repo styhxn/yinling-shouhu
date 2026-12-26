@@ -3,6 +3,8 @@ dist/
 coverage/
 .vite/
 .tmp-vitest/
+.tmp-qa/
+.build-intro/
 *.log
 .DS_Store
 

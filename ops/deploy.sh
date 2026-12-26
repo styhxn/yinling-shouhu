@@ -1235,6 +1235,8 @@ do_pack() {
     --exclude='.env' \
     --exclude='.backup' \
     --exclude='.shots' \
+    --exclude='.tmp-*' \
+    --exclude='.build-*' \
     --exclude='backups' \
     --exclude='server/api/data' \
     --exclude='server/api/public/uploads' \
