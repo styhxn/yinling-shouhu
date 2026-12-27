@@ -223,7 +223,7 @@ figcaption { font-size: 9pt; color: #5f6f69; margin-top: 6px; }
 <h2>6.1 三层验证</h2>
 <ol>
 <li><strong>评测 CLI</strong>：反诈 8 + 故事 3 + Agent 轨迹 4 + 照护洞察 3，共 18 个固定用例，结果写入 <code>eval_cases</code> / <code>eval_runs</code> 可复现。</li>
-<li><strong>自动化测试</strong>：后端 175 项断言覆盖共享迁移、演示种子、仓储、重复执行、生命体征、用药日志去重、围栏顺序与暂停、上传鉴权、保留期清理、天气契约、冷静期到期、反诈混合检索排序等；前端覆盖语音识别、播报与 SSE 解析。</li>
+<li><strong>自动化测试</strong>：后端 202 项断言覆盖共享迁移、演示种子、仓储、重复执行、生命体征、用药日志去重、围栏顺序与暂停、上传鉴权、保留期清理、天气契约、冷静期到期、反诈混合检索排序等；前端覆盖语音识别、播报与 SSE 解析。</li>
 <li><strong>端到端走查</strong>：无头浏览器逐屏截图比对，配合真实定位与断网 / 模型失败预案彩排。</li>
 </ol>
 <p class="small">W13 起新增 GitHub Actions CI：每次 push / PR 执行 typecheck、build、test 与 Mock 评测基线；单元测试统一走确定性 Mock，不依赖任何模型 Key 或外部天气接口。SSE 解析已针对多行 data、CRLF、注释心跳与流末尾无空行补齐 11 项测试；短信通道、天气三级降级、反诈口语召回与 BM25 重排另有 22 项测试。</p>

@@ -111,7 +111,7 @@ bash ops/deploy.sh ai       # 配置真实模型（Key 只写 /etc/yinling/yinli
 - **校验门槛**：`npm run verify`（构建 → 类型检查 → 测试）必须全绿再提交。Windows 下 vitest 并发写系统临时目录会报 EPERM，用 `TMPDIR="$PWD/.tmp-vitest" npm run verify`。
 - **提交**：Conventional Commits，详见 [提交规范](docs/参考/提交规范.md)。
 
-当前基线：后端 175 项通过 / 2 项跳过，前端 27 项通过；CI 在 push 与 PR 时跑同一套，并额外跑 Mock 模式评测。
+当前基线：后端 202 项通过 / 2 项跳过，前端 27 项通过；CI 在 push 与 PR 时跑同一套，并额外跑 Mock 模式评测。
 
 ## 团队信息
 
