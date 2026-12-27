@@ -50,6 +50,10 @@ export async function seedDemo(db: SqlClient, masterKey: Buffer) {
   await user.run("u_family", "family", "小李", null, now);
   await user.run("u_inst", "institution", "社区养老中心", null, now);
   await user.run("u_admin", "admin", "管理员", null, now);
+  // 演示手机号 13800001234 同时绑定到演示家人账号「小李」：评审在 /login/family 用手机号 + 演示验证码
+  // 登录时，findOrCreateFamilyUser 按 users.phone 命中 u_family，直接进入已绑定李奶奶的家属概览，
+  // 而不是新建一个没有绑定长辈的空账号。历史库里该字段为空时在每次 seed 时补齐。
+  await db.exec("UPDATE users SET phone = '13800001234' WHERE id = 'u_family' AND phone IS NULL");
 
   const link = db.prepare(
     `INSERT INTO family_links (id, family_user_id, elder_id, relation, status, phone, created_at)
